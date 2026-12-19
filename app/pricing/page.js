@@ -1,11 +1,11 @@
 import Link from 'next/link'
 import PublicShell, { PageHero, Section } from '../../components/PublicShell'
-import { BID_PACKAGES, formatRupees, publicMetadata } from '../../lib/publicSite'
+import { BID_PACKAGES, BID_TIERS, formatRupees, publicMetadata } from '../../lib/publicSite'
 
 export const metadata = publicMetadata({
   title: 'HexBridge Pricing — Free for Homeowners, Pay Per Bid for Designers',
   description:
-    'HexBridge pricing in India: homeowners post interior design projects free. Designer Bid Credit packages currently shown in the app are Starter ₹250, Silver ₹675, Gold ₹1,000 and Platinum ₹1,800.',
+    'HexBridge pricing in India: homeowners post interior design projects free. Founding Designer launch pricing for the first 3 months: Starter 10 credits ₹499, Pro 25 credits ₹999, Premium 50 credits ₹1,799.',
   path: '/pricing',
 })
 
@@ -15,32 +15,56 @@ export default function PricingPage() {
       <PageHero
         eyebrow="Pricing"
         title="Homeowners post free. Designers pay per bid."
-        intro="There is no homeowner posting fee and no monthly designer subscription. Designers buy Bid Credits and spend them only on projects they choose to quote on."
+        intro="We are just starting, so for the first 3 months HexBridge bids cost far less than buying leads outside. Homeowners post free. You pay only when you quote."
       />
-      <Section title="Bid Credit packages for designers" tone="white">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <Section title="Founding Designer pricing — first 3 months" tone="white">
+        <p className="max-w-3xl leading-relaxed text-slate-600">
+          Designers who join during the first 3 months keep this launch pricing for 6 months. New designers also
+          receive <strong className="text-[#1a2a3a]">2 free credits</strong> after completing their profile and
+          verification.
+        </p>
+        <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {BID_PACKAGES.map((pack) => (
             <article key={pack.name} className="rounded-2xl border border-slate-200 p-6">
-              <h2 className="text-lg font-bold">{pack.name}</h2>
-              <p className="mt-4 text-4xl font-semibold">{formatRupees(pack.price)}</p>
-              <p className="mt-2 text-slate-600">
-                {pack.bids} {pack.bids === 1 ? 'bid' : 'bids'}
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#8c6a22]">Launch price</p>
+              <h2 className="mt-2 text-lg font-bold">{pack.name}</h2>
+              <p className="mt-4 text-4xl font-semibold">{formatRupees(pack.launchPrice)}</p>
+              <p className="mt-1 text-slate-600">
+                Regular price <s>{formatRupees(pack.regularPrice)}</s>
               </p>
-              <p className="mt-1 text-sm font-semibold text-[#8c6a22]">
-                {formatRupees(Math.round(pack.price / pack.bids))} per bid
+              <p className="mt-3 font-semibold text-[#1a2a3a]">{pack.credits} Bid Credits</p>
+              <p className="mt-1 text-sm text-slate-600">
+                About {formatRupees(Math.round(pack.launchPrice / pack.credits))} per credit at launch
               </p>
             </article>
           ))}
         </div>
+
+        <div className="mt-10 max-w-3xl">
+          <h2 className="text-2xl font-semibold">What one bid costs</h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            {BID_TIERS.map((tier) => (
+              <article key={tier.name} className="rounded-2xl bg-[#f8f7f3] p-5">
+                <h3 className="font-bold">{tier.name}</h3>
+                <p className="mt-2 text-2xl font-semibold">
+                  {tier.credits} {tier.credits === 1 ? 'credit' : 'credits'}
+                </p>
+                <p className="mt-1 text-sm text-slate-600">About {tier.launchRange} per bid at launch, depending on pack</p>
+              </article>
+            ))}
+          </div>
+        </div>
+
         <div className="mt-10 max-w-3xl space-y-4 leading-relaxed text-slate-600">
           <p>
-            These are the packages currently shown in the designer Buy Bids screen. Package prices and terms can
-            change; the price and terms shown in the app at the time you buy are the ones that apply to that purchase.
-            Please review any expiry, refund and tax terms shown during checkout before paying.
+            There is no monthly designer subscription. Buy credits and spend them only on projects you choose to
+            quote on. Package prices and terms can change after the launch offer; the price and terms shown in the
+            app at the time you buy are the ones that apply to that purchase. Please review any expiry, refund and
+            tax terms shown during checkout before paying.
           </p>
           <p>
-            A Bid Credit lets a designer submit a bid on a project. Buying credits does not guarantee that a bid
-            will be accepted — homeowners choose the designer whose quote and approach fit them best.
+            Buying credits does not guarantee projects, accepted bids or income — homeowners choose the designer
+            whose quote and approach fit them best.
           </p>
           <Link
             href="/login?mode=signup&role=designer"

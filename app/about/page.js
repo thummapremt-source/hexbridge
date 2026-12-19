@@ -1,10 +1,10 @@
 import PublicShell, { CtaButtons, PageHero, Section } from '../../components/PublicShell'
-import { publicMetadata } from '../../lib/publicSite'
+import { FOUNDER_STORY, publicMetadata } from '../../lib/publicSite'
 
 export const metadata = publicMetadata({
   title: 'About HexBridge — Bridging Homes & Designers in India',
   description:
-    'HexBridge is a pay-per-bid interior design marketplace founded in India, starting in Hyderabad and Telangana, built to reduce spam for homeowners and wasted lead spend for designers.',
+    'HexBridge founder Prem is an interior designer who waited almost a year after graduation for his first site. HexBridge, starting in Hyderabad and Telangana, is built to close the gap between new designers and homeowners.',
   path: '/about',
 })
 
@@ -14,9 +14,17 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About HexBridge"
         title="Bridging homes & designers."
-        intro="HexBridge was built around a simple frustration: homeowners get endless calls and hard-to-compare quotes, while designers spend marketing money on low-intent leads."
+        intro="HexBridge was built around a simple frustration: homeowners get endless calls and hard-to-compare quotes, while designers — especially new graduates — struggle to reach their first projects."
       />
-      <Section tone="white">
+      <Section title="Why I built HexBridge" tone="white">
+        <figure className="mx-auto max-w-3xl rounded-3xl border border-[#d4a843]/50 bg-[#f8f7f3] p-6 sm:p-10">
+          <blockquote className="text-xl leading-relaxed text-[#1a2a3a] sm:text-2xl">
+            “{FOUNDER_STORY}”
+          </blockquote>
+          <figcaption className="mt-6 font-bold text-[#8c6a22]">— Prem, Founder, HexBridge</figcaption>
+        </figure>
+      </Section>
+      <Section>
         <div className="mx-auto max-w-3xl space-y-5 text-lg leading-relaxed text-slate-600">
           <p>
             Our answer is a transparent bidding marketplace. A homeowner posts a detailed requirement free.

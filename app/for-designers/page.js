@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import PublicShell, { PageHero, Section } from '../../components/PublicShell'
-import { publicMetadata } from '../../lib/publicSite'
+import { FOUNDER_STORY, publicMetadata } from '../../lib/publicSite'
 
 export const metadata = publicMetadata({
   title: 'Interior Design Projects for Designers in Hyderabad & Telangana',
@@ -37,8 +37,24 @@ export default function ForDesignersPage() {
             </article>
           ))}
         </div>
+        <figure className="mt-10 max-w-3xl rounded-3xl border border-[#d4a843]/50 bg-[#f8f7f3] p-6 sm:p-8">
+          <h2 className="text-2xl font-semibold text-[#1a2a3a]">From our founder</h2>
+          <blockquote className="mt-4 text-lg leading-relaxed text-slate-700">“{FOUNDER_STORY}”</blockquote>
+          <figcaption className="mt-4 font-bold text-[#8c6a22]">— Prem, Founder, HexBridge</figcaption>
+        </figure>
         <div className="mt-10 max-w-3xl space-y-4 leading-relaxed text-slate-600">
-          <h2 className="text-2xl font-semibold text-[#1a2a3a]">Bid with your eyes open</h2>
+          <h2 className="text-2xl font-semibold text-[#1a2a3a]">Founding Designer launch offer</h2>
+          <p>
+            We are just starting, so for the first 3 months HexBridge bids cost far less than buying leads outside.
+            Starter is 10 credits for ₹499, Pro is 25 credits for ₹999, and Premium is 50 credits for ₹1,799.
+            Designers who join during the first 3 months keep launch pricing for 6 months, and new designers
+            receive 2 free credits after completing their profile and verification.
+          </p>
+          <p>
+            Bid costs are simple: Essentials 1 credit, Premium 2 credits and Luxury 5 credits. Buying credits
+            does not guarantee projects or accepted bids.
+          </p>
+          <h2 className="pt-4 text-2xl font-semibold text-[#1a2a3a]">Bid with your eyes open</h2>
           <p>
             Check the project location, size, style and requirements before spending credits. A focused bid that
             explains your approach, inclusions and next step gives the homeowner more to compare than a price alone.

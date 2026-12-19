@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import PublicShell, { CtaButtons, Section } from '../components/PublicShell'
-import { BID_PACKAGES, formatRupees, publicMetadata } from '../lib/publicSite'
+import { BID_PACKAGES, FOUNDER_STORY, formatRupees, publicMetadata } from '../lib/publicSite'
 
 export const metadata = publicMetadata({
   title: 'HexBridge | Interior Design Marketplace in Hyderabad, Telangana & India',
@@ -91,24 +91,40 @@ export default function Home() {
         </Link>
       </Section>
 
-      <Section title="Simple, visible designer pricing" tone="white">
+      <Section title="Founding Designer launch pricing" tone="white">
         <p className="max-w-3xl leading-relaxed text-slate-600">
-          Bid Credit packages currently shown to designers in the app start at {formatRupees(BID_PACKAGES[0].price)} for
-          one bid, with larger packages bringing the per-bid cost down. Homeowner posting stays free.
+          We are just starting, so for the first 3 months HexBridge bids cost far less than buying leads outside.
+          Designers who join in that window keep launch pricing for 6 months, and new designers receive 2 free
+          credits after completing their profile and verification. Homeowner posting stays free.
         </p>
-        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {BID_PACKAGES.map((pack) => (
             <article key={pack.name} className="rounded-2xl border border-slate-200 p-5">
               <h3 className="font-bold">{pack.name}</h3>
-              <p className="mt-3 text-3xl font-semibold">{formatRupees(pack.price)}</p>
+              <p className="mt-3 text-3xl font-semibold">{formatRupees(pack.launchPrice)}</p>
               <p className="mt-1 text-sm text-slate-600">
-                {pack.bids} {pack.bids === 1 ? 'bid' : 'bids'} · {formatRupees(Math.round(pack.price / pack.bids))} per bid
+                Regular price <s>{formatRupees(pack.regularPrice)}</s>
               </p>
+              <p className="mt-2 text-sm font-semibold text-[#8c6a22]">{pack.credits} Bid Credits</p>
             </article>
           ))}
         </div>
+        <p className="mt-5 max-w-3xl text-sm leading-relaxed text-slate-600">
+          Bid costs: Essentials 1 credit (about ₹36–₹50 at launch), Premium 2 credits (about ₹72–₹100), Luxury
+          5 credits (about ₹180–₹250), depending on pack.
+        </p>
         <Link href="/pricing" className="mt-6 inline-block font-bold text-[#8c6a22] underline underline-offset-4">
           View pricing details
+        </Link>
+      </Section>
+
+      <Section title="Built by a designer who waited for his first site">
+        <figure className="max-w-3xl">
+          <blockquote className="text-lg leading-relaxed text-slate-700">“{FOUNDER_STORY}”</blockquote>
+          <figcaption className="mt-4 font-bold text-[#8c6a22]">— Prem, Founder, HexBridge</figcaption>
+        </figure>
+        <Link href="/about" className="mt-5 inline-block font-bold text-[#8c6a22] underline underline-offset-4">
+          Read our story
         </Link>
       </Section>
 
