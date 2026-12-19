@@ -358,7 +358,7 @@ export default function PostProjectPage() {
                     <option key={scope.id} value={scope.id}>{scope.name}</option>
                   ))}
                 </select>
-                <p className="mt-2 text-xs text-gray-400">Example: one wardrobe is single-item work, even if the finish is good.</p>
+                <p className="mt-2 text-xs text-gray-400">Examples: one wardrobe is single-item work. A villa with basic materials is not Luxury — Luxury needs a high budget and high-quality finish.</p>
               </div>
 
               <div>

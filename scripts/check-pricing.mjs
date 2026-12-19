@@ -46,9 +46,20 @@ assert.equal(packageQuote('platinum', { now: duringLaunch }), null)
 assert.equal(suggestTier({ scopeType: 'single_item', budgetRupees: 75000, finishLevel: 'standard' }).tierId, 'essentials')
 assert.equal(suggestTier({ scopeType: 'single_item', budgetRupees: 80000, finishLevel: 'premium' }).credits, 1)
 assert.equal(suggestTier({ scopeType: 'single_item', budgetRupees: 250000, finishLevel: 'luxury' }).tierId, 'premium')
+// Villa rule confirmed by Prem (19 Dec 2026): a villa alone is not Luxury.
+// Tier = budget + scope + material/finish quality; Luxury requires both a
+// high budget and a high-quality finish.
 assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 600000, finishLevel: 'standard' }).tierId, 'essentials')
-assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 1200000, finishLevel: 'premium' }).tierId, 'premium')
+assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 600000, finishLevel: 'standard' }).credits, 1)
+assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 1200000, finishLevel: 'standard' }).tierId, 'premium')
+assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 1200000, finishLevel: 'standard' }).credits, 2)
+assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 2500000, finishLevel: 'standard' }).tierId, 'premium')
+assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 2500000, finishLevel: 'standard' }).credits, 2)
+assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 2500000, finishLevel: 'premium' }).tierId, 'luxury')
 assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 2500000, finishLevel: 'luxury' }).tierId, 'luxury')
+assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 2500000, finishLevel: 'luxury' }).credits, 5)
+// Even a higher budget stays Premium with basic materials.
+assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 3000000, finishLevel: 'standard' }).tierId, 'premium')
 assert.equal(suggestTier({ scopeType: 'one_room', budgetRupees: 900000, finishLevel: 'luxury' }).tierId, 'luxury')
 
 console.log('pricing checks passed')
