@@ -168,6 +168,7 @@ export async function PUT(request) {
           p_payment_reference: razorpay_payment_id,
           p_package_id: quote.packageId,
           p_amount_paise: quote.amountPaise,
+          p_razorpay_order_id: razorpay_order_id,
         }),
       })
       if (grantResponse.ok) {

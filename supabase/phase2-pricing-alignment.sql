@@ -36,31 +36,51 @@ create table if not exists public.credit_transactions (
 
 alter table public.credit_transactions enable row level security;
 
+drop policy if exists "Designers can view their own credit transactions" on public.credit_transactions;
 create policy "Designers can view their own credit transactions"
 on public.credit_transactions
 for select
 using (auth.uid() = designer_id);
 
 -- 3. Payment orders (Razorpay), one row per payment id.
+-- Live schema checked 19 Dec 2026: payment_orders already exists with
+-- user_id/kind/package_name/paid_at and required razorpay_order_id.
+-- Adapt it additively instead of assuming a fresh table.
 create table if not exists public.payment_orders (
   id uuid primary key default gen_random_uuid(),
-  designer_id uuid not null references public.profiles(id) on delete cascade,
-  package_id text not null,
-  credits integer not null,
-  amount_paise integer not null,
-  razorpay_order_id text,
-  razorpay_payment_id text unique,
-  status text not null default 'created' check (status in ('created', 'paid', 'failed', 'refunded')),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  kind text not null check (kind in ('credits', 'bid')),
+  package_name text,
+  credits integer check (credits is null or credits > 0),
+  amount_paise bigint not null check (amount_paise > 0),
+  razorpay_order_id text not null unique,
+  razorpay_payment_id text,
+  status text not null default 'created' check (status in ('created', 'paid', 'failed')),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  paid_at timestamptz
 );
+
+alter table public.payment_orders
+  add column if not exists designer_id uuid references public.profiles(id) on delete cascade,
+  add column if not exists package_id text,
+  add column if not exists updated_at timestamptz not null default now();
+
+update public.payment_orders
+set designer_id = coalesce(designer_id, user_id),
+    package_id = coalesce(package_id, package_name),
+    updated_at = coalesce(updated_at, created_at, now())
+where designer_id is null or package_id is null or updated_at is null;
+
+create unique index if not exists payment_orders_razorpay_payment_id_key
+  on public.payment_orders (razorpay_payment_id);
 
 alter table public.payment_orders enable row level security;
 
+drop policy if exists "Designers can view their own payment orders" on public.payment_orders;
 create policy "Designers can view their own payment orders"
 on public.payment_orders
 for select
-using (auth.uid() = designer_id);
+using (auth.uid() = designer_id or auth.uid() = user_id);
 
 -- 4. Server-only paid grant. Called by /api/razorpay (PUT) with the
 -- service-role key after signature verification. Idempotent on payment id:
@@ -70,7 +90,8 @@ create or replace function public.grant_paid_credits(
   p_credits integer,
   p_payment_reference text,
   p_package_id text,
-  p_amount_paise integer
+  p_amount_paise integer,
+  p_razorpay_order_id text
 )
 returns integer
 language plpgsql
@@ -93,9 +114,16 @@ begin
     return updated_credits;
   end if;
 
-  insert into public.payment_orders (designer_id, package_id, credits, amount_paise, razorpay_payment_id, status)
-  values (p_designer_id, p_package_id, p_credits, p_amount_paise, p_payment_reference, 'paid')
-  on conflict (razorpay_payment_id) do update set status = 'paid', updated_at = now();
+  insert into public.payment_orders (
+    user_id, designer_id, kind, package_name, package_id, credits,
+    amount_paise, razorpay_order_id, razorpay_payment_id, status, paid_at, updated_at
+  )
+  values (
+    p_designer_id, p_designer_id, 'credits', p_package_id, p_package_id, p_credits,
+    p_amount_paise, p_razorpay_order_id, p_payment_reference, 'paid', now(), now()
+  )
+  on conflict (razorpay_payment_id) do update
+    set status = 'paid', paid_at = coalesce(public.payment_orders.paid_at, now()), updated_at = now();
 
   update public.profiles
   set bid_credits = coalesce(bid_credits, 0) + p_credits,
@@ -111,8 +139,8 @@ begin
 end;
 $$;
 
-revoke all on function public.grant_paid_credits(uuid, integer, text, text, integer) from public, anon, authenticated;
-grant execute on function public.grant_paid_credits(uuid, integer, text, text, integer) to service_role;
+revoke all on function public.grant_paid_credits(uuid, integer, text, text, integer, text) from public, anon, authenticated;
+grant execute on function public.grant_paid_credits(uuid, integer, text, text, integer, text) to service_role;
 
 -- 5. One-time 2 free credits after profile completion + verification.
 -- Verification itself is Phase 3 (nothing sets verification_status yet), so
@@ -271,11 +299,13 @@ create table if not exists public.tier_reports (
 
 alter table public.tier_reports enable row level security;
 
+drop policy if exists "Designers can report tier mismatch" on public.tier_reports;
 create policy "Designers can report tier mismatch"
 on public.tier_reports
 for insert
 with check (auth.uid() = reporter_id);
 
+drop policy if exists "Reporters can view their own tier reports" on public.tier_reports;
 create policy "Reporters can view their own tier reports"
 on public.tier_reports
 for select
