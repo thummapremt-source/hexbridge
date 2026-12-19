@@ -147,7 +147,7 @@ export default function ChatPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="text-[#1a2a3a] text-xl font-semibold">Loading conversation...</div>
+        <div className="text-[#26221f] text-xl font-semibold">Loading conversation...</div>
       </div>
     )
   }
@@ -156,11 +156,11 @@ export default function ChatPage() {
     return (
       <div className="min-h-screen bg-gray-100 p-6 flex items-center justify-center">
         <div className="bg-white rounded-2xl shadow-xl p-8 text-center max-w-lg">
-          <h1 className="text-2xl font-bold text-[#1a2a3a]">Access denied</h1>
+          <h1 className="text-2xl font-bold text-[#26221f]">Access denied</h1>
           <p className="text-gray-600 mt-2">Messages are available only to participants in accepted projects.</p>
           <button
             onClick={() => router.push('/dashboard/messages')}
-            className="mt-4 bg-[#d4a843] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#c49a3a] transition"
+            className="mt-4 bg-[#b9552f] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#9c4525] transition"
           >
             Back to Messages
           </button>
@@ -176,13 +176,13 @@ export default function ChatPage() {
         <div className="mx-auto max-w-3xl">
           <button
             onClick={() => router.push('/dashboard/messages')}
-            className="mb-5 font-semibold text-[#1a2a3a] hover:underline"
+            className="mb-5 font-semibold text-[#26221f] hover:underline"
           >
             Back to Messages
           </button>
 
           <div className="rounded-2xl bg-white p-4 shadow-xl sm:p-6">
-            <h1 className="break-words text-2xl font-bold text-[#1a2a3a]">{project.title}</h1>
+            <h1 className="break-words text-2xl font-bold text-[#26221f]">{project.title}</h1>
             <p className="mt-1 text-sm text-gray-500">Private project conversation</p>
 
             <div className="mt-6 h-[min(28rem,55dvh)] min-h-64 space-y-4 overflow-y-auto rounded-lg border bg-gray-50 p-3 sm:p-4">
@@ -193,7 +193,7 @@ export default function ChatPage() {
 
                 return (
                   <div key={item.id} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`max-w-[90%] break-words rounded-lg px-4 py-3 sm:max-w-[80%] ${isMine ? 'bg-[#1a2a3a] text-white' : 'bg-white text-gray-700 shadow'}`}>
+                    <div className={`max-w-[90%] break-words rounded-lg px-4 py-3 sm:max-w-[80%] ${isMine ? 'bg-[#26221f] text-white' : 'bg-white text-gray-700 shadow'}`}>
                       <p className="text-sm">{item.message}</p>
                       <p className={`mt-2 text-xs ${isMine ? 'text-gray-300' : 'text-gray-500'}`}>
                         {isMine ? 'You' : (item.profiles?.full_name || 'Participant')} · {formatDateTime(item.created_at)}
@@ -219,7 +219,7 @@ export default function ChatPage() {
               <button
                 type="submit"
                 disabled={sending || !messageText.trim()}
-                className="rounded-lg bg-[#d4a843] px-6 py-3 font-bold text-white transition hover:bg-[#c49a3a] disabled:opacity-50"
+                className="rounded-lg bg-[#b9552f] px-6 py-3 font-bold text-white transition hover:bg-[#9c4525] disabled:opacity-50"
               >
                 {sending ? 'Sending...' : 'Send'}
               </button>

@@ -155,7 +155,7 @@ export default function ProjectBidsPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="text-[#1a2a3a] text-xl font-semibold">Loading project bids...</div>
+        <div className="text-[#26221f] text-xl font-semibold">Loading project bids...</div>
       </div>
     )
   }
@@ -164,11 +164,11 @@ export default function ProjectBidsPage() {
     return (
       <div className="min-h-screen bg-gray-100 p-6 flex items-center justify-center">
         <div className="bg-white rounded-2xl shadow-xl p-8 text-center max-w-lg">
-          <h1 className="text-2xl font-bold text-[#1a2a3a]">Access denied</h1>
+          <h1 className="text-2xl font-bold text-[#26221f]">Access denied</h1>
           <p className="text-gray-600 mt-2">Only the homeowner who posted this project can view its bids.</p>
           <button
             onClick={() => router.push('/dashboard')}
-            className="mt-4 bg-[#d4a843] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#c49a3a] transition"
+            className="mt-4 bg-[#b9552f] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#9c4525] transition"
           >
             Go to Dashboard
           </button>
@@ -190,7 +190,7 @@ export default function ProjectBidsPage() {
       <div className="max-w-6xl mx-auto">
         <button
           onClick={() => router.push('/dashboard/my-projects')}
-          className="text-[#1a2a3a] font-semibold hover:underline mb-5"
+          className="text-[#26221f] font-semibold hover:underline mb-5"
         >
           Back to My Projects
         </button>
@@ -202,21 +202,21 @@ export default function ProjectBidsPage() {
             <div className="bg-white rounded-2xl shadow-xl p-6 mb-6">
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                 <div>
-                  <h1 className="text-3xl font-bold text-[#1a2a3a]">{project.title}</h1>
+                  <h1 className="text-3xl font-bold text-[#26221f]">{project.title}</h1>
                   <p className="text-gray-600 mt-2">{project.description}</p>
                 </div>
-                <span className="text-sm font-semibold capitalize text-[#1a2a3a] bg-gray-100 px-3 py-1 rounded-full">
+                <span className="text-sm font-semibold capitalize text-[#26221f] bg-gray-100 px-3 py-1 rounded-full">
                   {project.status}
                 </span>
               </div>
               <div className="mt-4 space-y-1 text-sm text-gray-600">
-                <p><span className="font-semibold text-[#1a2a3a]">Type:</span> {formatProjectType(project.project_type)}</p>
-                <p><span className="font-semibold text-[#1a2a3a]">Location:</span> {project.location || 'Not specified'}</p>
-                <p><span className="font-semibold text-[#1a2a3a]">Created:</span> {formatDate(project.created_at)}</p>
+                <p><span className="font-semibold text-[#26221f]">Type:</span> {formatProjectType(project.project_type)}</p>
+                <p><span className="font-semibold text-[#26221f]">Location:</span> {project.location || 'Not specified'}</p>
+                <p><span className="font-semibold text-[#26221f]">Created:</span> {formatDate(project.created_at)}</p>
               </div>
             </div>
 
-            <h2 className="text-2xl font-bold text-[#1a2a3a] mb-4">Bids ({bids.length})</h2>
+            <h2 className="text-2xl font-bold text-[#26221f] mb-4">Bids ({bids.length})</h2>
             {bids.length === 0 ? (
               <div className="bg-white rounded-2xl shadow-xl p-6 text-gray-600">No bids have been received yet.</div>
             ) : (
@@ -225,39 +225,39 @@ export default function ProjectBidsPage() {
                   <div key={bid.id} className="bg-white rounded-2xl shadow-xl p-6">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <h3 className="text-xl font-bold text-[#1a2a3a]">
+                        <h3 className="text-xl font-bold text-[#26221f]">
                           {bid.profiles?.full_name || 'Designer'}
                         </h3>
                         {bid.profiles?.verification_status === 'verified' && (
                           <span className="mt-1 inline-flex rounded-full bg-green-100 px-2 py-1 text-xs font-bold text-green-700">Verified designer</span>
                         )}
                       </div>
-                      <span className="text-sm font-semibold capitalize text-[#1a2a3a] bg-gray-100 px-3 py-1 rounded-full">
+                      <span className="text-sm font-semibold capitalize text-[#26221f] bg-gray-100 px-3 py-1 rounded-full">
                         {bid.status}
                       </span>
                     </div>
 
                     <div className="mt-4 space-y-2 text-sm text-gray-600">
-                      <p><span className="font-semibold text-[#1a2a3a]">Bid amount:</span> ₹{bid.bid_amount}</p>
-                      <p><span className="font-semibold text-[#1a2a3a]">Timeline:</span> {bid.timeline_days} days</p>
-                      <p><span className="font-semibold text-[#1a2a3a]">Message:</span> {bid.message || 'No message provided'}</p>
-                      <p><span className="font-semibold text-[#1a2a3a]">Submitted:</span> {formatDate(bid.created_at)}</p>
-                      {bid.profiles?.company_name && <p><span className="font-semibold text-[#1a2a3a]">Studio:</span> {bid.profiles.company_name}</p>}
-                      {(bid.profiles?.city || bid.profiles?.state) && <p><span className="font-semibold text-[#1a2a3a]">Based in:</span> {[bid.profiles.city, bid.profiles.state].filter(Boolean).join(', ')}</p>}
-                      {bid.profiles?.experience_years !== null && bid.profiles?.experience_years !== undefined && <p><span className="font-semibold text-[#1a2a3a]">Experience:</span> {bid.profiles.experience_years} years</p>}
-                      {bid.profiles?.service_areas && <p><span className="font-semibold text-[#1a2a3a]">Service areas:</span> {bid.profiles.service_areas}</p>}
-                      {bid.profiles?.specialisations && <p><span className="font-semibold text-[#1a2a3a]">Specialisations:</span> {bid.profiles.specialisations}</p>}
+                      <p><span className="font-semibold text-[#26221f]">Bid amount:</span> ₹{bid.bid_amount}</p>
+                      <p><span className="font-semibold text-[#26221f]">Timeline:</span> {bid.timeline_days} days</p>
+                      <p><span className="font-semibold text-[#26221f]">Message:</span> {bid.message || 'No message provided'}</p>
+                      <p><span className="font-semibold text-[#26221f]">Submitted:</span> {formatDate(bid.created_at)}</p>
+                      {bid.profiles?.company_name && <p><span className="font-semibold text-[#26221f]">Studio:</span> {bid.profiles.company_name}</p>}
+                      {(bid.profiles?.city || bid.profiles?.state) && <p><span className="font-semibold text-[#26221f]">Based in:</span> {[bid.profiles.city, bid.profiles.state].filter(Boolean).join(', ')}</p>}
+                      {bid.profiles?.experience_years !== null && bid.profiles?.experience_years !== undefined && <p><span className="font-semibold text-[#26221f]">Experience:</span> {bid.profiles.experience_years} years</p>}
+                      {bid.profiles?.service_areas && <p><span className="font-semibold text-[#26221f]">Service areas:</span> {bid.profiles.service_areas}</p>}
+                      {bid.profiles?.specialisations && <p><span className="font-semibold text-[#26221f]">Specialisations:</span> {bid.profiles.specialisations}</p>}
                       {bid.profiles?.bio && <p>{bid.profiles.bio}</p>}
                       <div className="flex flex-wrap gap-4 pt-1 font-semibold">
-                        {bid.profiles?.portfolio_url && <a href={bid.profiles.portfolio_url} target="_blank" rel="noreferrer" className="text-[#8c6a22] underline">Portfolio</a>}
-                        {bid.profiles?.instagram_url && <a href={bid.profiles.instagram_url} target="_blank" rel="noreferrer" className="text-[#8c6a22] underline">Instagram</a>}
+                        {bid.profiles?.portfolio_url && <a href={bid.profiles.portfolio_url} target="_blank" rel="noreferrer" className="text-[#8f3f22] underline">Portfolio</a>}
+                        {bid.profiles?.instagram_url && <a href={bid.profiles.instagram_url} target="_blank" rel="noreferrer" className="text-[#8f3f22] underline">Instagram</a>}
                       </div>
                     </div>
 
                     {bid.status === 'accepted' && (
                       <div className="mt-4 border-t pt-4 text-sm text-gray-600">
-                        <p className="font-bold text-[#d4a843]">Contact revealed</p>
-                        <p><span className="font-semibold text-[#1a2a3a]">Phone:</span> {bid.profiles?.phone || 'Not available'}</p>
+                        <p className="font-bold text-[#b9552f]">Contact revealed</p>
+                        <p><span className="font-semibold text-[#26221f]">Phone:</span> {bid.profiles?.phone || 'Not available'}</p>
 
                       </div>
                     )}
@@ -267,14 +267,14 @@ export default function ProjectBidsPage() {
                         <button
                           onClick={() => updateBidStatus(bid.id, 'accepted')}
                           disabled={processingBidId !== null}
-                          className="flex-1 bg-[#d4a843] text-white py-2 rounded-lg font-bold hover:bg-[#c49a3a] transition disabled:opacity-50"
+                          className="flex-1 bg-[#b9552f] text-white py-2 rounded-lg font-bold hover:bg-[#9c4525] transition disabled:opacity-50"
                         >
                           Accept
                         </button>
                         <button
                           onClick={() => updateBidStatus(bid.id, 'rejected')}
                           disabled={processingBidId !== null}
-                          className="flex-1 bg-[#1a2a3a] text-white py-2 rounded-lg font-bold hover:bg-[#2a3a4a] transition disabled:opacity-50"
+                          className="flex-1 bg-[#26221f] text-white py-2 rounded-lg font-bold hover:bg-[#3a332e] transition disabled:opacity-50"
                         >
                           Reject
                         </button>

@@ -137,7 +137,7 @@ export default function MessagesPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="text-[#1a2a3a] text-xl font-semibold">Loading messages...</div>
+        <div className="text-[#26221f] text-xl font-semibold">Loading messages...</div>
       </div>
     )
   }
@@ -147,7 +147,7 @@ export default function MessagesPage() {
       <Sidebar />
       <main className="min-w-0 flex-1 p-4 sm:p-6 lg:ml-64">
         <div className="mx-auto max-w-4xl">
-          <h1 className="mb-6 text-3xl font-bold text-[#1a2a3a]">Messages</h1>
+          <h1 className="mb-6 text-3xl font-bold text-[#26221f]">Messages</h1>
 
           {error && <div className="rounded-2xl bg-white p-6 text-red-500 shadow-xl">{error}</div>}
 
@@ -167,14 +167,14 @@ export default function MessagesPage() {
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
-                    <h2 className="break-words text-xl font-bold text-[#1a2a3a]">{conversation.title}</h2>
+                    <h2 className="break-words text-xl font-bold text-[#26221f]">{conversation.title}</h2>
                     <p className="mt-1 text-sm text-gray-500">Conversation with {conversation.designerName}</p>
                   </div>
                   <span className="shrink-0 text-sm text-gray-500">{formatDate(conversation.latestMessage.created_at)}</span>
                 </div>
                 <p className="mt-4 line-clamp-2 break-words text-gray-600">{conversation.latestMessage.message}</p>
                 {!conversation.latestMessage.is_read && (
-                  <span className="mt-3 inline-block text-sm font-bold text-[#d4a843]">Unread message</span>
+                  <span className="mt-3 inline-block text-sm font-bold text-[#b9552f]">Unread message</span>
                 )}
               </button>
             ))}

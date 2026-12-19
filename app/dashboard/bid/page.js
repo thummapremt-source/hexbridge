@@ -211,7 +211,7 @@ function PlaceBidContent() {
 
   if (loading) {
     return <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-      <div className="text-[#1a2a3a] text-xl font-semibold">Loading project...</div>
+      <div className="text-[#26221f] text-xl font-semibold">Loading project...</div>
     </div>
   }
 
@@ -227,7 +227,7 @@ function PlaceBidContent() {
       <div className="flex-1 p-6 lg:ml-64">
       <div className="max-w-2xl mx-auto">
         <div className="bg-white rounded-2xl shadow-xl p-8 mb-6">
-          <h1 className="text-2xl font-bold text-[#1a2a3a]">Place a Bid</h1>
+          <h1 className="text-2xl font-bold text-[#26221f]">Place a Bid</h1>
           <div className="mt-4 p-4 bg-gray-50 rounded-lg">
             <h2 className="font-bold">{project.title}</h2>
             <p className="text-gray-600 text-sm whitespace-pre-wrap">{project.description}</p>
@@ -240,7 +240,7 @@ function PlaceBidContent() {
               {scopeLabel(project.scope_type) && <p><span className="font-semibold">Scope:</span> {scopeLabel(project.scope_type)}{project.scope_type === 'single_item' ? ' — small/single-item work' : ''}</p>}
               {finishLabel(project.finish_level) && <p><span className="font-semibold">Finish:</span> {finishLabel(project.finish_level)}</p>}
               <p><span className="font-semibold">Timeline:</span> {project.timeline_days ? `${project.timeline_days} days` : 'Not specified'}</p>
-              <p className="text-[#d4a843] font-bold">
+              <p className="text-[#b9552f] font-bold">
                 Bid cost: {creditCost} credit{creditCost === 1 ? '' : 's'} · Your balance: {bidCredits} credits
               </p>
             </div>
@@ -286,7 +286,7 @@ function PlaceBidContent() {
               />
             </div>
 
-            <div className="bg-[#fef9e7] p-4 rounded-lg border border-[#d4a843]">
+            <div className="bg-[#fef9e7] p-4 rounded-lg border border-[#b9552f]">
               <p className="text-sm text-gray-700">
                 <span className="font-bold">
                   {creditCost} credit{creditCost === 1 ? '' : 's'}
@@ -308,7 +308,7 @@ function PlaceBidContent() {
               </label>
               <p className="mt-3 text-sm text-gray-600">
                 Does this tier look wrong for the scope and budget?{' '}
-                <button type="button" onClick={handleReportTier} disabled={reportState === 'sending' || reportState === 'sent'} className="font-semibold text-[#8c6a22] underline disabled:opacity-60">
+                <button type="button" onClick={handleReportTier} disabled={reportState === 'sending' || reportState === 'sent'} className="font-semibold text-[#8f3f22] underline disabled:opacity-60">
                   {reportState === 'sent' ? 'Tier report sent' : 'Report tier mismatch'}
                 </button>
                 {reportState === 'fallback' && (
@@ -326,7 +326,7 @@ function PlaceBidContent() {
             <button
               type="submit"
               disabled={submitting || !hasEnoughCredits || !confirmed}
-              className="w-full bg-[#d4a843] text-white py-3 rounded-lg font-bold hover:bg-[#c49a3a] transition disabled:opacity-50"
+              className="w-full bg-[#b9552f] text-white py-3 rounded-lg font-bold hover:bg-[#9c4525] transition disabled:opacity-50"
             >
               {submitting
                 ? 'Processing...'

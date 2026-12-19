@@ -19,7 +19,7 @@ export default function ForHomeownersPage() {
       >
         <Link
           href="/login?mode=signup&role=homeowner"
-          className="mt-8 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#d4a843] px-6 py-3 font-bold text-[#1a2a3a] transition hover:bg-[#e1b951]"
+          className="mt-8 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#b9552f] px-6 py-3 font-bold text-[#26221f] transition hover:bg-[#e1b951]"
         >
           Post a project — free
         </Link>
@@ -38,7 +38,7 @@ export default function ForHomeownersPage() {
           ))}
         </div>
         <div className="mt-10 max-w-3xl space-y-4 leading-relaxed text-slate-600">
-          <h2 className="text-2xl font-semibold text-[#1a2a3a]">Get better bids with a clearer brief</h2>
+          <h2 className="text-2xl font-semibold text-[#26221f]">Get better bids with a clearer brief</h2>
           <p>
             Include your location, BHK size, rooms in scope, preferred style, must-have items and your expected
             timeline. A clear brief helps designers quote for the same work, which makes bids easier to compare.
