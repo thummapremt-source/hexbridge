@@ -4,13 +4,14 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabaseClient'
 import { useRouter } from 'next/navigation'
 import Sidebar from '../../../components/Sidebar'
-
-const defaultPackages = [
-  { name: 'Starter', bids: 1, price: 250, savings: 0 },
-  { name: 'Silver', bids: 3, price: 675, savings: 75 },
-  { name: 'Gold', bids: 5, price: 1000, savings: 250 },
-  { name: 'Platinum', bids: 10, price: 1800, savings: 700 },
-]
+import {
+  BID_TIER_COSTS,
+  CREDIT_PACKAGES,
+  FREE_CREDITS_ON_VERIFICATION,
+  formatRupees,
+  isLaunchPriceEligible,
+  packageQuote,
+} from '../../../lib/pricing'
 
 const loadRazorpayScript = () => new Promise((resolve) => {
   if (window.Razorpay) {
@@ -34,7 +35,7 @@ export default function BuyBidsPage() {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [creditsReady, setCreditsReady] = useState(true)
-  const [packages, setPackages] = useState(defaultPackages)
+  const [profileCreatedAt, setProfileCreatedAt] = useState(null)
 
   useEffect(() => {
     async function loadProfile() {
@@ -52,7 +53,7 @@ export default function BuyBidsPage() {
 
         const { data: profile, error: profileError } = await supabase
           .from('profiles')
-          .select('role')
+          .select('role, created_at')
           .eq('id', user.id)
           .single()
 
@@ -63,21 +64,14 @@ export default function BuyBidsPage() {
         }
 
         setDesigner(true)
+        setProfileCreatedAt(profile.created_at || null)
 
-        const { data: pricing } = await supabase
-          .from('admin_settings')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle()
-
-        if (pricing) {
-          setPackages([
-            { name: 'Starter', bids: 1, price: pricing.starter_package_price ?? 250 },
-            { name: 'Silver', bids: 3, price: pricing.silver_package_price ?? 675 },
-            { name: 'Gold', bids: 5, price: pricing.gold_package_price ?? 1000 },
-            { name: 'Platinum', bids: 10, price: pricing.platinum_package_price ?? 1800 },
-          ])
+        // 2 free credits after profile completion + verification. The grant
+        // RPC ships with the Phase 2 DB migration (pending approval); until
+        // it exists this call fails harmlessly and no credits are faked.
+        const { data: freeGrant } = await supabase.rpc('grant_free_credits_if_eligible')
+        if (typeof freeGrant === 'number') {
+          setBidCredits(freeGrant)
         }
 
         const { data: creditsProfile, error: creditsError } = await supabase
@@ -89,7 +83,7 @@ export default function BuyBidsPage() {
         if (creditsError) {
           if (creditsError.code === '42703') {
             setCreditsReady(false)
-            setError('Bid credits are not set up yet. Run supabase/profiles.sql in your Supabase SQL Editor, then refresh this page.')
+            setError('Bid credits are not set up yet. Please contact support.')
             return
           }
           throw creditsError
@@ -107,19 +101,23 @@ export default function BuyBidsPage() {
     loadProfile()
   }, [router])
 
-  const addCredits = async (packageDetails) => {
-    const { data: updatedCredits, error: creditError } = await supabase.rpc('add_bid_credits', {
-      credits_to_add: packageDetails.bids,
-    })
-
-    if (creditError) throw creditError
-    setBidCredits(updatedCredits)
-    setMessage(`${packageDetails.name} package purchased. ${packageDetails.bids} bid${packageDetails.bids === 1 ? '' : 's'} added.`)
-    setBuying(null)
+  const authHeaders = async () => {
+    const { data: { session } } = await supabase.auth.getSession()
+    return session?.access_token
+      ? { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` }
+      : { 'Content-Type': 'application/json' }
   }
 
-  const handlePurchase = async (packageDetails) => {
-    setBuying(packageDetails.name)
+  const addCreditsViaClient = async (quote) => {
+    const { data: updatedCredits, error: creditError } = await supabase.rpc('add_bid_credits', {
+      credits_to_add: quote.credits,
+    })
+    if (creditError) throw creditError
+    setBidCredits(updatedCredits)
+  }
+
+  const handlePurchase = async (pack) => {
+    setBuying(pack.id)
     setMessage('')
     setError('')
 
@@ -133,16 +131,19 @@ export default function BuyBidsPage() {
       const scriptLoaded = await loadRazorpayScript()
       if (!scriptLoaded) throw new Error('Payment service is unavailable. Please try again.')
 
+      // Server calculates amount + credits from packageId only.
       const orderResponse = await fetch('/api/razorpay', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: packageDetails.price }),
+        headers: await authHeaders(),
+        body: JSON.stringify({ packageId: pack.id }),
       })
       const order = await orderResponse.json()
-      if (order.error) throw new Error(order.error)
+      if (!orderResponse.ok || order.error) throw new Error(order.error || 'Payment order could not be started.')
 
       if (order.mock) {
-        await addCredits(packageDetails)
+        await addCreditsViaClient(order)
+        setMessage(`${order.name} package added. ${order.credits} Bid Credits are now in your account.`)
+        setBuying(null)
         return
       }
 
@@ -152,19 +153,42 @@ export default function BuyBidsPage() {
 
       const razorpay = new window.Razorpay({
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-        amount: packageDetails.price * 100,
+        amount: order.amountPaise,
         currency: 'INR',
         name: 'HexBridge',
-        description: `${packageDetails.name} bid package`,
+        description: `${order.name} — ${order.credits} Bid Credits`,
         order_id: order.orderId,
-        handler: async () => {
+        handler: async (response) => {
           try {
-            await addCredits(packageDetails)
+            const verifyResponse = await fetch('/api/razorpay', {
+              method: 'PUT',
+              headers: await authHeaders(),
+              body: JSON.stringify({
+                packageId: pack.id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              }),
+            })
+            const verified = await verifyResponse.json()
+            if (!verifyResponse.ok || verified.error) {
+              throw new Error(verified.error || 'Payment verification failed.')
+            }
+            if (verified.grantViaClient) {
+              await addCreditsViaClient(verified)
+            } else if (typeof verified.newBalance === 'number') {
+              setBidCredits(verified.newBalance)
+            }
+            setMessage(`${verified.name} package purchased. ${verified.credits} Bid Credits added.`)
           } catch (creditError) {
             console.error('Unable to add purchased bid credits:', creditError)
-            setError('Payment succeeded, but credits could not be added. Please contact support.')
+            setError('Payment succeeded, but credits could not be added. Please contact support with your payment ID.')
+          } finally {
             setBuying(null)
           }
+        },
+        modal: {
+          ondismiss: () => setBuying(null),
         },
         prefill: { email: user.email },
         theme: { color: '#d4a843' },
@@ -194,6 +218,8 @@ export default function BuyBidsPage() {
     )
   }
 
+  const launchEligible = isLaunchPriceEligible({ profileCreatedAt })
+
   return (
     <div className="flex min-h-screen bg-gray-100">
       <Sidebar />
@@ -201,11 +227,15 @@ export default function BuyBidsPage() {
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-sm uppercase tracking-[0.22em] text-[#d4a843] font-semibold">HexBridge</p>
-            <h1 className="mt-2 text-3xl font-bold text-[#1a2a3a]">Buy Bid Packages</h1>
-            <p className="mt-2 text-gray-600">Choose a package and use your credits to bid on more projects.</p>
+            <h1 className="mt-2 text-3xl font-bold text-[#1a2a3a]">Buy Bid Credits</h1>
+            <p className="mt-2 text-gray-600">
+              {launchEligible
+                ? 'Founding Designer launch pricing is applied to your account. Designers who joined in the first 3 months keep launch pricing for 6 months.'
+                : 'Choose a package and spend credits only on projects you choose to quote on.'}
+            </p>
           </div>
           <div className="rounded-xl bg-[#1a2a3a] px-5 py-3 text-white shadow-lg">
-            <p className="text-xs uppercase tracking-wider text-gray-300">Available bids</p>
+            <p className="text-xs uppercase tracking-wider text-gray-300">Available credits</p>
             <p className="mt-1 text-2xl font-bold text-[#d4a843]">{bidCredits}</p>
           </div>
         </div>
@@ -213,32 +243,67 @@ export default function BuyBidsPage() {
         {message && <div className="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{message}</div>}
         {error && <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {packages.map((packageDetails) => {
-            const perBid = packageDetails.price / packageDetails.bids
-            const standardPrice = packageDetails.bids * 250
-            const savings = Math.max(0, standardPrice - packageDetails.price)
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {CREDIT_PACKAGES.map((pack) => {
+            const quote = packageQuote(pack.id, { profileCreatedAt })
             return (
-              <article key={packageDetails.name} className="flex flex-col rounded-2xl bg-white p-6 shadow-xl ring-1 ring-gray-200">
-                <h2 className="text-xl font-bold text-[#1a2a3a]">{packageDetails.name}</h2>
-                <p className="mt-4 text-4xl font-bold text-[#d4a843]">₹{packageDetails.price}</p>
-                <p className="mt-2 font-semibold text-[#1a2a3a]">{packageDetails.bids} bid{packageDetails.bids === 1 ? '' : 's'}</p>
+              <article key={pack.id} className="flex flex-col rounded-2xl bg-white p-6 shadow-xl ring-1 ring-gray-200">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#8c6a22]">
+                  {quote.isLaunchPrice ? 'Launch price' : 'Regular price'}
+                </p>
+                <h2 className="mt-2 text-xl font-bold text-[#1a2a3a]">{pack.name}</h2>
+                <p className="mt-4 text-4xl font-bold text-[#d4a843]">{formatRupees(quote.price)}</p>
+                {quote.isLaunchPrice && (
+                  <p className="mt-1 text-sm text-gray-500">
+                    Regular price <s>{formatRupees(pack.regularPrice)}</s>
+                  </p>
+                )}
+                <p className="mt-3 font-semibold text-[#1a2a3a]">{pack.credits} Bid Credits</p>
                 <div className="mt-5 space-y-2 border-t border-gray-100 pt-4 text-sm text-gray-600">
-                  <p>₹{perBid.toFixed(2)} per bid</p>
-                  <p className="font-semibold text-green-700">{savings ? `Save ₹${savings}` : 'No savings'}</p>
+                  <p>About {formatRupees(Math.round(quote.perCredit))} per credit</p>
+                  <p>
+                    That is up to {pack.credits} Essentials bids, {Math.floor(pack.credits / 2)} Premium bids
+                    or {Math.floor(pack.credits / 5)} Luxury bids.
+                  </p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => handlePurchase(packageDetails)}
+                  onClick={() => handlePurchase(pack)}
                   disabled={buying !== null || !creditsReady}
                   className="mt-6 w-full rounded-xl bg-[#d4a843] px-4 py-3 font-bold text-white transition hover:bg-[#c49a3a] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {buying === packageDetails.name ? 'Processing...' : 'Buy Now'}
+                  {buying === pack.id ? 'Processing...' : 'Buy Now'}
                 </button>
               </article>
             )
           })}
         </div>
+
+        <section className="mt-8 rounded-2xl bg-white p-6 shadow-xl ring-1 ring-gray-200">
+          <h2 className="text-xl font-bold text-[#1a2a3a]">What one bid costs</h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            {BID_TIER_COSTS.map((tier) => (
+              <div key={tier.id} className="rounded-xl bg-[#f8f7f3] p-4">
+                <p className="font-bold text-[#1a2a3a]">{tier.name}</p>
+                <p className="mt-1 text-2xl font-semibold text-[#1a2a3a]">
+                  {tier.credits} {tier.credits === 1 ? 'credit' : 'credits'}
+                </p>
+                <p className="mt-1 text-sm text-gray-600">About {tier.launchRange} per bid at launch, depending on pack</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 space-y-2 text-sm leading-relaxed text-gray-600">
+            <p>
+              New designers receive {FREE_CREDITS_ON_VERIFICATION} free credits after completing their profile
+              and verification.
+            </p>
+            <p>
+              Credits are for HexBridge bids only and cannot be transferred or resold. The price and terms shown
+              at the time you buy apply to that purchase; please review any expiry, refund and tax terms shown
+              during checkout before paying. Buying credits does not guarantee projects, accepted bids or income.
+            </p>
+          </div>
+        </section>
       </main>
     </div>
   )

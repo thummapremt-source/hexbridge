@@ -4,6 +4,7 @@ import { supabase } from '../../../lib/supabaseClient'
 import { useRouter } from 'next/navigation'
 import Sidebar from '../../../components/Sidebar'
 import { INDIAN_STATES } from '../../../lib/indianStates'
+import { finishLabel, formatRupees, scopeLabel, tierForProject } from '../../../lib/pricing'
 
 export default function BrowseProjects() {
   const router = useRouter()
@@ -147,13 +148,33 @@ export default function BrowseProjects() {
                 <div key={project.id} className="rounded-2xl border border-white/10 bg-[#1a2a3a] p-6 shadow-xl transition hover:border-[#d4a843]/50 hover:shadow-2xl">
                   <h2 className="text-xl font-bold text-white">{project.title}</h2>
                   <p className="mt-1 text-sm text-gray-300">
-                    {project.description?.slice(0, 100)}
-                    {project.description?.length > 100 && '...'}
+                    {project.description?.slice(0, 160)}
+                    {project.description?.length > 160 && '...'}
                   </p>
+                  {project.description?.length > 160 && (
+                    <details className="mt-2 text-sm text-gray-300">
+                      <summary className="cursor-pointer font-semibold text-[#d4a843]">Read full brief before bidding</summary>
+                      <p className="mt-2 whitespace-pre-wrap">{project.description}</p>
+                    </details>
+                  )}
                   <div className="mt-3 space-y-1 text-sm text-gray-400">
                     <p><span className="font-semibold text-gray-200">Type:</span> {project.project_type?.replaceAll('_', ' ').toUpperCase() || 'Not specified'}</p>
                     <p><span className="font-semibold text-gray-200">Location:</span> {[project.mandal, project.state].filter(Boolean).join(', ') || project.location || 'Not specified'}</p>
                     <p><span className="font-semibold text-gray-200">Timeline:</span> {project.timeline_days ? `${project.timeline_days} days` : 'Not specified'}</p>
+                    <p>
+                      <span className="font-semibold text-gray-200">Tier:</span> {tierForProject(project.project_tier).name}
+                      {' '}· {tierForProject(project.project_tier).credits} credit{tierForProject(project.project_tier).credits === 1 ? '' : 's'} to bid
+                      {project.scope_type === 'single_item' && ' · Single-item / small work'}
+                    </p>
+                    {project.budget_rupees ? (
+                      <p><span className="font-semibold text-gray-200">Budget:</span> {formatRupees(project.budget_rupees)}</p>
+                    ) : null}
+                    {scopeLabel(project.scope_type) && (
+                      <p><span className="font-semibold text-gray-200">Scope:</span> {scopeLabel(project.scope_type)}</p>
+                    )}
+                    {finishLabel(project.finish_level) && (
+                      <p><span className="font-semibold text-gray-200">Finish:</span> {finishLabel(project.finish_level)}</p>
+                    )}
                     {project.plywood_brands?.length > 0 && (
                       <p><span className="font-semibold text-gray-200">Plywood:</span> {project.plywood_brands.join(', ')}</p>
                     )}
@@ -163,7 +184,7 @@ export default function BrowseProjects() {
                     onClick={() => router.push(`/dashboard/bid?projectId=${project.id}`)}
                     className="mt-4 w-full rounded-lg bg-[#d4a843] py-2 font-bold text-[#101820] transition hover:bg-[#c49a3a]"
                   >
-                    Place a Bid
+                    View Brief & Place a Bid
                   </button>
                 </div>
               ))}

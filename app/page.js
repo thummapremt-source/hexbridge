@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import PublicShell, { CtaButtons, Section } from '../components/PublicShell'
-import { BID_PACKAGES, FOUNDER_STORY, formatRupees, publicMetadata } from '../lib/publicSite'
+import { BID_PACKAGES, BID_TIERS, FOUNDER_STORY, formatRupees, publicMetadata } from '../lib/publicSite'
+import { FREE_CREDITS_ON_VERIFICATION } from '../lib/pricing'
 
 export const metadata = publicMetadata({
   title: 'HexBridge | Interior Design Marketplace in Hyderabad, Telangana & India',
@@ -94,7 +95,7 @@ export default function Home() {
       <Section title="Founding Designer launch pricing" tone="white">
         <p className="max-w-3xl leading-relaxed text-slate-600">
           We are just starting, so for the first 3 months HexBridge bids cost far less than buying leads outside.
-          Designers who join in that window keep launch pricing for 6 months, and new designers receive 2 free
+          Designers who join in that window keep launch pricing for 6 months, and new designers receive {FREE_CREDITS_ON_VERIFICATION} free
           credits after completing their profile and verification. Homeowner posting stays free.
         </p>
         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -110,8 +111,8 @@ export default function Home() {
           ))}
         </div>
         <p className="mt-5 max-w-3xl text-sm leading-relaxed text-slate-600">
-          Bid costs: Essentials 1 credit (about ₹36–₹50 at launch), Premium 2 credits (about ₹72–₹100), Luxury
-          5 credits (about ₹180–₹250), depending on pack.
+          Bid costs: {BID_TIERS.map((t) => `${t.name} ${t.credits} credit${t.credits === 1 ? '' : 's'} (about ${t.launchRange} at launch)`).join(', ')},
+          depending on pack.
         </p>
         <Link href="/pricing" className="mt-6 inline-block font-bold text-[#8c6a22] underline underline-offset-4">
           View pricing details
