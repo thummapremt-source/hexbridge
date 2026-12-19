@@ -107,7 +107,7 @@ export default function BrowseProjects() {
             </div>
 
             <div>
-              <label htmlFor="city-filter" className="mb-2 block text-sm font-semibold text-white">City / Mandal</label>
+              <label htmlFor="city-filter" className="mb-2 block text-sm font-semibold text-white">Town / City</label>
               <input
                 id="city-filter"
                 type="text"

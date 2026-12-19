@@ -4,9 +4,9 @@ import { FOUNDER_STORY, publicMetadata } from '../../lib/publicSite'
 import { BID_TIER_COSTS, CREDIT_PACKAGES, FREE_CREDITS_ON_VERIFICATION, formatRupees } from '../../lib/pricing'
 
 export const metadata = publicMetadata({
-  title: 'Interior Design Projects for Designers in Hyderabad & Telangana',
+  title: 'Interior Design Projects for Designers Across India',
   description:
-    'Interior designers and contractors in Hyderabad, Telangana and India can join HexBridge and pay Bid Credits only for projects they choose to quote on — no monthly listing subscription.',
+    'Interior designers and contractors across India can join HexBridge and pay Bid Credits only for projects they choose to quote on — no monthly listing subscription.',
   path: '/for-designers',
 })
 
@@ -16,7 +16,7 @@ export default function ForDesignersPage() {
       <PageHero
         eyebrow="For designers & contractors"
         title="Pay for the projects you bid on. Nothing else."
-        intro="HexBridge is a pay-per-bid marketplace starting in Hyderabad and Telangana. Browse homeowner requirements, choose the projects that fit your studio, and spend Bid Credits only when you quote."
+        intro="HexBridge is a pay-per-bid marketplace for designers across India. Browse homeowner requirements, choose the projects that fit your studio, and spend Bid Credits only when you quote."
       >
         <Link
           href="/login?mode=signup&role=designer"
@@ -61,8 +61,7 @@ export default function ForDesignersPage() {
             explains your approach, inclusions and next step gives the homeowner more to compare than a price alone.
           </p>
           <p>
-            HexBridge is opening city by city, starting in Hyderabad and Telangana, so project availability will
-            grow market by market. See current Bid Credit packages on the{' '}
+            HexBridge is open to designers across India. Project availability can vary by state, town and city, so check the location before bidding. See current Bid Credit packages on the{' '}
             <Link href="/pricing" className="font-bold text-[#8c6a22] underline underline-offset-4">
               pricing page
             </Link>

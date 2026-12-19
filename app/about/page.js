@@ -4,7 +4,7 @@ import { FOUNDER_STORY, publicMetadata } from '../../lib/publicSite'
 export const metadata = publicMetadata({
   title: 'About HexBridge — Bridging Homes & Designers in India',
   description:
-    'HexBridge founder Prem is an interior designer who waited almost a year after graduation for his first site. HexBridge, starting in Hyderabad and Telangana, is built to close the gap between new designers and homeowners.',
+    'HexBridge founder Prem is an interior designer who waited almost a year after graduation for his first site. HexBridge, for homeowners and designers across India, is built to close the gap between new designers and homeowners.',
   path: '/about',
 })
 
@@ -36,8 +36,7 @@ export default function AboutPage() {
             monthly fee to sit in a directory; they pay for project-specific opportunities they chose themselves.
           </p>
           <p>
-            HexBridge is starting in Hyderabad and Telangana, opening city by city so each local market has both
-            homeowners and designers active together, with the ambition to serve interior projects across India.
+            HexBridge is for homeowners and designers all over India. Homeowners select their state and town or city, and designers choose projects that fit their service areas.
           </p>
           <p className="font-bold text-[#1a2a3a]">
             Homeowners never pay to post. Designers pay only when they bid.

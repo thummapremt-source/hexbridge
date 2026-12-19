@@ -8,7 +8,7 @@ export const metadata = {
     template: '%s | HexBridge',
   },
   description:
-    'HexBridge is the pay-per-bid interior design marketplace in India, starting in Hyderabad and Telangana. Homeowners post free; designers pay only when they bid.',
+    'HexBridge is the pay-per-bid interior design marketplace in India, for homeowners and designers across India. Homeowners post free; designers pay only when they bid.',
   openGraph: {
     title: 'HexBridge - Connecting Homes & Designers',
     description:

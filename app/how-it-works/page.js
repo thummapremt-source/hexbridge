@@ -4,7 +4,7 @@ import { publicMetadata } from '../../lib/publicSite'
 export const metadata = publicMetadata({
   title: 'How HexBridge Works for Homeowners & Designers',
   description:
-    'How HexBridge works in Hyderabad, Telangana and India: homeowners post interior design projects free, designers spend Bid Credits to quote, and messaging unlocks after a bid is accepted.',
+    'How HexBridge works across India: homeowners post interior design projects free, designers spend Bid Credits to quote, and messaging unlocks after a bid is accepted.',
   path: '/how-it-works',
 })
 
@@ -22,7 +22,7 @@ export default function HowItWorksPage() {
       <PageHero
         eyebrow="How it works"
         title="One brief. Competing quotes. No open inbox."
-        intro="HexBridge connects homeowners and interior designers in Hyderabad, Telangana and across India with a simple rule: homeowners post free, and designers pay only when they bid."
+        intro="HexBridge connects homeowners and interior designers across India with a simple rule: homeowners post free, and designers pay only when they bid."
       >
         <CtaButtons className="mt-8" />
       </PageHero>

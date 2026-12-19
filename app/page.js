@@ -4,9 +4,9 @@ import { BID_PACKAGES, BID_TIERS, FOUNDER_STORY, formatRupees, publicMetadata } 
 import { FREE_CREDITS_ON_VERIFICATION } from '../lib/pricing'
 
 export const metadata = publicMetadata({
-  title: 'HexBridge | Interior Design Marketplace in Hyderabad, Telangana & India',
+  title: 'HexBridge | Interior Design Marketplace Across India',
   description:
-    'HexBridge is the pay-per-bid interior design marketplace starting in Hyderabad and Telangana, India. Homeowners post projects free; designers pay Bid Credits only when they quote.',
+    'HexBridge is the pay-per-bid interior design marketplace for homeowners and designers across India. Homeowners post projects free; designers pay Bid Credits only when they quote.',
   path: '/',
 })
 
@@ -31,7 +31,7 @@ export default function Home() {
       <section className="bg-[#1a2a3a] px-4 py-16 text-white sm:px-8 sm:py-24">
         <div className="mx-auto max-w-6xl">
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#d4a843]">
-            Hyderabad · Telangana · India
+            All over India
           </p>
           <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
             Get interior design quotes without the spam calls.
@@ -132,11 +132,11 @@ export default function Home() {
       <section className="bg-[#d4a843] px-4 py-14 sm:px-8">
         <div className="mx-auto max-w-5xl">
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            Starting in Hyderabad and Telangana.
+            For homeowners and designers across India.
           </h2>
           <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[#243447]">
-            HexBridge is opening city by city so homeowners and designers meet in the same local market.
-            Create your account to post a project or be ready to bid as projects open near you.
+            Select your state and town or city when you post a project. Designers can browse projects and bid on work that fits their service areas.
+            Create your account to post a project or start bidding.
           </p>
           <CtaButtons className="mt-8" />
         </div>

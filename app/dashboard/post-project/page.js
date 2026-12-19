@@ -318,14 +318,14 @@ export default function PostProjectPage() {
               </div>
 
               <div>
-                <label htmlFor="mandal" className="mb-2 block text-sm font-semibold text-gray-200">Mandal / City</label>
+                <label htmlFor="mandal" className="mb-2 block text-sm font-semibold text-gray-200">Town / City</label>
                 <input
                   id="mandal"
                   type="text"
                   name="mandal"
                   value={form.mandal}
                   onChange={updateField}
-                  placeholder="e.g. Serilingampally or Hyderabad"
+                  placeholder="e.g. Pune, Indore, Kochi or your town"
                   required
                   className="w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#d4a843]"
                 />

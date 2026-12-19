@@ -6,13 +6,13 @@ import { BID_TIER_COSTS, CREDIT_PACKAGES, FREE_CREDITS_ON_VERIFICATION, formatRu
 export const metadata = publicMetadata({
   title: 'HexBridge FAQ — Interior Design Marketplace in India',
   description:
-    'Answers about HexBridge in Hyderabad, Telangana and India: free homeowner posting, designer Bid Credits, how bidding and messaging work, and where HexBridge is launching.',
+    'Answers about HexBridge across India: free homeowner posting, designer Bid Credits, how bidding and messaging work, and where HexBridge is available.',
   path: '/faq',
 })
 
 const FAQS = [
   ['What is HexBridge?', 'HexBridge is a pay-per-bid marketplace for interior design in India. Homeowners post projects free, and interior designers or contractors spend Bid Credits to submit quotes.'],
-  ['Where is HexBridge available?', 'HexBridge is starting in Hyderabad and Telangana and opening city by city. Project availability depends on the homeowners and designers active in each local market.'],
+  ['Where is HexBridge available?', 'HexBridge is available to homeowners and designers across India. Homeowners select their state and town or city when posting; project and designer availability can vary by location.'],
   ['Does it cost anything for homeowners?', 'No. Posting a project and receiving bids is free for homeowners. If you hire a designer, you agree and pay for that work directly with them.'],
   ['How do designers pay?', `Designers buy Bid Credit packages and spend credits to bid on projects they choose. There is no monthly listing subscription. ${BID_TIER_COSTS.map((t) => `${t.name} bids cost ${t.credits} credit${t.credits === 1 ? '' : 's'}`).join(', ')}.`],
   ['What is Founding Designer launch pricing?', `For the first 3 months, ${CREDIT_PACKAGES.map((p) => `${p.name} is ${p.credits} credits for ${formatRupees(p.launchPrice)} (regular ${formatRupees(p.regularPrice)})`).join(', ')}. Designers who join during the first 3 months keep launch pricing for 6 months. New designers receive ${FREE_CREDITS_ON_VERIFICATION} free credits after completing their profile and verification.`],
