@@ -4,6 +4,7 @@ import {
   foundingPriceUntil,
   isLaunchPriceEligible,
   packageQuote,
+  suggestTier,
   tierLabel,
 } from '../lib/pricing.js'
 
@@ -41,4 +42,13 @@ assert.equal(bidCreditCost(null), 1)
 assert.equal(tierLabel('economy'), 'Essentials')
 
 assert.equal(packageQuote('platinum', { now: duringLaunch }), null)
+// Tier suggestion: scope + budget + finish, not homeowner choice alone
+assert.equal(suggestTier({ scopeType: 'single_item', budgetRupees: 75000, finishLevel: 'standard' }).tierId, 'essentials')
+assert.equal(suggestTier({ scopeType: 'single_item', budgetRupees: 80000, finishLevel: 'premium' }).credits, 1)
+assert.equal(suggestTier({ scopeType: 'single_item', budgetRupees: 250000, finishLevel: 'luxury' }).tierId, 'premium')
+assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 600000, finishLevel: 'standard' }).tierId, 'essentials')
+assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 1200000, finishLevel: 'premium' }).tierId, 'premium')
+assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 2500000, finishLevel: 'luxury' }).tierId, 'luxury')
+assert.equal(suggestTier({ scopeType: 'one_room', budgetRupees: 900000, finishLevel: 'luxury' }).tierId, 'luxury')
+
 console.log('pricing checks passed')

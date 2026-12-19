@@ -11,7 +11,10 @@ import {
   LAUNCH_START_DATE,
   formatRupees,
   launchWindowEnd,
+  bidCreditCost,
+  finishLabel,
   normalizeTierId,
+  scopeLabel,
   tierLabel,
 } from '../../../lib/pricing'
 
@@ -136,6 +139,10 @@ export default function AdminPanel() {
     setProjectActionError('')
     setProjectActionNotice('')
 
+    const previousProject = projects.find((project) => project.id === editingProjectId)
+    const previousTier = normalizeTierId(previousProject?.project_tier)
+    const nextTier = normalizeTierId(projectForm.project_tier)
+
     try {
       const { data: updatedProject, error: updateError } = await supabase
         .from('projects')
@@ -161,7 +168,21 @@ export default function AdminPanel() {
       )))
       setEditingProjectId(null)
       setProjectForm(null)
-      setProjectActionNotice('Project updated successfully.')
+      if (bidCreditCost(nextTier) < bidCreditCost(previousTier)) {
+        // Tier corrected downwards: refund designers the credit difference.
+        // RPC ships with the Phase 2 DB migration (pending approval); until
+        // then, surface that refunds need manual handling.
+        const { error: refundError } = await supabase.rpc('refund_tier_difference', {
+          p_project_id: editingProjectId,
+          p_old_tier: previousTier,
+          p_new_tier: nextTier,
+        })
+        setProjectActionNotice(refundError
+          ? 'Project tier corrected. Credit-difference refunds could not run automatically yet (Phase 2 DB migration pending) — please refund bidding designers manually.'
+          : 'Project tier corrected and credit differences refunded to bidding designers.')
+      } else {
+        setProjectActionNotice('Project updated successfully.')
+      }
     } catch (updateError) {
       console.error('Error updating project:', updateError)
       setProjectActionError(updateError?.message || 'Unable to update this project. Please try again.')
@@ -465,6 +486,9 @@ export default function AdminPanel() {
                     <p><strong className="text-[#1a2a3a]">Location:</strong> {project.location || 'Not specified'}</p>
                     <p><strong className="text-[#1a2a3a]">Project Tier:</strong> {tierLabel(project.project_tier)}</p>
                     <p><strong className="text-[#1a2a3a]">Timeline:</strong> {project.timeline_days ? `${project.timeline_days} days` : 'Not specified'}</p>
+                    {project.budget_rupees ? <p><strong className="text-[#1a2a3a]">Budget:</strong> {formatRupees(project.budget_rupees)}</p> : null}
+                    {scopeLabel(project.scope_type) && <p><strong className="text-[#1a2a3a]">Scope:</strong> {scopeLabel(project.scope_type)}</p>}
+                    {finishLabel(project.finish_level) && <p><strong className="text-[#1a2a3a]">Finish:</strong> {finishLabel(project.finish_level)}</p>}
                   </div>
 
                   <p className="mt-4 whitespace-pre-wrap text-sm text-gray-700">{project.description || 'No project details provided.'}</p>

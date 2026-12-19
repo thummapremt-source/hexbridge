@@ -208,8 +208,8 @@ begin
     raise exception 'Insufficient bid credits';
   end if;
 
-  insert into public.bids (project_id, designer_id, bid_amount, timeline_days, message, status, razorpay_payment_id)
-  values (p_project_id, auth.uid(), p_bid_amount, p_timeline_days, p_message, 'pending', 'bid_credit_' || extract(epoch from now())::bigint)
+  insert into public.bids (project_id, designer_id, bid_amount, timeline_days, message, status, razorpay_payment_id, credits_spent)
+  values (p_project_id, auth.uid(), p_bid_amount, p_timeline_days, p_message, 'pending', 'bid_credit_' || extract(epoch from now())::bigint, v_cost)
   returning id into v_bid_id;
 
   insert into public.credit_transactions (designer_id, delta, reason, reference)
@@ -239,3 +239,108 @@ notify pgrst, 'reload schema';
 -- - Paid credit expiry (6 months) and refund rules (fake/cancelled/no
 --   homeowner response in 7 days): need credit lots with expiry dates and
 --   a refund job; credit_transactions above is the ledger foundation.
+
+-- 8. Tier-misclassification protection (Prem, 19 Dec 2026).
+-- Tier must come from scope + budget + finish, not homeowner choice alone.
+-- Example: one wardrobe at ₹70–80k = Essentials (1 credit), labelled
+-- single-item/small work. Provisional bands live in lib/pricing.js
+-- (suggestTier) pending Prem's confirmation.
+alter table public.projects
+  add column if not exists budget_rupees integer,
+  add column if not exists scope_type text
+    check (scope_type in ('single_item', 'one_room', 'full_home', 'commercial')),
+  add column if not exists finish_level text
+    check (finish_level in ('standard', 'premium', 'luxury')),
+  add column if not exists suggested_tier text;
+
+alter table public.bids
+  add column if not exists credits_spent integer;
+
+create table if not exists public.tier_reports (
+  id uuid primary key default gen_random_uuid(),
+  project_id uuid not null references public.projects(id) on delete cascade,
+  reporter_id uuid not null references public.profiles(id) on delete cascade,
+  reported_tier text,
+  reason text,
+  status text not null default 'open' check (status in ('open', 'corrected', 'dismissed')),
+  created_at timestamptz not null default now(),
+  resolved_at timestamptz
+);
+
+alter table public.tier_reports enable row level security;
+
+create policy "Designers can report tier mismatch"
+on public.tier_reports
+for insert
+with check (auth.uid() = reporter_id);
+
+create policy "Reporters can view their own tier reports"
+on public.tier_reports
+for select
+using (auth.uid() = reporter_id);
+
+-- 9. Credit-difference refund when Admin corrects a tier downwards.
+-- Admin-only, idempotent per bid via credit_transactions reference.
+create or replace function public.refund_tier_difference(
+  p_project_id uuid,
+  p_old_tier text,
+  p_new_tier text
+)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_old_cost integer;
+  v_new_cost integer;
+  v_diff integer;
+  v_refunded integer := 0;
+  v_bid record;
+begin
+  if not exists (
+    select 1 from public.profiles where id = auth.uid() and role = 'admin'
+  ) then
+    raise exception 'Only admins can refund tier differences';
+  end if;
+
+  v_old_cost := case lower(coalesce(p_old_tier, 'essentials'))
+    when 'premium' then 2 when 'luxury' then 5 else 1 end;
+  v_new_cost := case lower(coalesce(p_new_tier, 'essentials'))
+    when 'premium' then 2 when 'luxury' then 5 else 1 end;
+  v_diff := v_old_cost - v_new_cost;
+
+  if v_diff <= 0 then
+    return 0;
+  end if;
+
+  for v_bid in
+    select id, designer_id, coalesce(credits_spent, v_old_cost) as spent
+    from public.bids where project_id = p_project_id
+  loop
+    if v_bid.spent > v_new_cost then
+      insert into public.credit_transactions (designer_id, delta, reason, reference)
+      values (v_bid.designer_id, v_bid.spent - v_new_cost, 'refund',
+              'tier_correction:' || p_project_id::text || ':' || v_bid.id::text)
+      on conflict (reference) do nothing;
+      if found then
+        update public.profiles
+        set bid_credits = coalesce(bid_credits, 0) + (v_bid.spent - v_new_cost),
+            updated_at = now()
+        where id = v_bid.designer_id;
+        v_refunded := v_refunded + 1;
+      end if;
+    end if;
+  end loop;
+
+  update public.tier_reports
+  set status = 'corrected', resolved_at = now()
+  where project_id = p_project_id and status = 'open';
+
+  return v_refunded;
+end;
+$$;
+
+grant execute on function public.refund_tier_difference(uuid, text, text) to authenticated;
+
+notify pgrst, 'reload schema';
