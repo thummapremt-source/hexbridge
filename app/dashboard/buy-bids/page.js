@@ -36,6 +36,8 @@ export default function BuyBidsPage() {
   const [error, setError] = useState('')
   const [creditsReady, setCreditsReady] = useState(true)
   const [profileCreatedAt, setProfileCreatedAt] = useState(null)
+  const [recoveryPaymentId, setRecoveryPaymentId] = useState('')
+  const [recovering, setRecovering] = useState(false)
 
   useEffect(() => {
     async function loadProfile() {
@@ -116,6 +118,30 @@ export default function BuyBidsPage() {
     setBidCredits(updatedCredits)
   }
 
+  const handleRecovery = async () => {
+    const paymentId = recoveryPaymentId.trim()
+    if (!paymentId) return
+    setRecovering(true)
+    setMessage('')
+    setError('')
+    try {
+      const response = await fetch('/api/razorpay', {
+        method: 'PUT',
+        headers: await authHeaders(),
+        body: JSON.stringify({ razorpay_payment_id: paymentId, recover: true }),
+      })
+      const recovered = await response.json()
+      if (!response.ok || recovered.error) throw new Error(recovered.error || 'Recovery failed.')
+      if (typeof recovered.newBalance === 'number') setBidCredits(recovered.newBalance)
+      setMessage(`${recovered.name} package recovered. ${recovered.credits} Bid Credits added.`)
+      setRecoveryPaymentId('')
+    } catch (recoveryError) {
+      setError(recoveryError?.message || 'Credits could not be recovered. Please contact support with your payment ID.')
+    } finally {
+      setRecovering(false)
+    }
+  }
+
   const handlePurchase = async (pack) => {
     setBuying(pack.id)
     setMessage('')
@@ -127,6 +153,13 @@ export default function BuyBidsPage() {
         router.push('/login')
         return
       }
+
+      const { data: contactProfile } = await supabase
+        .from('profiles')
+        .select('full_name, phone')
+        .eq('id', user.id)
+        .single()
+      const indianPhone = String(contactProfile?.phone || '').replace(/\D/g, '').slice(-10)
 
       const scriptLoaded = await loadRazorpayScript()
       if (!scriptLoaded) throw new Error('Payment service is unavailable. Please try again.')
@@ -182,7 +215,24 @@ export default function BuyBidsPage() {
             setMessage(`${verified.name} package purchased. ${verified.credits} Bid Credits added.`)
           } catch (creditError) {
             console.error('Unable to add purchased bid credits:', creditError)
-            setError('Payment succeeded, but credits could not be added. Please contact support with your payment ID.')
+            try {
+              const recoveryResponse = await fetch('/api/razorpay', {
+                method: 'PUT',
+                headers: await authHeaders(),
+                body: JSON.stringify({
+                  packageId: pack.id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  recover: true,
+                }),
+              })
+              const recovered = await recoveryResponse.json()
+              if (!recoveryResponse.ok || recovered.error) throw new Error(recovered.error || 'Recovery failed.')
+              if (typeof recovered.newBalance === 'number') setBidCredits(recovered.newBalance)
+              setMessage(`${recovered.name} package purchased. ${recovered.credits} Bid Credits added.`)
+            } catch (recoveryError) {
+              console.error('Unable to recover purchased bid credits:', recoveryError)
+              setError(`Payment succeeded, but credits could not be added. Please contact support with payment ID ${response.razorpay_payment_id}.`)
+            }
           } finally {
             setBuying(null)
           }
@@ -190,7 +240,11 @@ export default function BuyBidsPage() {
         modal: {
           ondismiss: () => setBuying(null),
         },
-        prefill: { email: user.email },
+        prefill: {
+          name: contactProfile?.full_name || '',
+          email: user.email,
+          contact: indianPhone.length === 10 ? `+91${indianPhone}` : '',
+        },
         theme: { color: '#d4a843' },
       })
 
@@ -242,6 +296,15 @@ export default function BuyBidsPage() {
 
         {message && <div className="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{message}</div>}
         {error && <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+
+        <div className="mb-6 rounded-2xl bg-white p-5 shadow ring-1 ring-gray-200">
+          <h2 className="font-bold text-[#1a2a3a]">Paid, but credits missing?</h2>
+          <p className="mt-1 text-sm text-gray-600">Enter your Razorpay payment ID. We verify it with Razorpay before adding credits.</p>
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+            <input value={recoveryPaymentId} onChange={(event) => setRecoveryPaymentId(event.target.value)} placeholder="pay_..." className="flex-1 rounded-lg border border-gray-300 px-4 py-3" />
+            <button onClick={handleRecovery} disabled={recovering || !recoveryPaymentId.trim()} className="rounded-lg bg-[#1a2a3a] px-5 py-3 font-bold text-white disabled:opacity-50">{recovering ? 'Checking...' : 'Recover credits'}</button>
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {CREDIT_PACKAGES.map((pack) => {

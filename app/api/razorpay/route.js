@@ -124,11 +124,12 @@ export async function PUT(request) {
 
     const profile = await getDesignerProfile(request)
     if (!profile) {
+      console.error('Razorpay verify failed: designer profile not found for session')
       return NextResponse.json({ error: 'Please sign in as a designer.' }, { status: 401 })
     }
 
-    const quote = packageQuote(packageId, { profileCreatedAt: profile.created_at })
-    if (!quote) {
+    let quote = packageQuote(packageId, { profileCreatedAt: profile.created_at })
+    if (!quote && !body.recover) {
       return NextResponse.json({ error: 'Unknown credit package.' }, { status: 400 })
     }
 
@@ -139,19 +140,50 @@ export async function PUT(request) {
       return NextResponse.json({ verified: true, mock: true, grantViaClient: true, ...quote })
     }
 
-    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+    if (!razorpay_payment_id || (!body.recover && (!razorpay_order_id || !razorpay_signature))) {
       return NextResponse.json({ error: 'Missing payment details.' }, { status: 400 })
     }
 
-    const expected = crypto
-      .createHmac('sha256', keySecret)
-      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-      .digest('hex')
-    const signatureValid =
-      expected.length === String(razorpay_signature).length &&
-      crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(String(razorpay_signature)))
-    if (!signatureValid) {
-      return NextResponse.json({ error: 'Payment verification failed.' }, { status: 400 })
+    let verifiedOrderId = razorpay_order_id
+    if (body.recover) {
+      // Recovery path: do not trust the browser. Fetch the payment and
+      // order from Razorpay and check amount, currency, status and the
+      // designer/package notes written when the order was created.
+      const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret })
+      const payment = await razorpay.payments.fetch(razorpay_payment_id)
+      verifiedOrderId = payment.order_id
+      const order = await razorpay.orders.fetch(verifiedOrderId)
+      if (!quote) quote = packageQuote(order.notes?.packageId, { profileCreatedAt: profile.created_at })
+      if (!quote) return NextResponse.json({ error: 'Unknown credit package.' }, { status: 400 })
+      const paymentOk =
+        ['captured', 'authorized'].includes(payment.status) &&
+        payment.amount === quote.amountPaise &&
+        payment.currency === 'INR' &&
+        order.amount === quote.amountPaise &&
+        order.currency === 'INR' &&
+        order.notes?.designerId === profile.id &&
+        order.notes?.packageId === quote.packageId
+      if (!paymentOk) {
+        console.error('Razorpay recovery check failed', {
+          paymentStatus: payment.status,
+          paymentAmount: payment.amount,
+          orderAmount: order.amount,
+          currency: payment.currency,
+        })
+        return NextResponse.json({ error: 'Payment verification failed.' }, { status: 400 })
+      }
+    } else {
+      const expected = crypto
+        .createHmac('sha256', keySecret)
+        .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+        .digest('hex')
+      const signatureValid =
+        expected.length === String(razorpay_signature).length &&
+        crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(String(razorpay_signature)))
+      if (!signatureValid) {
+        console.error('Razorpay verify failed: signature mismatch')
+        return NextResponse.json({ error: 'Payment verification failed.' }, { status: 400 })
+      }
     }
 
     if (!serviceRoleKey || !supabaseUrl) {
@@ -182,7 +214,7 @@ export async function PUT(request) {
           p_payment_reference: razorpay_payment_id,
           p_package_id: quote.packageId,
           p_amount_paise: quote.amountPaise,
-          p_razorpay_order_id: razorpay_order_id,
+          p_razorpay_order_id: verifiedOrderId,
         }),
       })
       if (grantResponse.ok) {
