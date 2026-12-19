@@ -9,12 +9,21 @@ import Sidebar from '../../../components/Sidebar'
 export default function ProfilePage() {
   const router = useRouter()
   const [userId, setUserId] = useState(null)
+  const [role, setRole] = useState('')
+  const [verificationStatus, setVerificationStatus] = useState('unverified')
+  const [verificationNote, setVerificationNote] = useState('')
   const [formData, setFormData] = useState({
     full_name: '',
     phone: '',
     company_name: '',
     state: '',
     city: '',
+    bio: '',
+    experience_years: '',
+    service_areas: '',
+    specialisations: '',
+    portfolio_url: '',
+    instagram_url: '',
   })
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -33,19 +42,28 @@ export default function ProfilePage() {
 
         const { data: profile, error: profileError } = await supabase
           .from('profiles')
-          .select('full_name, phone, company_name, state, city')
+          .select('role, full_name, phone, company_name, state, city, bio, experience_years, service_areas, specialisations, portfolio_url, instagram_url, verification_status, verification_note')
           .eq('id', user.id)
           .single()
 
         if (profileError) throw profileError
 
         setUserId(user.id)
+        setRole(profile?.role || '')
+        setVerificationStatus(profile?.verification_status || 'unverified')
+        setVerificationNote(profile?.verification_note || '')
         setFormData({
           full_name: profile?.full_name || '',
           phone: profile?.phone || '',
           company_name: profile?.company_name || '',
           state: profile?.state || '',
           city: profile?.city || '',
+          bio: profile?.bio || '',
+          experience_years: profile?.experience_years ?? '',
+          service_areas: profile?.service_areas || '',
+          specialisations: profile?.specialisations || '',
+          portfolio_url: profile?.portfolio_url || '',
+          instagram_url: profile?.instagram_url || '',
         })
       } catch (loadError) {
         console.error('Error loading profile:', loadError)
@@ -77,21 +95,44 @@ export default function ProfilePage() {
     setError('')
 
     try {
-      const { error: updateError } = await supabase
-        .from('profiles')
-        .update({
-          ...formData,
-          state: formData.state.trim(),
-          city: formData.city.trim(),
+      if (role === 'designer') {
+        const { data, error: rpcError } = await supabase.rpc('submit_designer_verification', {
+          p_full_name: formData.full_name,
+          p_phone: formData.phone,
+          p_company_name: formData.company_name,
+          p_state: formData.state,
+          p_city: formData.city,
+          p_bio: formData.bio,
+          p_experience_years: formData.experience_years === '' ? null : Number(formData.experience_years),
+          p_service_areas: formData.service_areas,
+          p_specialisations: formData.specialisations,
+          p_portfolio_url: formData.portfolio_url,
+          p_instagram_url: formData.instagram_url,
         })
-        .eq('id', userId)
-
-      if (updateError) throw updateError
-
-      setSuccess('Profile updated successfully!')
+        if (rpcError) throw rpcError
+        const result = Array.isArray(data) ? data[0] : data
+        setVerificationStatus(result?.verification_status || 'pending')
+        setVerificationNote('')
+        setSuccess(result?.verification_status === 'verified'
+          ? 'Profile updated. Your verified badge stays active.'
+          : 'Profile submitted for verification. We review your profile and portfolio; 2 free credits unlock after approval.')
+      } else {
+        const { error: updateError } = await supabase
+          .from('profiles')
+          .update({
+            full_name: formData.full_name.trim(),
+            phone: formData.phone.trim(),
+            company_name: formData.company_name.trim() || null,
+            state: formData.state.trim(),
+            city: formData.city.trim(),
+          })
+          .eq('id', userId)
+        if (updateError) throw updateError
+        setSuccess('Profile updated successfully!')
+      }
     } catch (updateError) {
       console.error('Error updating profile:', updateError)
-      setError('Unable to update your profile. Please try again.')
+      setError(updateError?.message || 'Unable to update your profile. Please try again.')
     } finally {
       setSaving(false)
     }
@@ -123,6 +164,14 @@ export default function ProfilePage() {
 
           {error && <p role="alert" className="mb-4 text-red-300">{error}</p>}
           {success && <p role="status" className="mb-4 text-green-300">{success}</p>}
+
+          {role === 'designer' && (
+            <div className="mb-6 rounded-xl border border-[#d4a843]/40 bg-[#101820] p-4 text-sm text-gray-200">
+              <p><span className="font-bold text-[#d4a843]">Verification:</span> {verificationStatus === 'verified' ? 'Verified designer' : verificationStatus === 'pending' ? 'Under review' : verificationStatus === 'rejected' ? 'Changes requested' : 'Not submitted'}</p>
+              <p className="mt-1 text-gray-400">Complete your profile and add a portfolio or Instagram link. No ID upload. After approval, homeowners see your verified badge and you receive 2 free Bid Credits once.</p>
+              {verificationNote && <p className="mt-2 text-amber-200">Review note: {verificationNote}</p>}
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
@@ -193,12 +242,44 @@ export default function ProfilePage() {
               />
             </div>
 
+            {role === 'designer' && (
+              <>
+                <div>
+                  <label htmlFor="bio" className="mb-1 block font-semibold text-gray-200">About you / studio</label>
+                  <textarea id="bio" name="bio" rows="4" value={formData.bio} onChange={handleChange} placeholder="Example: Hyderabad interior designer specialising in practical 2BHK and 3BHK homes, modular kitchens and wardrobes." className="w-full rounded-lg border border-white/15 bg-[#101820] p-3 text-white outline-none focus:border-[#d4a843]" required />
+                </div>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="experience_years" className="mb-1 block font-semibold text-gray-200">Experience (years)</label>
+                    <input id="experience_years" name="experience_years" type="number" min="0" max="60" value={formData.experience_years} onChange={handleChange} className="w-full rounded-lg border border-white/15 bg-[#101820] p-3 text-white outline-none focus:border-[#d4a843]" required />
+                  </div>
+                  <div>
+                    <label htmlFor="service_areas" className="mb-1 block font-semibold text-gray-200">Service areas</label>
+                    <input id="service_areas" name="service_areas" type="text" value={formData.service_areas} onChange={handleChange} placeholder="Hyderabad, Secunderabad, Warangal" className="w-full rounded-lg border border-white/15 bg-[#101820] p-3 text-white outline-none focus:border-[#d4a843]" required />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="specialisations" className="mb-1 block font-semibold text-gray-200">Specialisations</label>
+                  <input id="specialisations" name="specialisations" type="text" value={formData.specialisations} onChange={handleChange} placeholder="Modular kitchen, wardrobes, full-home interiors" className="w-full rounded-lg border border-white/15 bg-[#101820] p-3 text-white outline-none focus:border-[#d4a843]" required />
+                </div>
+                <div>
+                  <label htmlFor="portfolio_url" className="mb-1 block font-semibold text-gray-200">Portfolio link</label>
+                  <input id="portfolio_url" name="portfolio_url" type="url" value={formData.portfolio_url} onChange={handleChange} placeholder="https://..." className="w-full rounded-lg border border-white/15 bg-[#101820] p-3 text-white outline-none focus:border-[#d4a843]" />
+                </div>
+                <div>
+                  <label htmlFor="instagram_url" className="mb-1 block font-semibold text-gray-200">Instagram link</label>
+                  <input id="instagram_url" name="instagram_url" type="url" value={formData.instagram_url} onChange={handleChange} placeholder="https://instagram.com/yourstudio" className="w-full rounded-lg border border-white/15 bg-[#101820] p-3 text-white outline-none focus:border-[#d4a843]" />
+                  <p className="mt-1 text-sm text-gray-400">Add at least one portfolio or Instagram link for review.</p>
+                </div>
+              </>
+            )}
+
             <button
               type="submit"
               disabled={saving}
               className="w-full rounded-lg bg-[#d4a843] py-3 font-bold text-[#101820] transition hover:bg-[#c49a3a] disabled:opacity-50"
             >
-              {saving ? 'Saving...' : 'Save Profile'}
+              {saving ? 'Saving...' : role === 'designer' ? 'Save & Submit for Verification' : 'Save Profile'}
             </button>
           </form>
         </div>

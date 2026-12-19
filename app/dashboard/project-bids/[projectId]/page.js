@@ -74,7 +74,7 @@ export default function ProjectBidsPage() {
           try {
             const { data: profilesData, error: profilesError } = await supabase
               .from('profiles')
-              .select('id, full_name, phone, email')
+              .select('id, full_name, phone, company_name, city, state, bio, experience_years, service_areas, specialisations, portfolio_url, instagram_url, verification_status')
               .in('id', designerIds)
 
             if (profilesError) {
@@ -230,9 +230,14 @@ export default function ProjectBidsPage() {
                 {bids.map((bid) => (
                   <div key={bid.id} className="bg-white rounded-2xl shadow-xl p-6">
                     <div className="flex items-start justify-between gap-4">
-                      <h3 className="text-xl font-bold text-[#1a2a3a]">
-                        {bid.profiles?.full_name || 'Designer'}
-                      </h3>
+                      <div>
+                        <h3 className="text-xl font-bold text-[#1a2a3a]">
+                          {bid.profiles?.full_name || 'Designer'}
+                        </h3>
+                        {bid.profiles?.verification_status === 'verified' && (
+                          <span className="mt-1 inline-flex rounded-full bg-green-100 px-2 py-1 text-xs font-bold text-green-700">Verified designer</span>
+                        )}
+                      </div>
                       <span className="text-sm font-semibold capitalize text-[#1a2a3a] bg-gray-100 px-3 py-1 rounded-full">
                         {bid.status}
                       </span>
@@ -243,13 +248,23 @@ export default function ProjectBidsPage() {
                       <p><span className="font-semibold text-[#1a2a3a]">Timeline:</span> {bid.timeline_days} days</p>
                       <p><span className="font-semibold text-[#1a2a3a]">Message:</span> {bid.message || 'No message provided'}</p>
                       <p><span className="font-semibold text-[#1a2a3a]">Submitted:</span> {formatDate(bid.created_at)}</p>
+                      {bid.profiles?.company_name && <p><span className="font-semibold text-[#1a2a3a]">Studio:</span> {bid.profiles.company_name}</p>}
+                      {(bid.profiles?.city || bid.profiles?.state) && <p><span className="font-semibold text-[#1a2a3a]">Based in:</span> {[bid.profiles.city, bid.profiles.state].filter(Boolean).join(', ')}</p>}
+                      {bid.profiles?.experience_years !== null && bid.profiles?.experience_years !== undefined && <p><span className="font-semibold text-[#1a2a3a]">Experience:</span> {bid.profiles.experience_years} years</p>}
+                      {bid.profiles?.service_areas && <p><span className="font-semibold text-[#1a2a3a]">Service areas:</span> {bid.profiles.service_areas}</p>}
+                      {bid.profiles?.specialisations && <p><span className="font-semibold text-[#1a2a3a]">Specialisations:</span> {bid.profiles.specialisations}</p>}
+                      {bid.profiles?.bio && <p>{bid.profiles.bio}</p>}
+                      <div className="flex flex-wrap gap-4 pt-1 font-semibold">
+                        {bid.profiles?.portfolio_url && <a href={bid.profiles.portfolio_url} target="_blank" rel="noreferrer" className="text-[#8c6a22] underline">Portfolio</a>}
+                        {bid.profiles?.instagram_url && <a href={bid.profiles.instagram_url} target="_blank" rel="noreferrer" className="text-[#8c6a22] underline">Instagram</a>}
+                      </div>
                     </div>
 
                     {bid.status === 'accepted' && (
                       <div className="mt-4 border-t pt-4 text-sm text-gray-600">
                         <p className="font-bold text-[#d4a843]">Contact revealed</p>
                         <p><span className="font-semibold text-[#1a2a3a]">Phone:</span> {bid.profiles?.phone || 'Not available'}</p>
-                        <p><span className="font-semibold text-[#1a2a3a]">Email:</span> {bid.profiles?.email || 'Not available'}</p>
+
                       </div>
                     )}
 
