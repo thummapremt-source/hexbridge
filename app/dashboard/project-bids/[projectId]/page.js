@@ -67,24 +67,18 @@ export default function ProjectBidsPage() {
 
         if (bidsError) throw bidsError
 
-        const designerIds = [...new Set((bidsData || []).map((bid) => bid.designer_id).filter(Boolean))]
         let profilesById = {}
-
-        if (designerIds.length > 0) {
-          try {
-            const { data: profilesData, error: profilesError } = await supabase
-              .from('profiles')
-              .select('id, full_name, phone, company_name, city, state, bio, experience_years, service_areas, specialisations, portfolio_url, instagram_url, verification_status')
-              .in('id', designerIds)
-
-            if (profilesError) {
-              console.warn('Profile lookup unavailable for this project:', profilesError?.message || profilesError)
-            } else {
-              profilesById = Object.fromEntries((profilesData || []).map((profile) => [profile.id, profile]))
-            }
-          } catch (profileLookupError) {
-            console.warn('Profile lookup unavailable for this project:', profileLookupError?.message || profileLookupError)
+        try {
+          const { data: profilesData, error: profilesError } = await supabase.rpc('get_bid_designer_profiles', {
+            p_project_id: projectId,
+          })
+          if (profilesError) {
+            console.warn('Profile lookup unavailable for this project:', profilesError?.message || profilesError)
+          } else {
+            profilesById = Object.fromEntries((profilesData || []).map((profile) => [profile.id, profile]))
           }
+        } catch (profileLookupError) {
+          console.warn('Profile lookup unavailable for this project:', profileLookupError?.message || profileLookupError)
         }
 
         const normalizedBids = (bidsData || []).map((bid) => ({

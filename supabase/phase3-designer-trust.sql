@@ -13,6 +13,52 @@ alter table public.profiles
   add column if not exists verified_at timestamptz,
   add column if not exists verification_note text;
 
+-- Protect privileged profile fields from direct client updates. Security-definer
+-- RPCs below run as the function owner and can update verification/credits.
+create or replace function public.protect_profile_privileges()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if current_user in ('postgres', 'service_role', 'supabase_admin') then
+    return new;
+  end if;
+
+  if tg_op = 'INSERT' then
+    if new.role not in ('designer', 'homeowner') then
+      raise exception 'Role must be designer or homeowner.';
+    end if;
+    new.bid_credits := 0;
+    new.verification_status := 'unverified';
+    new.profile_completed_at := null;
+    new.free_credits_granted_at := null;
+    new.founding_designer_until := null;
+    new.verification_requested_at := null;
+    new.verified_at := null;
+    new.verification_note := null;
+    return new;
+  end if;
+
+  new.role := old.role;
+  new.bid_credits := old.bid_credits;
+  new.verification_status := old.verification_status;
+  new.profile_completed_at := old.profile_completed_at;
+  new.free_credits_granted_at := old.free_credits_granted_at;
+  new.founding_designer_until := old.founding_designer_until;
+  new.verification_requested_at := old.verification_requested_at;
+  new.verified_at := old.verified_at;
+  new.verification_note := old.verification_note;
+  return new;
+end;
+$$;
+
+drop trigger if exists protect_profile_privileges on public.profiles;
+create trigger protect_profile_privileges
+before insert or update on public.profiles
+for each row execute function public.protect_profile_privileges();
+
 create or replace function public.submit_designer_verification(
   p_full_name text,
   p_phone text,
@@ -143,6 +189,76 @@ $$;
 
 revoke all on function public.review_designer_verification(uuid,text,text) from public, anon;
 grant execute on function public.review_designer_verification(uuid,text,text) to authenticated;
+
+
+create or replace function public.admin_list_users()
+returns setof public.profiles
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not exists(select 1 from public.profiles where id = auth.uid() and role = 'admin') then
+    raise exception 'Only admins can view users.';
+  end if;
+  return query select * from public.profiles order by created_at desc;
+end;
+$$;
+
+revoke all on function public.admin_list_users() from public, anon;
+grant execute on function public.admin_list_users() to authenticated;
+
+create or replace function public.get_bid_designer_profiles(p_project_id uuid)
+returns table (
+  id uuid,
+  full_name text,
+  phone text,
+  company_name text,
+  city text,
+  state text,
+  bio text,
+  experience_years integer,
+  service_areas text,
+  specialisations text,
+  portfolio_url text,
+  instagram_url text,
+  verification_status text
+)
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not exists(
+    select 1 from public.projects
+    where projects.id = p_project_id and projects.homeowner_id = auth.uid()
+  ) then
+    raise exception 'Only the project homeowner can view bidder profiles.';
+  end if;
+
+  return query
+  select distinct
+    p.id,
+    p.full_name,
+    case when b.status = 'accepted' then p.phone else null end,
+    p.company_name,
+    p.city,
+    p.state,
+    p.bio,
+    p.experience_years,
+    p.service_areas,
+    p.specialisations,
+    p.portfolio_url,
+    p.instagram_url,
+    p.verification_status
+  from public.bids b
+  join public.profiles p on p.id = b.designer_id
+  where b.project_id = p_project_id;
+end;
+$$;
+
+revoke all on function public.get_bid_designer_profiles(uuid) from public, anon;
+grant execute on function public.get_bid_designer_profiles(uuid) to authenticated;
 
 notify pgrst, 'reload schema';
 commit;

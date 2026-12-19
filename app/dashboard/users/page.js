@@ -62,10 +62,7 @@ export default function UsersPage() {
 
         setRole('admin')
 
-        const { data: usersData, error: usersError } = await supabase
-          .from('profiles')
-          .select('id, full_name, phone, company_name, role, city, state, bio, experience_years, service_areas, specialisations, portfolio_url, instagram_url, verification_status, verification_note, profile_completed_at, bid_credits, created_at')
-          .order('created_at', { ascending: false })
+        const { data: usersData, error: usersError } = await supabase.rpc('admin_list_users')
 
         if (usersError) {
           console.warn('Users query failed:', usersError?.message || usersError)
