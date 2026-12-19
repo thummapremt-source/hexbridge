@@ -1,20 +1,23 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter()
+  // Public-site CTAs link here with ?mode=signup&role=homeowner|designer so
+  // visitors land on the right form. Without those params, behaviour is unchanged.
+  const searchParams = useSearchParams()
   const [loginMethod, setLoginMethod] = useState('email')
-  const [isSignup, setIsSignup] = useState(false)
+  const [isSignup, setIsSignup] = useState(searchParams.get('mode') === 'signup')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [fullName, setFullName] = useState('')
   const [phone, setPhone] = useState('')
-  const [role, setRole] = useState('homeowner')
+  const [role, setRole] = useState(searchParams.get('role') === 'designer' ? 'designer' : 'homeowner')
   const [otp, setOtp] = useState('')
   const [otpSent, setOtpSent] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -398,5 +401,13 @@ export default function LoginPage() {
         </section>
       </div>
     </main>
+  )
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<main className="min-h-screen bg-[#f5f5f7] px-4 py-8" />}>
+      <LoginForm />
+    </Suspense>
   )
 }

@@ -1,5 +1,129 @@
-import { redirect } from 'next/navigation'
+import Link from 'next/link'
+import PublicShell, { CtaButtons, Section } from '../components/PublicShell'
+import { BID_PACKAGES, formatRupees, publicMetadata } from '../lib/publicSite'
+
+export const metadata = publicMetadata({
+  title: 'HexBridge | Interior Design Marketplace in Hyderabad, Telangana & India',
+  description:
+    'HexBridge is the pay-per-bid interior design marketplace starting in Hyderabad and Telangana, India. Homeowners post projects free; designers pay Bid Credits only when they quote.',
+  path: '/',
+})
+
+const STEPS = [
+  {
+    title: '1. Homeowner posts a project',
+    body: 'Share your BHK size, style, location and requirements. Posting a project on HexBridge is free.',
+  },
+  {
+    title: '2. Designers bid with credits',
+    body: 'Interior designers and contractors browse open projects and spend Bid Credits to submit a quote. They pay only for projects they choose to bid on.',
+  },
+  {
+    title: '3. Compare and connect',
+    body: 'The homeowner compares the bids received and accepts the one that fits. Messaging unlocks after a bid is accepted, so your inbox is not open to everyone.',
+  },
+]
 
 export default function Home() {
-  redirect('/login')
+  return (
+    <PublicShell>
+      <section className="bg-[#1a2a3a] px-4 py-16 text-white sm:px-8 sm:py-24">
+        <div className="mx-auto max-w-6xl">
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#d4a843]">
+            Hyderabad · Telangana · India
+          </p>
+          <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
+            Get interior design quotes without the spam calls.
+          </h1>
+          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-slate-200 sm:text-xl">
+            HexBridge is a pay-per-bid marketplace for interior design. Homeowners post a project free.
+            Designers pay Bid Credits only when they quote — so every bid comes from someone who chose your project.
+          </p>
+          <CtaButtons className="mt-9" />
+          <p className="mt-5 text-sm text-slate-300">
+            Already have an account?{' '}
+            <Link href="/login" className="font-bold text-[#d4a843] underline underline-offset-4">
+              Sign in
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      <Section title="Built for both sides of the project" tone="white">
+        <div className="grid gap-5 md:grid-cols-2">
+          <article className="rounded-2xl border border-slate-200 bg-[#f8f7f3] p-6 sm:p-8">
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#8c6a22]">For homeowners</p>
+            <h3 className="mt-3 text-2xl font-semibold">Post free. Compare bids. Choose.</h3>
+            <p className="mt-3 leading-relaxed text-slate-600">
+              Describe your home once instead of repeating it on call after call. Designers who want the work
+              spend credits to quote, and you decide whose bid to accept.
+            </p>
+            <Link href="/for-homeowners" className="mt-5 inline-block font-bold text-[#8c6a22] underline underline-offset-4">
+              How it works for homeowners
+            </Link>
+          </article>
+          <article className="rounded-2xl border border-slate-200 bg-[#f8f7f3] p-6 sm:p-8">
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#8c6a22]">For designers</p>
+            <h3 className="mt-3 text-2xl font-semibold">Pay per bid, not per month.</h3>
+            <p className="mt-3 leading-relaxed text-slate-600">
+              No subscription to sit in a directory. Browse real project requirements and spend Bid Credits
+              only on the homes and budgets that fit your studio.
+            </p>
+            <Link href="/for-designers" className="mt-5 inline-block font-bold text-[#8c6a22] underline underline-offset-4">
+              How it works for designers
+            </Link>
+          </article>
+        </div>
+      </Section>
+
+      <Section title="Three steps from brief to project">
+        <div className="grid gap-5 md:grid-cols-3">
+          {STEPS.map((step) => (
+            <article key={step.title} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-7">
+              <h3 className="text-xl font-semibold">{step.title}</h3>
+              <p className="mt-3 leading-relaxed text-slate-600">{step.body}</p>
+            </article>
+          ))}
+        </div>
+        <p className="mt-8 text-lg font-bold">Homeowners never pay to post. Designers pay only when they bid.</p>
+        <Link href="/how-it-works" className="mt-3 inline-block font-bold text-[#8c6a22] underline underline-offset-4">
+          See the full process
+        </Link>
+      </Section>
+
+      <Section title="Simple, visible designer pricing" tone="white">
+        <p className="max-w-3xl leading-relaxed text-slate-600">
+          Bid Credit packages currently shown to designers in the app start at {formatRupees(BID_PACKAGES[0].price)} for
+          one bid, with larger packages bringing the per-bid cost down. Homeowner posting stays free.
+        </p>
+        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {BID_PACKAGES.map((pack) => (
+            <article key={pack.name} className="rounded-2xl border border-slate-200 p-5">
+              <h3 className="font-bold">{pack.name}</h3>
+              <p className="mt-3 text-3xl font-semibold">{formatRupees(pack.price)}</p>
+              <p className="mt-1 text-sm text-slate-600">
+                {pack.bids} {pack.bids === 1 ? 'bid' : 'bids'} · {formatRupees(Math.round(pack.price / pack.bids))} per bid
+              </p>
+            </article>
+          ))}
+        </div>
+        <Link href="/pricing" className="mt-6 inline-block font-bold text-[#8c6a22] underline underline-offset-4">
+          View pricing details
+        </Link>
+      </Section>
+
+      <section className="bg-[#d4a843] px-4 py-14 sm:px-8">
+        <div className="mx-auto max-w-5xl">
+          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            Starting in Hyderabad and Telangana.
+          </h2>
+          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[#243447]">
+            HexBridge is opening city by city so homeowners and designers meet in the same local market.
+            Create your account to post a project or be ready to bid as projects open near you.
+          </p>
+          <CtaButtons className="mt-8" />
+        </div>
+      </section>
+    </PublicShell>
+  )
 }
