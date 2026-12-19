@@ -49,13 +49,13 @@ using (auth.uid() = designer_id);
 create table if not exists public.payment_orders (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,
-  kind text not null check (kind in ('credits', 'bid')),
+  kind text not null check (kind in ('bid_package', 'bid_submission')),
   package_name text,
   credits integer check (credits is null or credits > 0),
   amount_paise bigint not null check (amount_paise > 0),
   razorpay_order_id text not null unique,
   razorpay_payment_id text,
-  status text not null default 'created' check (status in ('created', 'paid', 'failed')),
+  status text not null default 'pending' check (status in ('pending', 'paid', 'failed')),
   created_at timestamptz not null default now(),
   paid_at timestamptz
 );
@@ -119,7 +119,7 @@ begin
     amount_paise, razorpay_order_id, razorpay_payment_id, status, paid_at, updated_at
   )
   values (
-    p_designer_id, p_designer_id, 'credits', p_package_id, p_package_id, p_credits,
+    p_designer_id, p_designer_id, 'bid_package', p_package_id, p_package_id, p_credits,
     p_amount_paise, p_razorpay_order_id, p_payment_reference, 'paid', now(), now()
   )
   on conflict (razorpay_payment_id) do update
