@@ -1,0 +1,55 @@
+import Link from 'next/link'
+import PublicShell, { CtaButtons, PageHero, Section } from '../../components/PublicShell'
+import { publicMetadata } from '../../lib/publicSite'
+
+export const metadata = publicMetadata({
+  title: 'HexBridge FAQ — Interior Design Marketplace in India',
+  description:
+    'Answers about HexBridge in Hyderabad, Telangana and India: free homeowner posting, designer Bid Credits, how bidding and messaging work, and where HexBridge is launching.',
+  path: '/faq',
+})
+
+const FAQS = [
+  ['What is HexBridge?', 'HexBridge is a pay-per-bid marketplace for interior design in India. Homeowners post projects free, and interior designers or contractors spend Bid Credits to submit quotes.'],
+  ['Where is HexBridge available?', 'HexBridge is starting in Hyderabad and Telangana and opening city by city. Project availability depends on the homeowners and designers active in each local market.'],
+  ['Does it cost anything for homeowners?', 'No. Posting a project and receiving bids is free for homeowners. If you hire a designer, you agree and pay for that work directly with them.'],
+  ['How do designers pay?', 'Designers buy Bid Credit packages and spend credits to bid on projects they choose. There is no monthly listing subscription. Essentials bids cost 1 credit, Premium bids 2 credits and Luxury bids 5 credits.'],
+  ['What is Founding Designer launch pricing?', 'For the first 3 months, Starter is 10 credits for ₹499 (regular ₹1,000), Pro is 25 credits for ₹999 (regular ₹2,250), and Premium is 50 credits for ₹1,799 (regular ₹4,000). Designers who join during the first 3 months keep launch pricing for 6 months. New designers receive 2 free credits after completing their profile and verification.'],
+  ['When can a designer message me?', 'Messaging unlocks after a homeowner accepts a bid. This keeps the homeowner inbox closed to general enquiries and spam.'],
+  ['How many bids will my project receive?', 'That depends on your city, project type and how clear the brief is. HexBridge does not guarantee a number of bids or a response time. A detailed brief with location, size, style and timeline helps designers quote.'],
+  ['Does buying Bid Credits guarantee work?', 'No. Credits let a designer submit a bid. The homeowner chooses which bid to accept based on price, approach and fit.'],
+  ['Is HexBridge the contractor for my project?', 'No. HexBridge connects homeowners and designers. Confirm scope, materials, price, payment schedule, warranty and timeline directly with the designer you hire, in writing, before work begins.'],
+  ['How do I get help?', 'Signed-in users can use Help & Support inside HexBridge. You can also reach us on Instagram at @hexbridge.in.'],
+]
+
+export default function FaqPage() {
+  return (
+    <PublicShell>
+      <PageHero
+        eyebrow="FAQ"
+        title="Questions, answered plainly."
+        intro="How free homeowner posting, designer Bid Credits and bid acceptance work on HexBridge."
+      />
+      <Section tone="white">
+        <div className="mx-auto grid max-w-3xl gap-4">
+          {FAQS.map(([question, answer]) => (
+            <article key={question} className="rounded-2xl border border-slate-200 p-6">
+              <h2 className="text-xl font-semibold">{question}</h2>
+              <p className="mt-3 leading-relaxed text-slate-600">{answer}</p>
+            </article>
+          ))}
+        </div>
+        <div className="mx-auto mt-10 max-w-3xl">
+          <p className="leading-relaxed text-slate-600">
+            Still deciding? Read{' '}
+            <Link href="/how-it-works" className="font-bold text-[#8c6a22] underline underline-offset-4">
+              how HexBridge works
+            </Link>{' '}
+            or start with a free account.
+          </p>
+          <CtaButtons className="mt-6" />
+        </div>
+      </Section>
+    </PublicShell>
+  )
+}

@@ -1,8 +1,30 @@
 import './globals.css'
+import { SITE_URL } from '../lib/publicSite'
 
 export const metadata = {
-  title: 'HexBridge - Connecting Homes & Designers',
-  description: 'Connect with interior designers and contractors',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'HexBridge - Connecting Homes & Designers',
+    template: '%s | HexBridge',
+  },
+  description:
+    'HexBridge is the pay-per-bid interior design marketplace in India, starting in Hyderabad and Telangana. Homeowners post free; designers pay only when they bid.',
+  openGraph: {
+    title: 'HexBridge - Connecting Homes & Designers',
+    description:
+      'Homeowners post interior design projects free. Designers pay Bid Credits only when they quote.',
+    url: '/',
+    siteName: 'HexBridge',
+    locale: 'en_IN',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'HexBridge - Connecting Homes & Designers',
+    description:
+      'Homeowners post interior design projects free. Designers pay Bid Credits only when they quote.',
+  },
+  robots: { index: true, follow: true },
 }
 
 export const viewport = {
@@ -13,7 +35,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <body>{children}</body>
     </html>
   )
