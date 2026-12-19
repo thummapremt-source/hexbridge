@@ -243,8 +243,10 @@ notify pgrst, 'reload schema';
 -- 8. Tier-misclassification protection (Prem, 19 Dec 2026).
 -- Tier must come from scope + budget + finish, not homeowner choice alone.
 -- Example: one wardrobe at ₹70–80k = Essentials (1 credit), labelled
--- single-item/small work. Provisional bands live in lib/pricing.js
--- (suggestTier) pending Prem's confirmation.
+-- single-item/small work. Tier bands live in lib/pricing.js
+-- (suggestTier) and were confirmed by Prem on 19 Dec 2026, together
+-- with the launch window starting 19 Dec 2026 for 3 months and
+-- founding joiners keeping launch pricing for 6 months from joining.
 alter table public.projects
   add column if not exists budget_rupees integer,
   add column if not exists scope_type text
