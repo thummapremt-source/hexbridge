@@ -400,7 +400,7 @@ export default function AdminPanel() {
                           />
                         </div>
                         <div>
-                          <label htmlFor={`project-mandal-${project.id}`} className="mb-1 block text-sm font-semibold text-[#1a2a3a]">Mandal / City</label>
+                          <label htmlFor={`project-mandal-${project.id}`} className="mb-1 block text-sm font-semibold text-[#1a2a3a]">Town / City</label>
                           <input
                             id={`project-mandal-${project.id}`}
                             name="mandal"

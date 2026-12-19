@@ -58,8 +58,7 @@ export default function PricingPage() {
         <div className="mt-10 max-w-3xl space-y-4 leading-relaxed text-slate-600">
           <p>
             There is no monthly designer subscription. Buy credits and spend them only on projects you choose to
-            quote on. Package prices and terms can change after the launch offer; the price and terms shown in the
-            app at the time you buy are the ones that apply to that purchase. Please review any expiry, refund and
+            quote on. Package prices and terms can change after the launch offer; the price and terms shown on the website after login at the time you buy are the ones that apply to that purchase. Please review any expiry, refund and
             tax terms shown during checkout before paying.
           </p>
           <p>

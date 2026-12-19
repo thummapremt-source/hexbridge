@@ -3,9 +3,9 @@ import PublicShell, { PageHero, Section } from '../../components/PublicShell'
 import { publicMetadata } from '../../lib/publicSite'
 
 export const metadata = publicMetadata({
-  title: 'Post Your Interior Design Project Free in Hyderabad & Telangana',
+  title: 'Post Your Interior Design Project Free Across India',
   description:
-    'Homeowners in Hyderabad, Telangana and India can post an interior design project free on HexBridge and compare quotes from designers who pay Bid Credits to bid.',
+    'Homeowners across India can post an interior design project free on HexBridge and compare quotes from designers who pay Bid Credits to bid.',
   path: '/for-homeowners',
 })
 
@@ -44,7 +44,7 @@ export default function ForHomeownersPage() {
             timeline. A clear brief helps designers quote for the same work, which makes bids easier to compare.
           </p>
           <p>
-            HexBridge is starting in Hyderabad and Telangana and opening city by city. The number and timing of
+            HexBridge is available across India. Select your state and town or city when posting. The number and timing of
             bids can vary by location and project, so treat the first bids as the start of a conversation — confirm
             scope, materials, payment terms and timelines directly with the designer before you commit.
           </p>

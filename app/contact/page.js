@@ -5,7 +5,7 @@ import { publicMetadata } from '../../lib/publicSite'
 export const metadata = publicMetadata({
   title: 'Contact HexBridge',
   description:
-    'Contact HexBridge, the interior design marketplace starting in Hyderabad and Telangana, India, through in-app Help & Support or Instagram @hexbridge.in.',
+    'Contact HexBridge, the interior design marketplace for homeowners and designers across India, through Help & Support after login or Instagram @hexbridge.in.',
   path: '/contact',
 })
 
@@ -20,7 +20,7 @@ export default function ContactPage() {
       <Section tone="white">
         <div className="grid gap-5 md:grid-cols-2">
           <article className="rounded-2xl border border-slate-200 p-6 sm:p-8">
-            <h2 className="text-2xl font-semibold">Help &amp; Support in the app</h2>
+            <h2 className="text-2xl font-semibold">Help &amp; Support after login</h2>
             <p className="mt-3 leading-relaxed text-slate-600">
               Sign in and open Help &amp; Support from your dashboard to send a request about your account,
               project, bids or Bid Credits.
@@ -49,8 +49,7 @@ export default function ContactPage() {
           </article>
         </div>
         <p className="mt-8 max-w-3xl leading-relaxed text-slate-600">
-          HexBridge is starting in Hyderabad and Telangana, India. If you are a homeowner or designer in a new
-          city, create an account so we can see where demand is building.
+          HexBridge is for homeowners and designers across India. Create an account and select your state and town or city to get started.
         </p>
       </Section>
     </PublicShell>

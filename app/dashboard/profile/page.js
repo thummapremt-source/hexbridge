@@ -246,7 +246,7 @@ export default function ProfilePage() {
               <>
                 <div>
                   <label htmlFor="bio" className="mb-1 block font-semibold text-gray-200">About you / studio</label>
-                  <textarea id="bio" name="bio" rows="4" value={formData.bio} onChange={handleChange} placeholder="Example: Hyderabad interior designer specialising in practical 2BHK and 3BHK homes, modular kitchens and wardrobes." className="w-full rounded-lg border border-white/15 bg-[#101820] p-3 text-white outline-none focus:border-[#d4a843]" required />
+                  <textarea id="bio" name="bio" rows="4" value={formData.bio} onChange={handleChange} placeholder="Example: Interior designer specialising in practical 2BHK and 3BHK homes, modular kitchens and wardrobes." className="w-full rounded-lg border border-white/15 bg-[#101820] p-3 text-white outline-none focus:border-[#d4a843]" required />
                 </div>
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
@@ -255,7 +255,7 @@ export default function ProfilePage() {
                   </div>
                   <div>
                     <label htmlFor="service_areas" className="mb-1 block font-semibold text-gray-200">Service areas</label>
-                    <input id="service_areas" name="service_areas" type="text" value={formData.service_areas} onChange={handleChange} placeholder="Hyderabad, Secunderabad, Warangal" className="w-full rounded-lg border border-white/15 bg-[#101820] p-3 text-white outline-none focus:border-[#d4a843]" required />
+                    <input id="service_areas" name="service_areas" type="text" value={formData.service_areas} onChange={handleChange} placeholder="e.g. Pune, Nashik, nearby towns" className="w-full rounded-lg border border-white/15 bg-[#101820] p-3 text-white outline-none focus:border-[#d4a843]" required />
                   </div>
                 </div>
                 <div>
