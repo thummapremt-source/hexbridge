@@ -160,10 +160,10 @@ function LoginForm() {
     <main className="min-h-screen bg-[#f5f5f7] px-4 py-8 text-[#1d1d1f] sm:px-8">
       <div className="mx-auto w-full max-w-md">
         <section>
-          <Link href="/" className="text-sm font-semibold uppercase tracking-[0.2em] text-[#d4a843]">
+          <Link href="/" className="text-sm font-semibold uppercase tracking-[0.2em] text-[#b9552f]">
             Connecting Homes &amp; Designers
           </Link>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[#1a2a3a] sm:text-5xl">HexBridge</h1>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[#26221f] sm:text-5xl">HexBridge</h1>
           <p className="mt-4 text-lg text-[#86868b]">
             {forgotPassword
               ? 'Reset your password.'
@@ -178,14 +178,14 @@ function LoginForm() {
                 <button
                   type="button"
                   onClick={() => { setLoginMethod('email'); setOtpSent(false); setError('') }}
-                  className={`rounded-xl py-3 text-sm font-semibold transition ${loginMethod === 'email' ? 'bg-[#1a2a3a] text-white' : 'text-[#6e6e73] hover:bg-[#f3f4f6]'}`}
+                  className={`rounded-xl py-3 text-sm font-semibold transition ${loginMethod === 'email' ? 'bg-[#26221f] text-white' : 'text-[#6e6e73] hover:bg-[#f7f0e6]'}`}
                 >
                   Email Login
                 </button>
                 <button
                   type="button"
                   onClick={() => { setLoginMethod('phone'); setError('') }}
-                  className={`rounded-xl py-3 text-sm font-semibold transition ${loginMethod === 'phone' ? 'bg-[#1a2a3a] text-white' : 'text-[#6e6e73] hover:bg-[#f3f4f6]'}`}
+                  className={`rounded-xl py-3 text-sm font-semibold transition ${loginMethod === 'phone' ? 'bg-[#26221f] text-white' : 'text-[#6e6e73] hover:bg-[#f7f0e6]'}`}
                 >
                   Mobile OTP
                 </button>
@@ -201,7 +201,7 @@ function LoginForm() {
                   <button
                     type="button"
                     onClick={() => { setForgotPassword(false); setResetSent(false); setError('') }}
-                    className="w-full rounded-xl px-4 py-3 text-sm font-semibold text-[#8c6a22] transition hover:bg-amber-50"
+                    className="w-full rounded-xl px-4 py-3 text-sm font-semibold text-[#8f3f22] transition hover:bg-amber-50"
                   >
                     Back to Sign In
                   </button>
@@ -214,7 +214,7 @@ function LoginForm() {
                     onChange={(event) => setEmail(event.target.value)}
                     placeholder="Email address"
                     aria-label="Email address"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-[#1a2a3a] outline-none transition placeholder:text-slate-400 focus:border-[#d4a843] focus:ring-4 focus:ring-[#d4a843]/15"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-[#26221f] outline-none transition placeholder:text-slate-400 focus:border-[#b9552f] focus:ring-4 focus:ring-[#b9552f]/15"
                     required
                     disabled={loading}
                   />
@@ -222,14 +222,14 @@ function LoginForm() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full rounded-xl bg-[#d4a843] px-6 py-4 text-base font-bold text-[#1a2a3a] shadow-lg shadow-[#d4a843]/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#e1b951] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-full rounded-xl bg-[#b9552f] px-6 py-4 text-base font-bold text-[#26221f] shadow-lg shadow-[#b9552f]/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#e1b951] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {loading ? 'Sending...' : 'Send Reset Link'}
                   </button>
                   <button
                     type="button"
                     onClick={() => { setForgotPassword(false); setError('') }}
-                    className="w-full rounded-xl px-4 py-3 text-sm font-semibold text-[#8c6a22] transition hover:bg-amber-50"
+                    className="w-full rounded-xl px-4 py-3 text-sm font-semibold text-[#8f3f22] transition hover:bg-amber-50"
                   >
                     Back to Sign In
                   </button>
@@ -249,7 +249,7 @@ function LoginForm() {
                         placeholder="Full name"
                         aria-label="Full name"
                         autoComplete="name"
-                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-[#1a2a3a] outline-none transition placeholder:text-slate-400 focus:border-[#d4a843] focus:ring-4 focus:ring-[#d4a843]/15"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-[#26221f] outline-none transition placeholder:text-slate-400 focus:border-[#b9552f] focus:ring-4 focus:ring-[#b9552f]/15"
                         required
                         disabled={loading}
                       />
@@ -260,7 +260,7 @@ function LoginForm() {
                         placeholder="Phone number"
                         aria-label="Phone number"
                         autoComplete="tel"
-                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-[#1a2a3a] outline-none transition placeholder:text-slate-400 focus:border-[#d4a843] focus:ring-4 focus:ring-[#d4a843]/15"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-[#26221f] outline-none transition placeholder:text-slate-400 focus:border-[#b9552f] focus:ring-4 focus:ring-[#b9552f]/15"
                         required
                         disabled={loading}
                       />
@@ -268,7 +268,7 @@ function LoginForm() {
                         value={role}
                         onChange={(event) => setRole(event.target.value)}
                         aria-label="Account type"
-                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-[#1a2a3a] outline-none transition focus:border-[#d4a843] focus:ring-4 focus:ring-[#d4a843]/15"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-[#26221f] outline-none transition focus:border-[#b9552f] focus:ring-4 focus:ring-[#b9552f]/15"
                       >
                         <option value="homeowner">Homeowner</option>
                         <option value="designer">Designer / Contractor</option>
@@ -282,7 +282,7 @@ function LoginForm() {
                     placeholder="Email address"
                     aria-label="Email address"
                     autoComplete="email"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-[#1a2a3a] outline-none transition placeholder:text-slate-400 focus:border-[#d4a843] focus:ring-4 focus:ring-[#d4a843]/15"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-[#26221f] outline-none transition placeholder:text-slate-400 focus:border-[#b9552f] focus:ring-4 focus:ring-[#b9552f]/15"
                     required
                     disabled={loading}
                   />
@@ -294,14 +294,14 @@ function LoginForm() {
                       placeholder="Password"
                       aria-label="Password"
                       autoComplete={isSignup ? 'new-password' : 'current-password'}
-                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 pr-20 text-base text-[#1a2a3a] outline-none transition placeholder:text-slate-400 focus:border-[#d4a843] focus:ring-4 focus:ring-[#d4a843]/15"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 pr-20 text-base text-[#26221f] outline-none transition placeholder:text-slate-400 focus:border-[#b9552f] focus:ring-4 focus:ring-[#b9552f]/15"
                       required
                       disabled={loading}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((visible) => !visible)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-sm font-semibold text-[#8c6a22] transition hover:bg-amber-50"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-sm font-semibold text-[#8f3f22] transition hover:bg-amber-50"
                     >
                       {showPassword ? 'Hide' : 'Show'}
                     </button>
@@ -309,7 +309,7 @@ function LoginForm() {
                 </>
               ) : (
                 <>
-                  <label className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 focus-within:border-[#d4a843] focus-within:ring-4 focus-within:ring-[#d4a843]/15">
+                  <label className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 focus-within:border-[#b9552f] focus-within:ring-4 focus-within:ring-[#b9552f]/15">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#f4f4f4] via-[#f4a340] to-[#159447] text-xl" aria-hidden="true">🇮🇳</span>
                     <input
                       type="tel"
@@ -318,7 +318,7 @@ function LoginForm() {
                       placeholder="Registered phone number"
                       aria-label="Registered phone number"
                       autoComplete="tel"
-                      className="min-w-0 flex-1 bg-transparent py-3.5 text-base text-[#1a2a3a] outline-none placeholder:text-slate-400"
+                      className="min-w-0 flex-1 bg-transparent py-3.5 text-base text-[#26221f] outline-none placeholder:text-slate-400"
                       required
                       disabled={otpSent || loading}
                     />
@@ -329,7 +329,7 @@ function LoginForm() {
                       value={role}
                       onChange={(event) => setRole(event.target.value)}
                       aria-label="Account type"
-                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-[#1a2a3a] outline-none transition focus:border-[#d4a843] focus:ring-4 focus:ring-[#d4a843]/15"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-[#26221f] outline-none transition focus:border-[#b9552f] focus:ring-4 focus:ring-[#b9552f]/15"
                     >
                       <option value="homeowner">Homeowner</option>
                       <option value="designer">Designer / Contractor</option>
@@ -345,7 +345,7 @@ function LoginForm() {
                       placeholder="Enter the OTP sent to your phone"
                       aria-label="One-time password"
                       autoComplete="one-time-code"
-                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-[#1a2a3a] outline-none transition placeholder:text-slate-400 focus:border-[#d4a843] focus:ring-4 focus:ring-[#d4a843]/15"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-[#26221f] outline-none transition placeholder:text-slate-400 focus:border-[#b9552f] focus:ring-4 focus:ring-[#b9552f]/15"
                       required
                       disabled={loading}
                     />
@@ -359,7 +359,7 @@ function LoginForm() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-xl bg-[#d4a843] px-6 py-4 text-base font-bold text-[#1a2a3a] shadow-lg shadow-[#d4a843]/30 transition duration-200 hover:-translate-y-0.5 hover:bg-[#e1b951] hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#d4a843]/30 disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-xl bg-[#b9552f] px-6 py-4 text-base font-bold text-[#26221f] shadow-lg shadow-[#b9552f]/30 transition duration-200 hover:-translate-y-0.5 hover:bg-[#e1b951] hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#b9552f]/30 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? 'Please wait...' : loginMethod === 'email'
                   ? isSignup ? 'Create Account' : 'Sign In'
@@ -372,7 +372,7 @@ function LoginForm() {
             <button
               type="button"
               onClick={() => { setForgotPassword(true); setError(''); setSuccess('') }}
-              className="mt-4 w-full rounded-xl px-3 py-2 text-sm font-semibold text-[#8c6a22] transition hover:bg-amber-50"
+              className="mt-4 w-full rounded-xl px-3 py-2 text-sm font-semibold text-[#8f3f22] transition hover:bg-amber-50"
             >
               Forgot password?
             </button>
@@ -382,7 +382,7 @@ function LoginForm() {
             <button
               type="button"
               onClick={() => { setOtpSent(false); setOtp(''); setError('') }}
-              className="mt-4 w-full rounded-xl px-3 py-2 text-sm font-semibold text-[#8c6a22] transition hover:bg-amber-50"
+              className="mt-4 w-full rounded-xl px-3 py-2 text-sm font-semibold text-[#8f3f22] transition hover:bg-amber-50"
             >
               Change phone number
             </button>
@@ -392,7 +392,7 @@ function LoginForm() {
             <button
               type="button"
               onClick={() => { setIsSignup((current) => !current); setOtpSent(false); setOtp(''); setError(''); setSuccess('') }}
-              className="mt-3 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-[#1a2a3a] transition hover:border-[#d4a843] hover:bg-amber-50/50"
+              className="mt-3 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-[#26221f] transition hover:border-[#b9552f] hover:bg-amber-50/50"
             >
               {isSignup ? 'Already have an account? Sign in' : 'New to HexBridge? Create an account'}
             </button>

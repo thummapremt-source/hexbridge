@@ -76,7 +76,7 @@ export default function MyBids() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="text-[#1a2a3a] text-xl font-semibold">Loading your bids...</div>
+        <div className="text-[#26221f] text-xl font-semibold">Loading your bids...</div>
       </div>
     )
   }
@@ -85,11 +85,11 @@ export default function MyBids() {
     return (
       <div className="min-h-screen bg-gray-100 p-6 flex items-center justify-center">
         <div className="bg-white rounded-2xl shadow-xl p-8 text-center max-w-lg">
-          <h1 className="text-2xl font-bold text-[#1a2a3a]">Designer access only</h1>
+          <h1 className="text-2xl font-bold text-[#26221f]">Designer access only</h1>
           <p className="text-gray-600 mt-2">Only designers and contractors can view their bids.</p>
           <button
             onClick={() => router.push('/dashboard')}
-            className="mt-4 bg-[#d4a843] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#c49a3a] transition"
+            className="mt-4 bg-[#b9552f] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#9c4525] transition"
           >
             Go to Dashboard
           </button>
@@ -104,10 +104,10 @@ export default function MyBids() {
       <main className="min-w-0 flex-1 p-4 sm:p-6 lg:ml-64">
         <div className="mx-auto max-w-6xl">
           <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <h1 className="text-3xl font-bold text-[#1a2a3a]">My Bids</h1>
+            <h1 className="text-3xl font-bold text-[#26221f]">My Bids</h1>
             <button
               onClick={() => router.push('/dashboard/browse')}
-              className="rounded-lg bg-[#d4a843] px-6 py-2 font-bold text-white transition hover:bg-[#c49a3a]"
+              className="rounded-lg bg-[#b9552f] px-6 py-2 font-bold text-white transition hover:bg-[#9c4525]"
             >
               Browse Projects
             </button>
@@ -130,25 +130,25 @@ export default function MyBids() {
               return (
                 <div key={bid.id} className="rounded-2xl bg-white p-5 shadow-xl sm:p-6">
                   <div className="flex items-start justify-between gap-3">
-                    <h2 className="break-words text-xl font-bold text-[#1a2a3a]">
+                    <h2 className="break-words text-xl font-bold text-[#26221f]">
                       {project?.title || 'Untitled project'}
                     </h2>
-                    <span className="shrink-0 rounded-full bg-gray-100 px-3 py-1 text-sm font-semibold capitalize text-[#1a2a3a]">
+                    <span className="shrink-0 rounded-full bg-gray-100 px-3 py-1 text-sm font-semibold capitalize text-[#26221f]">
                       {bid.status}
                     </span>
                   </div>
 
                   <div className="mt-4 space-y-2 text-sm text-gray-600">
-                    <p><span className="font-semibold text-[#1a2a3a]">Bid amount:</span> ₹{bid.bid_amount}</p>
-                    <p><span className="font-semibold text-[#1a2a3a]">Timeline:</span> {bid.timeline_days} days</p>
-                    <p><span className="font-semibold text-[#1a2a3a]">Type:</span> {formatProjectType(project?.project_type)}</p>
-                    <p className="break-words"><span className="font-semibold text-[#1a2a3a]">Location:</span> {project?.location || 'Not specified'}</p>
-                    <p><span className="font-semibold text-[#1a2a3a]">Created:</span> {formatDate(bid.created_at)}</p>
+                    <p><span className="font-semibold text-[#26221f]">Bid amount:</span> ₹{bid.bid_amount}</p>
+                    <p><span className="font-semibold text-[#26221f]">Timeline:</span> {bid.timeline_days} days</p>
+                    <p><span className="font-semibold text-[#26221f]">Type:</span> {formatProjectType(project?.project_type)}</p>
+                    <p className="break-words"><span className="font-semibold text-[#26221f]">Location:</span> {project?.location || 'Not specified'}</p>
+                    <p><span className="font-semibold text-[#26221f]">Created:</span> {formatDate(bid.created_at)}</p>
                   </div>
 
                   <button
                     onClick={() => router.push('/dashboard/browse')}
-                    className="mt-5 w-full rounded-lg bg-[#1a2a3a] py-2 font-bold text-white transition hover:bg-[#2a3a4a]"
+                    className="mt-5 w-full rounded-lg bg-[#26221f] py-2 font-bold text-white transition hover:bg-[#3a332e]"
                   >
                     View Project
                   </button>

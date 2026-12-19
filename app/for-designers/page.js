@@ -20,7 +20,7 @@ export default function ForDesignersPage() {
       >
         <Link
           href="/login?mode=signup&role=designer"
-          className="mt-8 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#d4a843] px-6 py-3 font-bold text-[#1a2a3a] transition hover:bg-[#e1b951]"
+          className="mt-8 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#b9552f] px-6 py-3 font-bold text-[#26221f] transition hover:bg-[#e1b951]"
         >
           Join as a designer
         </Link>
@@ -38,13 +38,13 @@ export default function ForDesignersPage() {
             </article>
           ))}
         </div>
-        <figure className="mt-10 max-w-3xl rounded-3xl border border-[#d4a843]/50 bg-[#f8f7f3] p-6 sm:p-8">
-          <h2 className="text-2xl font-semibold text-[#1a2a3a]">From our founder</h2>
+        <figure className="mt-10 max-w-3xl rounded-3xl border border-[#b9552f]/50 bg-[#f8f7f3] p-6 sm:p-8">
+          <h2 className="text-2xl font-semibold text-[#26221f]">From our founder</h2>
           <blockquote className="mt-4 text-lg leading-relaxed text-slate-700">“{FOUNDER_STORY}”</blockquote>
-          <figcaption className="mt-4 font-bold text-[#8c6a22]">— Prem, Founder, HexBridge</figcaption>
+          <figcaption className="mt-4 font-bold text-[#8f3f22]">— Prem, Founder, HexBridge</figcaption>
         </figure>
         <div className="mt-10 max-w-3xl space-y-4 leading-relaxed text-slate-600">
-          <h2 className="text-2xl font-semibold text-[#1a2a3a]">Founding Designer launch offer</h2>
+          <h2 className="text-2xl font-semibold text-[#26221f]">Founding Designer launch offer</h2>
           <p>
             We are just starting, so for the first 3 months HexBridge bids cost far less than buying leads outside.
 {CREDIT_PACKAGES.map((pack) => `${pack.name} is ${pack.credits} credits for ${formatRupees(pack.launchPrice)}`).join(', ')}.
@@ -55,14 +55,14 @@ export default function ForDesignersPage() {
             Bid costs are simple: {BID_TIER_COSTS.map((t) => `${t.name} ${t.credits} credit${t.credits === 1 ? '' : 's'}`).join(', ')}. Buying credits
             does not guarantee projects or accepted bids.
           </p>
-          <h2 className="pt-4 text-2xl font-semibold text-[#1a2a3a]">Bid with your eyes open</h2>
+          <h2 className="pt-4 text-2xl font-semibold text-[#26221f]">Bid with your eyes open</h2>
           <p>
             Check the project location, size, style and requirements before spending credits. A focused bid that
             explains your approach, inclusions and next step gives the homeowner more to compare than a price alone.
           </p>
           <p>
             HexBridge is open to designers across India. Project availability can vary by state, town and city, so check the location before bidding. See current Bid Credit packages on the{' '}
-            <Link href="/pricing" className="font-bold text-[#8c6a22] underline underline-offset-4">
+            <Link href="/pricing" className="font-bold text-[#8f3f22] underline underline-offset-4">
               pricing page
             </Link>
             .

@@ -17,11 +17,11 @@ export default function AboutPage() {
         intro="HexBridge was built around a simple frustration: homeowners get endless calls and hard-to-compare quotes, while designers — especially new graduates — struggle to reach their first projects."
       />
       <Section title="Why I built HexBridge" tone="white">
-        <figure className="mx-auto max-w-3xl rounded-3xl border border-[#d4a843]/50 bg-[#f8f7f3] p-6 sm:p-10">
-          <blockquote className="text-xl leading-relaxed text-[#1a2a3a] sm:text-2xl">
+        <figure className="mx-auto max-w-3xl rounded-3xl border border-[#b9552f]/50 bg-[#f8f7f3] p-6 sm:p-10">
+          <blockquote className="text-xl leading-relaxed text-[#26221f] sm:text-2xl">
             “{FOUNDER_STORY}”
           </blockquote>
-          <figcaption className="mt-6 font-bold text-[#8c6a22]">— Prem, Founder, HexBridge</figcaption>
+          <figcaption className="mt-6 font-bold text-[#8f3f22]">— Prem, Founder, HexBridge</figcaption>
         </figure>
       </Section>
       <Section>
@@ -38,7 +38,7 @@ export default function AboutPage() {
           <p>
             HexBridge is for homeowners and designers all over India. Homeowners select their state and town or city, and designers choose projects that fit their service areas.
           </p>
-          <p className="font-bold text-[#1a2a3a]">
+          <p className="font-bold text-[#26221f]">
             Homeowners never pay to post. Designers pay only when they bid.
           </p>
           <CtaButtons className="pt-3" />

@@ -76,11 +76,11 @@ export default function Dashboard() {
     return (
       <div className="min-h-screen bg-gray-100 p-6 flex items-center justify-center">
         <div className="bg-white rounded-2xl shadow-xl p-8 max-w-lg text-center">
-          <h2 className="text-2xl font-bold text-[#1a2a3a]">Profile setup needed</h2>
+          <h2 className="text-2xl font-bold text-[#26221f]">Profile setup needed</h2>
           <p className="mt-3 text-gray-600">{error || 'No profile found for this account.'}</p>
           <button
             onClick={() => router.push('/login')}
-            className="mt-5 bg-[#d4a843] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#c49a3a] transition"
+            className="mt-5 bg-[#b9552f] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#9c4525] transition"
           >
             Go to Login
           </button>
@@ -101,7 +101,7 @@ export default function Dashboard() {
       <main className="flex-1 p-6 lg:ml-64">
         <div className="max-w-4xl mx-auto">
           <div className="bg-white rounded-2xl shadow-xl p-8">
-            <h1 className="text-3xl font-bold text-[#1a2a3a]">
+            <h1 className="text-3xl font-bold text-[#26221f]">
               Welcome, {profile.full_name}!
             </h1>
             <p className="text-gray-600 mt-2">
@@ -118,7 +118,7 @@ export default function Dashboard() {
                   <div className="mt-4 flex flex-wrap gap-3">
                     <button
                       onClick={() => router.push('/dashboard/post-project')}
-                      className="bg-[#d4a843] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#c49a3a] transition"
+                      className="bg-[#b9552f] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#9c4525] transition"
                     >
                       + Create Project
                     </button>
@@ -133,7 +133,7 @@ export default function Dashboard() {
                   <div className="mt-4 flex flex-wrap gap-3">
                     <button
                       onClick={() => router.push('/dashboard/browse')}
-                      className="bg-[#d4a843] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#c49a3a] transition"
+                      className="bg-[#b9552f] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#9c4525] transition"
                     >
                       View Projects
                     </button>

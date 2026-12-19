@@ -245,7 +245,7 @@ export default function BuyBidsPage() {
           email: user.email,
           contact: indianPhone.length === 10 ? `+91${indianPhone}` : '',
         },
-        theme: { color: '#d4a843' },
+        theme: { color: '#b9552f' },
       })
 
       razorpay.open()
@@ -257,16 +257,16 @@ export default function BuyBidsPage() {
   }
 
   if (loading) {
-    return <div className="min-h-screen bg-gray-100 flex items-center justify-center"><p className="text-[#1a2a3a] text-xl font-semibold">Loading...</p></div>
+    return <div className="min-h-screen bg-gray-100 flex items-center justify-center"><p className="text-[#26221f] text-xl font-semibold">Loading...</p></div>
   }
 
   if (!designer) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center p-6">
         <div className="bg-white rounded-2xl shadow-xl p-8 text-center max-w-lg">
-          <h1 className="text-2xl font-bold text-[#1a2a3a]">Designer access only</h1>
+          <h1 className="text-2xl font-bold text-[#26221f]">Designer access only</h1>
           <p className="mt-2 text-gray-600">Bid packages are available for designer accounts.</p>
-          <button onClick={() => router.push('/dashboard')} className="mt-5 rounded-lg bg-[#d4a843] px-6 py-3 font-bold text-white hover:bg-[#c49a3a]">Go to Dashboard</button>
+          <button onClick={() => router.push('/dashboard')} className="mt-5 rounded-lg bg-[#b9552f] px-6 py-3 font-bold text-white hover:bg-[#9c4525]">Go to Dashboard</button>
         </div>
       </div>
     )
@@ -280,17 +280,17 @@ export default function BuyBidsPage() {
       <main className="mx-auto max-w-6xl flex-1 p-6 lg:ml-64">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.22em] text-[#d4a843] font-semibold">HexBridge</p>
-            <h1 className="mt-2 text-3xl font-bold text-[#1a2a3a]">Buy Bid Credits</h1>
+            <p className="text-sm uppercase tracking-[0.22em] text-[#b9552f] font-semibold">HexBridge</p>
+            <h1 className="mt-2 text-3xl font-bold text-[#26221f]">Buy Bid Credits</h1>
             <p className="mt-2 text-gray-600">
               {launchEligible
                 ? 'Founding Designer launch pricing is applied to your account. Designers who joined in the first 3 months keep launch pricing for 6 months.'
                 : 'Choose a package and spend credits only on projects you choose to quote on.'}
             </p>
           </div>
-          <div className="rounded-xl bg-[#1a2a3a] px-5 py-3 text-white shadow-lg">
+          <div className="rounded-xl bg-[#26221f] px-5 py-3 text-white shadow-lg">
             <p className="text-xs uppercase tracking-wider text-gray-300">Available credits</p>
-            <p className="mt-1 text-2xl font-bold text-[#d4a843]">{bidCredits}</p>
+            <p className="mt-1 text-2xl font-bold text-[#b9552f]">{bidCredits}</p>
           </div>
         </div>
 
@@ -298,11 +298,11 @@ export default function BuyBidsPage() {
         {error && <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
         <div className="mb-6 rounded-2xl bg-white p-5 shadow ring-1 ring-gray-200">
-          <h2 className="font-bold text-[#1a2a3a]">Paid, but credits missing?</h2>
+          <h2 className="font-bold text-[#26221f]">Paid, but credits missing?</h2>
           <p className="mt-1 text-sm text-gray-600">Enter your Razorpay payment ID. We verify it with Razorpay before adding credits.</p>
           <div className="mt-3 flex flex-col gap-3 sm:flex-row">
             <input value={recoveryPaymentId} onChange={(event) => setRecoveryPaymentId(event.target.value)} placeholder="pay_..." className="flex-1 rounded-lg border border-gray-300 px-4 py-3" />
-            <button onClick={handleRecovery} disabled={recovering || !recoveryPaymentId.trim()} className="rounded-lg bg-[#1a2a3a] px-5 py-3 font-bold text-white disabled:opacity-50">{recovering ? 'Checking...' : 'Recover credits'}</button>
+            <button onClick={handleRecovery} disabled={recovering || !recoveryPaymentId.trim()} className="rounded-lg bg-[#26221f] px-5 py-3 font-bold text-white disabled:opacity-50">{recovering ? 'Checking...' : 'Recover credits'}</button>
           </div>
         </div>
 
@@ -311,17 +311,17 @@ export default function BuyBidsPage() {
             const quote = packageQuote(pack.id, { profileCreatedAt })
             return (
               <article key={pack.id} className="flex flex-col rounded-2xl bg-white p-6 shadow-xl ring-1 ring-gray-200">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#8c6a22]">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#8f3f22]">
                   {quote.isLaunchPrice ? 'Launch price' : 'Regular price'}
                 </p>
-                <h2 className="mt-2 text-xl font-bold text-[#1a2a3a]">{pack.name}</h2>
-                <p className="mt-4 text-4xl font-bold text-[#d4a843]">{formatRupees(quote.price)}</p>
+                <h2 className="mt-2 text-xl font-bold text-[#26221f]">{pack.name}</h2>
+                <p className="mt-4 text-4xl font-bold text-[#b9552f]">{formatRupees(quote.price)}</p>
                 {quote.isLaunchPrice && (
                   <p className="mt-1 text-sm text-gray-500">
                     Regular price <s>{formatRupees(pack.regularPrice)}</s>
                   </p>
                 )}
-                <p className="mt-3 font-semibold text-[#1a2a3a]">{pack.credits} Bid Credits</p>
+                <p className="mt-3 font-semibold text-[#26221f]">{pack.credits} Bid Credits</p>
                 <div className="mt-5 space-y-2 border-t border-gray-100 pt-4 text-sm text-gray-600">
                   <p>About {formatRupees(Math.round(quote.perCredit))} per credit</p>
                   <p>
@@ -333,7 +333,7 @@ export default function BuyBidsPage() {
                   type="button"
                   onClick={() => handlePurchase(pack)}
                   disabled={buying !== null || !creditsReady}
-                  className="mt-6 w-full rounded-xl bg-[#d4a843] px-4 py-3 font-bold text-white transition hover:bg-[#c49a3a] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-6 w-full rounded-xl bg-[#b9552f] px-4 py-3 font-bold text-white transition hover:bg-[#9c4525] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {buying === pack.id ? 'Processing...' : 'Buy Now'}
                 </button>
@@ -343,12 +343,12 @@ export default function BuyBidsPage() {
         </div>
 
         <section className="mt-8 rounded-2xl bg-white p-6 shadow-xl ring-1 ring-gray-200">
-          <h2 className="text-xl font-bold text-[#1a2a3a]">What one bid costs</h2>
+          <h2 className="text-xl font-bold text-[#26221f]">What one bid costs</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {BID_TIER_COSTS.map((tier) => (
               <div key={tier.id} className="rounded-xl bg-[#f8f7f3] p-4">
-                <p className="font-bold text-[#1a2a3a]">{tier.name}</p>
-                <p className="mt-1 text-2xl font-semibold text-[#1a2a3a]">
+                <p className="font-bold text-[#26221f]">{tier.name}</p>
+                <p className="mt-1 text-2xl font-semibold text-[#26221f]">
                   {tier.credits} {tier.credits === 1 ? 'credit' : 'credits'}
                 </p>
                 <p className="mt-1 text-sm text-gray-600">About {tier.launchRange} per bid at launch, depending on pack</p>

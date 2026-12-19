@@ -116,30 +116,30 @@ export default function ResetPasswordPage() {
     <div className="min-h-screen flex items-center justify-center bg-[#f5f5f7] p-4">
       <div className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md">
         <div className="text-center mb-6">
-          <h1 className="text-4xl font-bold text-[#d4a843]">HexBridge</h1>
+          <h1 className="text-4xl font-bold text-[#b9552f]">HexBridge</h1>
           <p className="text-gray-600 text-sm">Connecting Homes &amp; Designers</p>
         </div>
 
         {success ? (
           <div className="text-center">
-            <h2 className="text-xl font-semibold text-[#1a2a3a]">Password updated</h2>
+            <h2 className="text-xl font-semibold text-[#26221f]">Password updated</h2>
             <p className="text-gray-600 mt-2">Your password has been changed successfully.</p>
             <button
               type="button"
               onClick={() => router.push('/login')}
-              className="mt-5 w-full bg-[#d4a843] text-white py-3 rounded-lg font-bold hover:bg-[#c49a3a] transition"
+              className="mt-5 w-full bg-[#b9552f] text-white py-3 rounded-lg font-bold hover:bg-[#9c4525] transition"
             >
               Go to Sign In
             </button>
           </div>
         ) : !hasSession ? (
           <div className="text-center">
-            <h2 className="text-xl font-semibold text-[#1a2a3a]">Invalid or expired link</h2>
+            <h2 className="text-xl font-semibold text-[#26221f]">Invalid or expired link</h2>
             <p className="text-gray-600 mt-2">Request a new password reset link to continue.</p>
             <button
               type="button"
               onClick={() => router.push('/login')}
-              className="mt-5 w-full bg-[#d4a843] text-white py-3 rounded-lg font-bold hover:bg-[#c49a3a] transition"
+              className="mt-5 w-full bg-[#b9552f] text-white py-3 rounded-lg font-bold hover:bg-[#9c4525] transition"
             >
               Back to Sign In
             </button>
@@ -188,7 +188,7 @@ export default function ResetPasswordPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full bg-[#d4a843] text-white py-3 rounded-lg font-bold hover:bg-[#c49a3a] transition disabled:opacity-50"
+                className="w-full bg-[#b9552f] text-white py-3 rounded-lg font-bold hover:bg-[#9c4525] transition disabled:opacity-50"
               >
                 {saving ? 'Updating...' : 'Update Password'}
               </button>

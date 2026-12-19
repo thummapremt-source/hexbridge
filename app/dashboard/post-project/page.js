@@ -220,23 +220,23 @@ export default function PostProjectPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#101820] flex items-center justify-center">
-        <div className="text-[#d4a843] text-xl font-semibold">Checking access...</div>
+      <div className="min-h-screen bg-[#1c1917] flex items-center justify-center">
+        <div className="text-[#b9552f] text-xl font-semibold">Checking access...</div>
       </div>
     )
   }
 
   if (!isHomeowner) {
     return (
-      <div className="min-h-screen bg-[#101820] flex">
+      <div className="min-h-screen bg-[#1c1917] flex">
         <Sidebar />
         <div className="flex-1 p-6 lg:ml-64 flex items-center justify-center">
-          <div className="max-w-lg rounded-2xl border border-white/10 bg-[#1a2a3a] p-8 text-center shadow-xl">
+          <div className="max-w-lg rounded-2xl border border-white/10 bg-[#26221f] p-8 text-center shadow-xl">
             <h2 className="text-2xl font-bold text-red-500">⚠️ Access Denied</h2>
             <p className="mt-2 text-gray-300">This page is only for homeowners.</p>
             <button
               onClick={() => router.push('/dashboard')}
-              className="mt-4 rounded-lg bg-[#d4a843] px-6 py-2 font-bold text-[#101820] transition hover:bg-[#c49a3a]"
+              className="mt-4 rounded-lg bg-[#b9552f] px-6 py-2 font-bold text-[#1c1917] transition hover:bg-[#9c4525]"
             >
               Go to Dashboard
             </button>
@@ -247,14 +247,14 @@ export default function PostProjectPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#101820] flex">
+    <div className="min-h-screen bg-[#1c1917] flex">
       <Sidebar />
 
       <main className="flex-1 p-6 lg:ml-64">
         <div className="max-w-3xl mx-auto">
-          <div className="rounded-2xl border border-white/10 bg-[#1a2a3a] p-6 shadow-xl md:p-8">
+          <div className="rounded-2xl border border-white/10 bg-[#26221f] p-6 shadow-xl md:p-8">
             <div className="mb-6">
-              <p className="text-sm uppercase tracking-[0.22em] text-[#d4a843] font-semibold">HexBridge</p>
+              <p className="text-sm uppercase tracking-[0.22em] text-[#b9552f] font-semibold">HexBridge</p>
               <h1 className="mt-2 text-3xl font-bold text-white">Post a New Project</h1>
             </div>
 
@@ -281,7 +281,7 @@ export default function PostProjectPage() {
                   onChange={updateField}
                   placeholder="e.g. 3BHK Interior Remodel"
                   required
-                  className="w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#d4a843]"
+                  className="w-full rounded-xl border border-white/15 bg-[#1c1917] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#b9552f]"
                 />
               </div>
 
@@ -292,7 +292,7 @@ export default function PostProjectPage() {
                   name="project_type"
                   value={form.project_type}
                   onChange={updateField}
-                  className="w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-white outline-none focus:border-[#d4a843]"
+                  className="w-full rounded-xl border border-white/15 bg-[#1c1917] px-4 py-3 text-white outline-none focus:border-[#b9552f]"
                 >
                   {PROJECT_TYPES.map((type) => (
                     <option key={type.value} value={type.value}>{type.label}</option>
@@ -308,7 +308,7 @@ export default function PostProjectPage() {
                   value={form.state}
                   onChange={updateField}
                   required
-                  className="w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-white outline-none focus:border-[#d4a843]"
+                  className="w-full rounded-xl border border-white/15 bg-[#1c1917] px-4 py-3 text-white outline-none focus:border-[#b9552f]"
                 >
                   <option value="">Select a state or union territory</option>
                   {INDIAN_STATES.map((state) => (
@@ -327,7 +327,7 @@ export default function PostProjectPage() {
                   onChange={updateField}
                   placeholder="e.g. Pune, Indore, Kochi or your town"
                   required
-                  className="w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#d4a843]"
+                  className="w-full rounded-xl border border-white/15 bg-[#1c1917] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#b9552f]"
                 />
               </div>
 
@@ -341,7 +341,7 @@ export default function PostProjectPage() {
                   rows={6}
                   placeholder="Describe your project scope, requirements, style preferences, and any constraints..."
                   required
-                  className="w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#d4a843]"
+                  className="w-full rounded-xl border border-white/15 bg-[#1c1917] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#b9552f]"
                 />
               </div>
 
@@ -352,7 +352,7 @@ export default function PostProjectPage() {
                   name="scope_type"
                   value={form.scope_type}
                   onChange={updateField}
-                  className="w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-white outline-none focus:border-[#d4a843]"
+                  className="w-full rounded-xl border border-white/15 bg-[#1c1917] px-4 py-3 text-white outline-none focus:border-[#b9552f]"
                 >
                   {SCOPE_TYPES.map((scope) => (
                     <option key={scope.id} value={scope.id}>{scope.name}</option>
@@ -373,7 +373,7 @@ export default function PostProjectPage() {
                   onChange={updateField}
                   placeholder="e.g. 80000 for a wardrobe, 1200000 for a full home"
                   required
-                  className="w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#d4a843]"
+                  className="w-full rounded-xl border border-white/15 bg-[#1c1917] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#b9552f]"
                 />
               </div>
 
@@ -384,7 +384,7 @@ export default function PostProjectPage() {
                   name="finish_level"
                   value={form.finish_level}
                   onChange={updateField}
-                  className="w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-white outline-none focus:border-[#d4a843]"
+                  className="w-full rounded-xl border border-white/15 bg-[#1c1917] px-4 py-3 text-white outline-none focus:border-[#b9552f]"
                 >
                   {FINISH_LEVELS.map((finish) => (
                     <option key={finish.id} value={finish.id}>{finish.name}</option>
@@ -392,9 +392,9 @@ export default function PostProjectPage() {
                 </select>
               </div>
 
-              <div className="rounded-xl border border-[#d4a843]/40 bg-[#101820] px-4 py-3">
+              <div className="rounded-xl border border-[#b9552f]/40 bg-[#1c1917] px-4 py-3">
                 <p className="text-sm font-semibold text-gray-200">
-                  Project tier: <span className="text-[#d4a843]">{suggestedTier.tierName}</span>
+                  Project tier: <span className="text-[#b9552f]">{suggestedTier.tierName}</span>
                   {' '}({suggestedTier.credits} credit{suggestedTier.credits === 1 ? '' : 's'} for a designer to bid)
                 </p>
                 <p className="mt-1 text-xs text-gray-400">
@@ -411,7 +411,7 @@ export default function PostProjectPage() {
                   type="file"
                   accept="image/*,.pdf,application/pdf"
                   onChange={handleFloorPlanChange}
-                  className="block w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-sm text-gray-200 file:mr-4 file:rounded-lg file:border-0 file:bg-[#d4a843] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#101820] hover:file:bg-[#c49a3a]"
+                  className="block w-full rounded-xl border border-white/15 bg-[#1c1917] px-4 py-3 text-sm text-gray-200 file:mr-4 file:rounded-lg file:border-0 file:bg-[#b9552f] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#1c1917] hover:file:bg-[#9c4525]"
                 />
                 <p className="mt-2 text-xs text-gray-400">Upload an image or PDF, up to 10 MB.</p>
                 {floorPlan && <p className="mt-1 text-sm text-gray-300">Selected: {floorPlan.name}</p>}
@@ -427,7 +427,7 @@ export default function PostProjectPage() {
                     max="365"
                     value={form.timeline_days}
                     onChange={updateField}
-                    className="w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-white outline-none focus:border-[#d4a843]"
+                    className="w-full rounded-xl border border-white/15 bg-[#1c1917] px-4 py-3 text-white outline-none focus:border-[#b9552f]"
                   />
               </div>
 
@@ -435,7 +435,7 @@ export default function PostProjectPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-[#d4a843] px-6 py-3 text-sm font-bold text-[#101820] shadow-lg shadow-[#d4a843]/20 transition hover:bg-[#c49a3a] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-xl bg-[#b9552f] px-6 py-3 text-sm font-bold text-[#1c1917] shadow-lg shadow-[#b9552f]/20 transition hover:bg-[#9c4525] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {saving ? 'Posting Project...' : 'Post Project'}
                 </button>
@@ -443,7 +443,7 @@ export default function PostProjectPage() {
                 <button
                   type="button"
                   onClick={() => router.push('/dashboard/my-projects')}
-                  className="rounded-xl border border-white/20 px-6 py-3 text-sm font-bold text-gray-200 transition hover:border-[#d4a843]/60 hover:text-white"
+                  className="rounded-xl border border-white/20 px-6 py-3 text-sm font-bold text-gray-200 transition hover:border-[#b9552f]/60 hover:text-white"
                 >
                   View My Projects
                 </button>

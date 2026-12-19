@@ -28,9 +28,9 @@ const STEPS = [
 export default function Home() {
   return (
     <PublicShell>
-      <section className="bg-[#1a2a3a] px-4 py-16 text-white sm:px-8 sm:py-24">
+      <section className="bg-[#26221f] px-4 py-16 text-white sm:px-8 sm:py-24">
         <div className="mx-auto max-w-6xl">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#d4a843]">
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#b9552f]">
             All over India
           </p>
           <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
@@ -43,7 +43,7 @@ export default function Home() {
           <CtaButtons className="mt-9" />
           <p className="mt-5 text-sm text-slate-300">
             Already have an account?{' '}
-            <Link href="/login" className="font-bold text-[#d4a843] underline underline-offset-4">
+            <Link href="/login" className="font-bold text-[#b9552f] underline underline-offset-4">
               Sign in
             </Link>
           </p>
@@ -53,24 +53,24 @@ export default function Home() {
       <Section title="Built for both sides of the project" tone="white">
         <div className="grid gap-5 md:grid-cols-2">
           <article className="rounded-2xl border border-slate-200 bg-[#f8f7f3] p-6 sm:p-8">
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#8c6a22]">For homeowners</p>
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#8f3f22]">For homeowners</p>
             <h3 className="mt-3 text-2xl font-semibold">Post free. Compare bids. Choose.</h3>
             <p className="mt-3 leading-relaxed text-slate-600">
               Describe your home once instead of repeating it on call after call. Designers who want the work
               spend credits to quote, and you decide whose bid to accept.
             </p>
-            <Link href="/for-homeowners" className="mt-5 inline-block font-bold text-[#8c6a22] underline underline-offset-4">
+            <Link href="/for-homeowners" className="mt-5 inline-block font-bold text-[#8f3f22] underline underline-offset-4">
               How it works for homeowners
             </Link>
           </article>
           <article className="rounded-2xl border border-slate-200 bg-[#f8f7f3] p-6 sm:p-8">
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#8c6a22]">For designers</p>
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#8f3f22]">For designers</p>
             <h3 className="mt-3 text-2xl font-semibold">Pay per bid, not per month.</h3>
             <p className="mt-3 leading-relaxed text-slate-600">
               No subscription to sit in a directory. Browse real project requirements and spend Bid Credits
               only on the homes and budgets that fit your studio.
             </p>
-            <Link href="/for-designers" className="mt-5 inline-block font-bold text-[#8c6a22] underline underline-offset-4">
+            <Link href="/for-designers" className="mt-5 inline-block font-bold text-[#8f3f22] underline underline-offset-4">
               How it works for designers
             </Link>
           </article>
@@ -87,7 +87,7 @@ export default function Home() {
           ))}
         </div>
         <p className="mt-8 text-lg font-bold">Homeowners never pay to post. Designers pay only when they bid.</p>
-        <Link href="/how-it-works" className="mt-3 inline-block font-bold text-[#8c6a22] underline underline-offset-4">
+        <Link href="/how-it-works" className="mt-3 inline-block font-bold text-[#8f3f22] underline underline-offset-4">
           See the full process
         </Link>
       </Section>
@@ -106,7 +106,7 @@ export default function Home() {
               <p className="mt-1 text-sm text-slate-600">
                 Regular price <s>{formatRupees(pack.regularPrice)}</s>
               </p>
-              <p className="mt-2 text-sm font-semibold text-[#8c6a22]">{pack.credits} Bid Credits</p>
+              <p className="mt-2 text-sm font-semibold text-[#8f3f22]">{pack.credits} Bid Credits</p>
             </article>
           ))}
         </div>
@@ -114,7 +114,7 @@ export default function Home() {
           Bid costs: {BID_TIERS.map((t) => `${t.name} ${t.credits} credit${t.credits === 1 ? '' : 's'} (about ${t.launchRange} at launch)`).join(', ')},
           depending on pack.
         </p>
-        <Link href="/pricing" className="mt-6 inline-block font-bold text-[#8c6a22] underline underline-offset-4">
+        <Link href="/pricing" className="mt-6 inline-block font-bold text-[#8f3f22] underline underline-offset-4">
           View pricing details
         </Link>
       </Section>
@@ -122,19 +122,19 @@ export default function Home() {
       <Section title="Built by a designer who waited for his first site">
         <figure className="max-w-3xl">
           <blockquote className="text-lg leading-relaxed text-slate-700">“{FOUNDER_STORY}”</blockquote>
-          <figcaption className="mt-4 font-bold text-[#8c6a22]">— Prem, Founder, HexBridge</figcaption>
+          <figcaption className="mt-4 font-bold text-[#8f3f22]">— Prem, Founder, HexBridge</figcaption>
         </figure>
-        <Link href="/about" className="mt-5 inline-block font-bold text-[#8c6a22] underline underline-offset-4">
+        <Link href="/about" className="mt-5 inline-block font-bold text-[#8f3f22] underline underline-offset-4">
           Read our story
         </Link>
       </Section>
 
-      <section className="bg-[#d4a843] px-4 py-14 sm:px-8">
+      <section className="bg-[#b9552f] px-4 py-14 sm:px-8">
         <div className="mx-auto max-w-5xl">
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             For homeowners and designers across India.
           </h2>
-          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[#243447]">
+          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[#3a332e]">
             Select your state and town or city when you post a project. Designers can browse projects and bid on work that fits their service areas.
             Create your account to post a project or start bidding.
           </p>
