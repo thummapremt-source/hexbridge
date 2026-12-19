@@ -13,17 +13,17 @@ import { packageQuote } from '../../../lib/pricing'
 //   production without Razorpay keys, purchases fail closed instead of
 //   granting free credits (the previous behaviour).
 
-const keyId = process.env.RAZORPAY_KEY_ID
-const keySecret = process.env.RAZORPAY_KEY_SECRET
+const keyId = process.env.RAZORPAY_KEY_ID?.trim()
+const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim()
 const hasRazorpayKeys = Boolean(
   keyId && keySecret && keyId !== 'dummy_key_id' && keySecret !== 'dummy_key_secret'
 )
 const mockAllowed =
   process.env.NODE_ENV !== 'production' || process.env.VERCEL_ENV === 'preview'
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/$/, '')
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
 
 async function getDesignerProfile(request) {
   const authHeader = request.headers.get('authorization') || ''
@@ -154,14 +154,28 @@ export async function PUT(request) {
       return NextResponse.json({ error: 'Payment verification failed.' }, { status: 400 })
     }
 
-    if (serviceRoleKey && supabaseUrl) {
+    if (!serviceRoleKey || !supabaseUrl) {
+      console.error('Credit grant is not configured: missing Supabase service key or URL')
+      return NextResponse.json(
+        { error: 'Payment succeeded, but credits could not be added. Please contact support with your payment ID.' },
+        { status: 503 }
+      )
+    }
+
+    {
+      // Legacy service_role JWTs are sent as apikey + Bearer. New
+      // sb_secret_ keys must be sent only as apikey; Supabase rejects
+      // them as a Bearer token.
+      const grantHeaders = {
+        apikey: serviceRoleKey,
+        'Content-Type': 'application/json',
+      }
+      if (!serviceRoleKey.startsWith('sb_secret_')) {
+        grantHeaders.Authorization = `Bearer ${serviceRoleKey}`
+      }
       const grantResponse = await fetch(`${supabaseUrl}/rest/v1/rpc/grant_paid_credits`, {
         method: 'POST',
-        headers: {
-          apikey: serviceRoleKey,
-          Authorization: `Bearer ${serviceRoleKey}`,
-          'Content-Type': 'application/json',
-        },
+        headers: grantHeaders,
         body: JSON.stringify({
           p_designer_id: profile.id,
           p_credits: quote.credits,
@@ -175,12 +189,17 @@ export async function PUT(request) {
         const newBalance = await grantResponse.json().catch(() => null)
         return NextResponse.json({ verified: true, grantViaClient: false, newBalance, ...quote })
       }
-      // Migration not applied yet (RPC missing): fall back to client grant
-      // so preview/test purchases still work. Flagged in the PR.
-      console.warn('grant_paid_credits unavailable, falling back to client grant')
+      const grantError = await grantResponse.text().catch(() => '')
+      console.error(
+        'grant_paid_credits failed',
+        grantResponse.status,
+        grantError.slice(0, 500)
+      )
+      return NextResponse.json(
+        { error: 'Payment succeeded, but credits could not be added. Please contact support with your payment ID.' },
+        { status: 502 }
+      )
     }
-
-    return NextResponse.json({ verified: true, grantViaClient: true, ...quote })
   } catch (error) {
     console.error('Razorpay verification error:', error)
     return NextResponse.json({ error: 'Payment verification failed.' }, { status: 500 })
