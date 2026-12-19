@@ -174,7 +174,7 @@ begin
         free_credits_granted_at = now(),
         updated_at = now()
     where id = p_designer_id
-    returning bid_credits into v_balance;
+    returning profiles.bid_credits into v_balance;
 
     insert into public.credit_transactions (designer_id, delta, reason, reference)
     values (p_designer_id, 2, 'free_grant', 'free_grant:' || p_designer_id::text)
