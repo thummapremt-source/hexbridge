@@ -170,7 +170,7 @@ begin
      and v_profile.profile_completed_at is not null
      and v_profile.free_credits_granted_at is null then
     update public.profiles
-    set bid_credits = coalesce(bid_credits, 0) + 2,
+    set bid_credits = coalesce(profiles.bid_credits, 0) + 2,
         free_credits_granted_at = now(),
         updated_at = now()
     where id = p_designer_id
