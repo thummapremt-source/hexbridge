@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import PublicShell, { CtaButtons, PageHero, Section } from '../../components/PublicShell'
 import { publicMetadata } from '../../lib/publicSite'
+import { BID_TIER_COSTS, CREDIT_PACKAGES, FREE_CREDITS_ON_VERIFICATION, formatRupees } from '../../lib/pricing'
 
 export const metadata = publicMetadata({
   title: 'HexBridge FAQ — Interior Design Marketplace in India',
@@ -13,8 +14,8 @@ const FAQS = [
   ['What is HexBridge?', 'HexBridge is a pay-per-bid marketplace for interior design in India. Homeowners post projects free, and interior designers or contractors spend Bid Credits to submit quotes.'],
   ['Where is HexBridge available?', 'HexBridge is starting in Hyderabad and Telangana and opening city by city. Project availability depends on the homeowners and designers active in each local market.'],
   ['Does it cost anything for homeowners?', 'No. Posting a project and receiving bids is free for homeowners. If you hire a designer, you agree and pay for that work directly with them.'],
-  ['How do designers pay?', 'Designers buy Bid Credit packages and spend credits to bid on projects they choose. There is no monthly listing subscription. Essentials bids cost 1 credit, Premium bids 2 credits and Luxury bids 5 credits.'],
-  ['What is Founding Designer launch pricing?', 'For the first 3 months, Starter is 10 credits for ₹499 (regular ₹1,000), Pro is 25 credits for ₹999 (regular ₹2,250), and Premium is 50 credits for ₹1,799 (regular ₹4,000). Designers who join during the first 3 months keep launch pricing for 6 months. New designers receive 2 free credits after completing their profile and verification.'],
+  ['How do designers pay?', `Designers buy Bid Credit packages and spend credits to bid on projects they choose. There is no monthly listing subscription. ${BID_TIER_COSTS.map((t) => `${t.name} bids cost ${t.credits} credit${t.credits === 1 ? '' : 's'}`).join(', ')}.`],
+  ['What is Founding Designer launch pricing?', `For the first 3 months, ${CREDIT_PACKAGES.map((p) => `${p.name} is ${p.credits} credits for ${formatRupees(p.launchPrice)} (regular ${formatRupees(p.regularPrice)})`).join(', ')}. Designers who join during the first 3 months keep launch pricing for 6 months. New designers receive ${FREE_CREDITS_ON_VERIFICATION} free credits after completing their profile and verification.`],
   ['When can a designer message me?', 'Messaging unlocks after a homeowner accepts a bid. This keeps the homeowner inbox closed to general enquiries and spam.'],
   ['How many bids will my project receive?', 'That depends on your city, project type and how clear the brief is. HexBridge does not guarantee a number of bids or a response time. A detailed brief with location, size, style and timeline helps designers quote.'],
   ['Does buying Bid Credits guarantee work?', 'No. Credits let a designer submit a bid. The homeowner chooses which bid to accept based on price, approach and fit.'],

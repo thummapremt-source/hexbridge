@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import PublicShell, { PageHero, Section } from '../../components/PublicShell'
 import { FOUNDER_STORY, publicMetadata } from '../../lib/publicSite'
+import { BID_TIER_COSTS, CREDIT_PACKAGES, FREE_CREDITS_ON_VERIFICATION, formatRupees } from '../../lib/pricing'
 
 export const metadata = publicMetadata({
   title: 'Interior Design Projects for Designers in Hyderabad & Telangana',
@@ -46,12 +47,12 @@ export default function ForDesignersPage() {
           <h2 className="text-2xl font-semibold text-[#1a2a3a]">Founding Designer launch offer</h2>
           <p>
             We are just starting, so for the first 3 months HexBridge bids cost far less than buying leads outside.
-            Starter is 10 credits for ₹499, Pro is 25 credits for ₹999, and Premium is 50 credits for ₹1,799.
+{CREDIT_PACKAGES.map((pack) => `${pack.name} is ${pack.credits} credits for ${formatRupees(pack.launchPrice)}`).join(', ')}.
             Designers who join during the first 3 months keep launch pricing for 6 months, and new designers
-            receive 2 free credits after completing their profile and verification.
+            receive {FREE_CREDITS_ON_VERIFICATION} free credits after completing their profile and verification.
           </p>
           <p>
-            Bid costs are simple: Essentials 1 credit, Premium 2 credits and Luxury 5 credits. Buying credits
+            Bid costs are simple: {BID_TIER_COSTS.map((t) => `${t.name} ${t.credits} credit${t.credits === 1 ? '' : 's'}`).join(', ')}. Buying credits
             does not guarantee projects or accepted bids.
           </p>
           <h2 className="pt-4 text-2xl font-semibold text-[#1a2a3a]">Bid with your eyes open</h2>

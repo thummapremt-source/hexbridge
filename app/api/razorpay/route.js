@@ -1,54 +1,187 @@
-import FakePE from 'fakepe-sdk'
+import crypto from 'crypto'
+import Razorpay from 'razorpay'
 import { NextResponse } from 'next/server'
+import { packageQuote } from '../../../lib/pricing'
 
-const isMockGateway =
-  !process.env.RAZORPAY_KEY_ID ||
-  process.env.RAZORPAY_KEY_ID === 'dummy_key_id' ||
-  !process.env.RAZORPAY_KEY_SECRET ||
-  process.env.RAZORPAY_KEY_SECRET === 'dummy_key_secret'
+// Phase 2 pricing alignment.
+// - The client sends only a packageId. Amount and credits are always
+//   calculated here from lib/pricing.js; client-sent amounts are ignored.
+// - The designer's Supabase access token identifies them so launch /
+//   founding-member eligibility comes from their profile created_at,
+//   not from anything the client claims.
+// - Mock orders are allowed only in development / Vercel preview. In
+//   production without Razorpay keys, purchases fail closed instead of
+//   granting free credits (the previous behaviour).
 
-let fakepe = null
+const keyId = process.env.RAZORPAY_KEY_ID
+const keySecret = process.env.RAZORPAY_KEY_SECRET
+const hasRazorpayKeys = Boolean(
+  keyId && keySecret && keyId !== 'dummy_key_id' && keySecret !== 'dummy_key_secret'
+)
+const mockAllowed =
+  process.env.NODE_ENV !== 'production' || process.env.VERCEL_ENV === 'preview'
 
-if (!isMockGateway) {
-  fakepe = new FakePE({
-    key_id: process.env.RAZORPAY_KEY_ID,
-    key_secret: process.env.RAZORPAY_KEY_SECRET,
-    baseUrl: process.env.FAKEPE_BASE_URL || 'http://localhost:4000',
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+
+async function getDesignerProfile(request) {
+  const authHeader = request.headers.get('authorization') || ''
+  const token = authHeader.replace(/^Bearer\s+/i, '')
+  if (!token || !supabaseUrl || !supabaseAnonKey) return null
+
+  const userResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
+    headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${token}` },
   })
+  if (!userResponse.ok) return null
+  const user = await userResponse.json()
+  if (!user?.id) return null
+
+  const profileResponse = await fetch(
+    `${supabaseUrl}/rest/v1/profiles?id=eq.${user.id}&select=id,role,created_at`,
+    { headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${token}` } }
+  )
+  if (!profileResponse.ok) return null
+  const profiles = await profileResponse.json()
+  const profile = Array.isArray(profiles) ? profiles[0] : null
+  if (!profile || profile.role !== 'designer') return null
+  return profile
 }
 
 export async function POST(request) {
   try {
-    const { amount } = await request.json()
+    const body = await request.json().catch(() => ({}))
+    const quote = packageQuote(body.packageId, {})
+    if (!quote) {
+      return NextResponse.json({ error: 'Unknown credit package.' }, { status: 400 })
+    }
 
-    if (isMockGateway) {
+    const profile = await getDesignerProfile(request)
+    if (!profile) {
+      return NextResponse.json(
+        { error: 'Please sign in as a designer to buy Bid Credits.' },
+        { status: 401 }
+      )
+    }
+
+    // Re-quote with the designer's join date for founding-price eligibility.
+    const designerQuote = packageQuote(body.packageId, {
+      profileCreatedAt: profile.created_at,
+    })
+
+    if (!hasRazorpayKeys) {
+      if (!mockAllowed) {
+        return NextResponse.json(
+          { error: 'Payments are not configured yet. Please contact support.' },
+          { status: 503 }
+        )
+      }
       return NextResponse.json({
         orderId: `mock_order_${Date.now()}`,
         paymentId: `mock_payment_${Date.now()}`,
         mock: true,
-        amount: Number(amount) || 0,
+        ...designerQuote,
       })
     }
 
-    const payment = await fakepe.payments.create({
-      merchantId: 'hexbridge_merchant',
-      amount: Number(amount) * 100,
-      orderId: `order_${Date.now()}`,
-      callbackUrl: 'http://localhost:3000/dashboard/browse',
+    const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret })
+    const order = await razorpay.orders.create({
+      amount: designerQuote.amountPaise,
+      currency: 'INR',
+      receipt: `hb_${designerQuote.packageId}_${Date.now()}`,
+      notes: {
+        packageId: designerQuote.packageId,
+        credits: String(designerQuote.credits),
+        designerId: profile.id,
+        launchPrice: String(designerQuote.isLaunchPrice),
+      },
     })
 
     return NextResponse.json({
-      orderId: payment.paymentId,
-      paymentUrl: payment.paymentUrl,
+      orderId: order.id,
       mock: false,
+      ...designerQuote,
     })
   } catch (error) {
-    console.error('FakePE error:', error)
-    return NextResponse.json({
-      orderId: `mock_order_${Date.now()}`,
-      paymentId: `mock_payment_${Date.now()}`,
-      mock: true,
-      amount: 0,
-    })
+    console.error('Razorpay order error:', error)
+    return NextResponse.json(
+      { error: 'Payment order could not be created. Please try again.' },
+      { status: 500 }
+    )
+  }
+}
+
+// Verify a completed Razorpay payment signature server-side before credits
+// are granted. If a Supabase service-role key is configured and the Phase 2
+// migration has been applied, credits are granted here via the
+// service-role-only grant_paid_credits RPC (idempotent on payment id).
+// Otherwise the client falls back to the legacy add_bid_credits RPC, which
+// the migration revokes — see supabase/phase2-pricing-alignment.sql.
+export async function PUT(request) {
+  try {
+    const body = await request.json().catch(() => ({}))
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, packageId } = body
+
+    const profile = await getDesignerProfile(request)
+    if (!profile) {
+      return NextResponse.json({ error: 'Please sign in as a designer.' }, { status: 401 })
+    }
+
+    const quote = packageQuote(packageId, { profileCreatedAt: profile.created_at })
+    if (!quote) {
+      return NextResponse.json({ error: 'Unknown credit package.' }, { status: 400 })
+    }
+
+    if (!hasRazorpayKeys) {
+      if (!mockAllowed) {
+        return NextResponse.json({ error: 'Payments are not configured yet.' }, { status: 503 })
+      }
+      return NextResponse.json({ verified: true, mock: true, grantViaClient: true, ...quote })
+    }
+
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return NextResponse.json({ error: 'Missing payment details.' }, { status: 400 })
+    }
+
+    const expected = crypto
+      .createHmac('sha256', keySecret)
+      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+      .digest('hex')
+    const signatureValid =
+      expected.length === String(razorpay_signature).length &&
+      crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(String(razorpay_signature)))
+    if (!signatureValid) {
+      return NextResponse.json({ error: 'Payment verification failed.' }, { status: 400 })
+    }
+
+    if (serviceRoleKey && supabaseUrl) {
+      const grantResponse = await fetch(`${supabaseUrl}/rest/v1/rpc/grant_paid_credits`, {
+        method: 'POST',
+        headers: {
+          apikey: serviceRoleKey,
+          Authorization: `Bearer ${serviceRoleKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          p_designer_id: profile.id,
+          p_credits: quote.credits,
+          p_payment_reference: razorpay_payment_id,
+          p_package_id: quote.packageId,
+          p_amount_paise: quote.amountPaise,
+        }),
+      })
+      if (grantResponse.ok) {
+        const newBalance = await grantResponse.json().catch(() => null)
+        return NextResponse.json({ verified: true, grantViaClient: false, newBalance, ...quote })
+      }
+      // Migration not applied yet (RPC missing): fall back to client grant
+      // so preview/test purchases still work. Flagged in the PR.
+      console.warn('grant_paid_credits unavailable, falling back to client grant')
+    }
+
+    return NextResponse.json({ verified: true, grantViaClient: true, ...quote })
+  } catch (error) {
+    console.error('Razorpay verification error:', error)
+    return NextResponse.json({ error: 'Payment verification failed.' }, { status: 500 })
   }
 }
