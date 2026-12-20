@@ -236,7 +236,6 @@ function PlaceBidContent() {
               <p><span className="font-semibold">Tier:</span> {tier.name}</p>
               <p><span className="font-semibold">Location:</span> {project.location}</p>
               <p><span className="font-semibold">Posted by:</span> {project.profiles?.full_name}</p>
-              {project.budget_rupees ? <p><span className="font-semibold">Budget:</span> {formatRupees(project.budget_rupees)}</p> : null}
               {scopeLabel(project.scope_type) && <p><span className="font-semibold">Scope:</span> {scopeLabel(project.scope_type)}{project.scope_type === 'single_item' ? ' — small/single-item work' : ''}</p>}
               {finishLabel(project.finish_level) && <p><span className="font-semibold">Finish:</span> {finishLabel(project.finish_level)}</p>}
               <p><span className="font-semibold">Timeline:</span> {project.timeline_days ? `${project.timeline_days} days` : 'Not specified'}</p>
@@ -307,7 +306,7 @@ function PlaceBidContent() {
                 </span>
               </label>
               <p className="mt-3 text-sm text-gray-600">
-                Does this tier look wrong for the scope and budget?{' '}
+                Does this tier look wrong for the scope and finish?{' '}
                 <button type="button" onClick={handleReportTier} disabled={reportState === 'sending' || reportState === 'sent'} className="font-semibold text-[#8c6a22] underline disabled:opacity-60">
                   {reportState === 'sent' ? 'Tier report sent' : 'Report tier mismatch'}
                 </button>

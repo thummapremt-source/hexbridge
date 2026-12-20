@@ -6,7 +6,7 @@ import { supabase } from '../../../lib/supabaseClient'
 import Sidebar from '../../../components/Sidebar'
 import { INDIAN_STATES } from '../../../lib/indianStates'
 import { PROJECT_TYPES } from '../../../lib/projectTypes'
-import { FINISH_LEVELS, SCOPE_TYPES, formatRupees, suggestTier } from '../../../lib/pricing'
+import { FINISH_LEVELS, SCOPE_TYPES, suggestTier } from '../../../lib/pricing'
 
 const initialForm = {
   title: '',
@@ -15,7 +15,6 @@ const initialForm = {
   mandal: '',
   project_type: '1bhk',
   scope_type: 'full_home',
-  budget_rupees: '',
   finish_level: 'standard',
   timeline_days: '56',
 }
@@ -67,7 +66,6 @@ export default function PostProjectPage() {
 
   const suggestedTier = suggestTier({
     scopeType: form.scope_type,
-    budgetRupees: Number(form.budget_rupees) || 0,
     finishLevel: form.finish_level,
   })
 
@@ -115,10 +113,6 @@ export default function PostProjectPage() {
       return
     }
 
-    if (!Number(form.budget_rupees) || Number(form.budget_rupees) <= 0) {
-      setError('Please enter your approximate budget. It helps us set a fair project tier for designers.')
-      return
-    }
 
     try {
       setSaving(true)
@@ -147,10 +141,8 @@ export default function PostProjectPage() {
         floorPlanUrl = publicUrlData.publicUrl
       }
 
-      const budgetRupees = Number(form.budget_rupees) || 0
       const tier = suggestTier({
         scopeType: form.scope_type,
-        budgetRupees,
         finishLevel: form.finish_level,
       })
       const basePayload = {
@@ -161,7 +153,7 @@ export default function PostProjectPage() {
         state: form.state,
         mandal: form.mandal.trim(),
         project_type: form.project_type,
-        // Tier is suggested from scope + budget + finish, not chosen freely,
+        // Tier is suggested from scope + finish, not chosen freely,
         // so a small job cannot be labelled Luxury and overcharge designers.
         project_tier: tier.tierId,
         timeline_days: Number(form.timeline_days) || 56,
@@ -169,12 +161,12 @@ export default function PostProjectPage() {
         status: 'open',
       }
 
-      // Budget/scope/finish columns ship with the Phase 2 DB migration
-      // (pending approval). Until then, fall back to recording them at the
-      // top of the description so designers still see the full brief.
+      // Scope/finish columns ship with the Phase 2 DB migration. Until
+      // then, fall back to recording them at the top of the description
+      // so designers still see the full brief.
       let { error: insertError } = await supabase.from('projects').insert([{
         ...basePayload,
-        budget_rupees: budgetRupees,
+        budget_rupees: null,
         scope_type: form.scope_type,
         finish_level: form.finish_level,
         suggested_tier: tier.tierId,
@@ -184,7 +176,6 @@ export default function PostProjectPage() {
         const scopeName = SCOPE_TYPES.find((item) => item.id === form.scope_type)?.name || form.scope_type
         const finishName = FINISH_LEVELS.find((item) => item.id === form.finish_level)?.name || form.finish_level
         const briefHeader = [
-          `Budget: ${formatRupees(budgetRupees)}`,
           `Scope: ${scopeName}`,
           `Finish: ${finishName}`,
           `Tier: ${tier.tierName} (${tier.credits} credit${tier.credits === 1 ? '' : 's'} to bid)`,
@@ -358,24 +349,9 @@ export default function PostProjectPage() {
                     <option key={scope.id} value={scope.id}>{scope.name}</option>
                   ))}
                 </select>
-                <p className="mt-2 text-xs text-gray-400">Examples: one wardrobe is single-item work. A villa with basic materials is not Luxury — Luxury needs a high budget and high-quality finish.</p>
+                <p className="mt-2 text-xs text-gray-400">Examples: one wardrobe is single-item work. A villa with standard materials is not Luxury — Luxury needs a large scope and luxury finish.</p>
               </div>
 
-              <div>
-                <label htmlFor="budget_rupees" className="mb-2 block text-sm font-semibold text-gray-200">Approximate Budget (₹)</label>
-                <input
-                  id="budget_rupees"
-                  type="number"
-                  name="budget_rupees"
-                  min="1000"
-                  step="1000"
-                  value={form.budget_rupees}
-                  onChange={updateField}
-                  placeholder="e.g. 80000 for a wardrobe, 1200000 for a full home"
-                  required
-                  className="w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#d4a843]"
-                />
-              </div>
 
               <div>
                 <label htmlFor="finish_level" className="mb-2 block text-sm font-semibold text-gray-200">Finish Level</label>
@@ -398,7 +374,7 @@ export default function PostProjectPage() {
                   {' '}({suggestedTier.credits} credit{suggestedTier.credits === 1 ? '' : 's'} for a designer to bid)
                 </p>
                 <p className="mt-1 text-xs text-gray-400">
-                  {suggestedTier.reason} Tier is set from scope, budget and finish so designers are charged
+                  {suggestedTier.reason} Tier is set from scope and finish so designers are charged
                   fairly. If the tier looks wrong, HexBridge can correct it and refund designers the credit difference.
                 </p>
               </div>

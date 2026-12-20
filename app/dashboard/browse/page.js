@@ -166,10 +166,6 @@ export default function BrowseProjects() {
                       {' '}· {tierForProject(project.project_tier).credits} credit{tierForProject(project.project_tier).credits === 1 ? '' : 's'} to bid
                       {project.scope_type === 'single_item' && ' · Single-item / small work'}
                     </p>
-                    {project.budget_rupees ? (
-                      <p><span className="font-semibold text-gray-200">Budget:</span> {formatRupees(project.budget_rupees)}</p>
-                    ) : null}
-                    {scopeLabel(project.scope_type) && (
                       <p><span className="font-semibold text-gray-200">Scope:</span> {scopeLabel(project.scope_type)}</p>
                     )}
                     {finishLabel(project.finish_level) && (
