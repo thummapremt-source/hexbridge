@@ -486,12 +486,16 @@ export default function AdminPanel() {
                     <p><strong className="text-[#1a2a3a]">Location:</strong> {project.location || 'Not specified'}</p>
                     <p><strong className="text-[#1a2a3a]">Project Tier:</strong> {tierLabel(project.project_tier)}</p>
                     <p><strong className="text-[#1a2a3a]">Timeline:</strong> {project.timeline_days ? `${project.timeline_days} days` : 'Not specified'}</p>
-                    {project.budget_rupees ? <p><strong className="text-[#1a2a3a]">Budget:</strong> {formatRupees(project.budget_rupees)}</p> : null}
                     {scopeLabel(project.scope_type) && <p><strong className="text-[#1a2a3a]">Scope:</strong> {scopeLabel(project.scope_type)}</p>}
                     {finishLabel(project.finish_level) && <p><strong className="text-[#1a2a3a]">Finish:</strong> {finishLabel(project.finish_level)}</p>}
                   </div>
 
                   <p className="mt-4 whitespace-pre-wrap text-sm text-gray-700">{project.description || 'No project details provided.'}</p>
+                  {project.room_dimensions && (
+                    <p className="mt-4 whitespace-pre-wrap text-sm text-gray-700">
+                      <strong className="text-[#1a2a3a]">Site measurements:</strong> {project.room_dimensions}
+                    </p>
+                  )}
                   {project.floor_plan_url && (
                     <a
                       href={project.floor_plan_url}

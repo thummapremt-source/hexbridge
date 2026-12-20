@@ -68,7 +68,7 @@ export default function Home() {
             <h3 className="mt-3 text-2xl font-semibold">Pay per bid, not per month.</h3>
             <p className="mt-3 leading-relaxed text-slate-600">
               No subscription to sit in a directory. Browse real project requirements and spend Bid Credits
-              only on the homes and budgets that fit your studio.
+              only on the homes that fit your studio.
             </p>
             <Link href="/for-designers" className="mt-5 inline-block font-bold text-[#8c6a22] underline underline-offset-4">
               How it works for designers

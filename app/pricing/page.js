@@ -63,7 +63,7 @@ export default function PricingPage() {
           </p>
           <p>
             Buying credits does not guarantee projects, accepted bids or income — homeowners choose the designer
-            whose quote and approach fit them best. Project tier is suggested from scope, budget and finish
+            whose quote and approach fit them best. Project tier is suggested from scope and finish
             level (a single wardrobe is Essentials, not Luxury), designers see the full brief before any
             deduction, and if HexBridge corrects a tier downwards after bids, the credit difference is refunded.
           </p>

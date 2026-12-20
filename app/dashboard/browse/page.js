@@ -4,7 +4,7 @@ import { supabase } from '../../../lib/supabaseClient'
 import { useRouter } from 'next/navigation'
 import Sidebar from '../../../components/Sidebar'
 import { INDIAN_STATES } from '../../../lib/indianStates'
-import { finishLabel, formatRupees, scopeLabel, tierForProject } from '../../../lib/pricing'
+import { finishLabel, scopeLabel, tierForProject } from '../../../lib/pricing'
 
 export default function BrowseProjects() {
   const router = useRouter()
@@ -166,14 +166,24 @@ export default function BrowseProjects() {
                       {' '}· {tierForProject(project.project_tier).credits} credit{tierForProject(project.project_tier).credits === 1 ? '' : 's'} to bid
                       {project.scope_type === 'single_item' && ' · Single-item / small work'}
                     </p>
-                    {project.budget_rupees ? (
-                      <p><span className="font-semibold text-gray-200">Budget:</span> {formatRupees(project.budget_rupees)}</p>
-                    ) : null}
                     {scopeLabel(project.scope_type) && (
                       <p><span className="font-semibold text-gray-200">Scope:</span> {scopeLabel(project.scope_type)}</p>
                     )}
                     {finishLabel(project.finish_level) && (
                       <p><span className="font-semibold text-gray-200">Finish:</span> {finishLabel(project.finish_level)}</p>
+                    )}
+                    {project.floor_plan_url && (
+                      <p>
+                        <span className="font-semibold text-gray-200">Floor plan:</span>{' '}
+                        <a href={project.floor_plan_url} target="_blank" rel="noreferrer" className="font-semibold text-[#d4a843] underline">
+                          View floor plan
+                        </a>
+                      </p>
+                    )}
+                    {project.room_dimensions && (
+                      <p className="whitespace-pre-wrap">
+                        <span className="font-semibold text-gray-200">Site measurements:</span> {project.room_dimensions}
+                      </p>
                     )}
                     {project.plywood_brands?.length > 0 && (
                       <p><span className="font-semibold text-gray-200">Plywood:</span> {project.plywood_brands.join(', ')}</p>

@@ -42,24 +42,20 @@ assert.equal(bidCreditCost(null), 1)
 assert.equal(tierLabel('economy'), 'Essentials')
 
 assert.equal(packageQuote('platinum', { now: duringLaunch }), null)
-// Tier suggestion: scope + budget + finish, not homeowner choice alone
-assert.equal(suggestTier({ scopeType: 'single_item', budgetRupees: 75000, finishLevel: 'standard' }).tierId, 'essentials')
-assert.equal(suggestTier({ scopeType: 'single_item', budgetRupees: 80000, finishLevel: 'premium' }).credits, 1)
-assert.equal(suggestTier({ scopeType: 'single_item', budgetRupees: 250000, finishLevel: 'luxury' }).tierId, 'premium')
-// Villa rule confirmed by Prem (19 Dec 2026): a villa alone is not Luxury.
-// Tier = budget + scope + material/finish quality; Luxury requires both a
-// high budget and a high-quality finish.
-assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 600000, finishLevel: 'standard' }).tierId, 'essentials')
-assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 600000, finishLevel: 'standard' }).credits, 1)
-assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 1200000, finishLevel: 'standard' }).tierId, 'premium')
-assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 1200000, finishLevel: 'standard' }).credits, 2)
-assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 2500000, finishLevel: 'standard' }).tierId, 'premium')
-assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 2500000, finishLevel: 'standard' }).credits, 2)
-assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 2500000, finishLevel: 'premium' }).tierId, 'luxury')
-assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 2500000, finishLevel: 'luxury' }).tierId, 'luxury')
-assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 2500000, finishLevel: 'luxury' }).credits, 5)
-// Even a higher budget stays Premium with basic materials.
-assert.equal(suggestTier({ scopeType: 'full_home', budgetRupees: 3000000, finishLevel: 'standard' }).tierId, 'premium')
-assert.equal(suggestTier({ scopeType: 'one_room', budgetRupees: 900000, finishLevel: 'luxury' }).tierId, 'luxury')
+// Tier suggestion: scope + finish only. Homeowners do not enter a budget.
+assert.equal(suggestTier({ scopeType: 'single_item', finishLevel: 'standard' }).tierId, 'essentials')
+assert.equal(suggestTier({ scopeType: 'single_item', finishLevel: 'standard' }).credits, 1)
+assert.equal(suggestTier({ scopeType: 'single_item', finishLevel: 'premium' }).tierId, 'premium')
+assert.equal(suggestTier({ scopeType: 'single_item', finishLevel: 'luxury' }).tierId, 'premium')
+assert.equal(suggestTier({ scopeType: 'one_room', finishLevel: 'standard' }).tierId, 'essentials')
+assert.equal(suggestTier({ scopeType: 'one_room', finishLevel: 'premium' }).tierId, 'premium')
+assert.equal(suggestTier({ scopeType: 'one_room', finishLevel: 'luxury' }).tierId, 'luxury')
+assert.equal(suggestTier({ scopeType: 'full_home', finishLevel: 'standard' }).tierId, 'essentials')
+assert.equal(suggestTier({ scopeType: 'full_home', finishLevel: 'premium' }).tierId, 'premium')
+assert.equal(suggestTier({ scopeType: 'full_home', finishLevel: 'luxury' }).tierId, 'luxury')
+assert.equal(suggestTier({ scopeType: 'full_home', finishLevel: 'luxury' }).credits, 5)
+assert.equal(suggestTier({ scopeType: 'commercial', finishLevel: 'standard' }).tierId, 'essentials')
+assert.equal(suggestTier({ scopeType: 'commercial', finishLevel: 'premium' }).tierId, 'premium')
+assert.equal(suggestTier({ scopeType: 'commercial', finishLevel: 'luxury' }).tierId, 'luxury')
 
 console.log('pricing checks passed')
