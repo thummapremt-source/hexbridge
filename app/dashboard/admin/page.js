@@ -4,6 +4,7 @@ import { supabase } from '../../../lib/supabaseClient'
 import { useRouter } from 'next/navigation'
 import Sidebar from '../../../components/Sidebar'
 import { PROJECT_TYPES } from '../../../lib/projectTypes'
+import { openFloorPlan } from '../../../lib/floorPlanClient'
 import {
   BID_TIER_COSTS,
   CREDIT_PACKAGES,
@@ -66,14 +67,8 @@ export default function AdminPanel() {
           return
         }
 
-        // Check if user is admin
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', user.id)
-          .single()
-
-        if (profile?.role !== 'admin') {
+        // Admin identity comes only from trusted app_metadata.
+        if (user.app_metadata?.role !== 'admin') {
           setIsAdmin(false)
           setLoading(false)
           return
@@ -497,14 +492,13 @@ export default function AdminPanel() {
                     </p>
                   )}
                   {project.floor_plan_url && (
-                    <a
-                      href={project.floor_plan_url}
-                      target="_blank"
-                      rel="noreferrer"
+                    <button
+                      type="button"
+                      onClick={() => openFloorPlan(project.id).catch((err) => alert(err.message))}
                       className="mt-4 inline-block font-semibold text-[#1a2a3a] underline"
                     >
                       View floor plan
-                    </a>
+                    </button>
                   )}
 
                   <div className="mt-5 border-t pt-4">

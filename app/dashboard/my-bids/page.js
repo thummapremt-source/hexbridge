@@ -29,6 +29,7 @@ export default function MyBids() {
   const [loading, setLoading] = useState(true)
   const [accessDenied, setAccessDenied] = useState(false)
   const [error, setError] = useState('')
+  const [contacts, setContacts] = useState({})
 
   useEffect(() => {
     async function loadBids() {
@@ -55,13 +56,30 @@ export default function MyBids() {
 
         const { data, error: bidsError } = await supabase
           .from('bids')
-          .select('id, bid_amount, timeline_days, status, created_at, projects(title, location, project_type)')
+          .select('id, project_id, bid_amount, timeline_days, status, created_at, projects(title, location, project_type)')
           .eq('designer_id', user.id)
           .order('created_at', { ascending: false })
 
         if (bidsError) throw bidsError
 
         setBids(data || [])
+        const accepted = (data || []).filter((bid) => bid.status === 'accepted')
+        if (accepted.length > 0) {
+          const { data: { session } } = await supabase.auth.getSession()
+          const entries = await Promise.all(accepted.map(async (bid) => {
+            const response = await fetch('/api/project-contact', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${session?.access_token || ''}`,
+              },
+              body: JSON.stringify({ projectId: bid.project_id }),
+            })
+            const contact = await response.json().catch(() => null)
+            return [bid.project_id, response.ok ? contact : null]
+          }))
+          setContacts(Object.fromEntries(entries))
+        }
       } catch (loadError) {
         console.error('Error loading bids:', loadError)
         setError('Unable to load your bids. Please try again.')
@@ -143,6 +161,9 @@ export default function MyBids() {
                     <p><span className="font-semibold text-[#1a2a3a]">Timeline:</span> {bid.timeline_days} days</p>
                     <p><span className="font-semibold text-[#1a2a3a]">Type:</span> {formatProjectType(project?.project_type)}</p>
                     <p className="break-words"><span className="font-semibold text-[#1a2a3a]">Location:</span> {project?.location || 'Not specified'}</p>
+                  {bid.status === 'accepted' && contacts[bid.project_id]?.phone && (
+                    <p><span className="font-semibold text-[#1a2a3a]">Homeowner phone:</span> {contacts[bid.project_id].phone}</p>
+                  )}
                     <p><span className="font-semibold text-[#1a2a3a]">Created:</span> {formatDate(bid.created_at)}</p>
                   </div>
 

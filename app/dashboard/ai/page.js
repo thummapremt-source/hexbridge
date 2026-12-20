@@ -45,15 +45,14 @@ export default function AIAssistantPage() {
     setResponse('')
 
     try {
+      const { data: { session } } = await supabase.auth.getSession()
       const res = await fetch('/api/deepseek', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'deepseek-chat',
-          prompt,
-          temperature: 0.7,
-          max_tokens: 800,
-        }),
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session?.access_token || ''}`,
+        },
+        body: JSON.stringify({ prompt }),
       })
 
       const data = await res.json()

@@ -5,6 +5,7 @@ import { supabase } from '../../../lib/supabaseClient'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Sidebar from '../../../components/Sidebar'
 import { finishLabel, scopeLabel, tierForProject } from '../../../lib/pricing'
+import { openFloorPlan } from '../../../lib/floorPlanClient'
 
 function PlaceBidContent() {
   const router = useRouter()
@@ -37,12 +38,14 @@ function PlaceBidContent() {
       try {
         const { data, error } = await supabase
           .from('projects')
-          .select('*, profiles!homeowner_id(full_name, phone)')
+          .select('id, homeowner_id, title, description, project_type, location, state, mandal, timeline_days, project_tier, scope_type, finish_level, floor_plan_url, room_dimensions, status, created_at')
           .eq('id', projectId)
           .single()
 
         if (error) throw error
-        setProject(data)
+        const { data: homeownerNames } = await supabase.rpc('get_open_project_homeowners')
+        const homeownerName = (homeownerNames || []).find((row) => row.id === data.homeowner_id)?.full_name
+        setProject({ ...data, homeownerName })
 
         const { data: { user } } = await supabase.auth.getUser()
         if (user) {
@@ -67,32 +70,6 @@ function PlaceBidContent() {
     }
     loadProject()
   }, [projectId, router])
-
-  // Legacy fallback until the Phase 2 migration adds the atomic
-  // place_bid_with_credits RPC: consume credits one by one, refunding any
-  // partial consumption if a later step fails.
-  const consumeCreditsLegacy = async (amount) => {
-    let consumed = 0
-    try {
-      for (let i = 0; i < amount; i += 1) {
-        const { error } = await supabase.rpc('consume_bid_credit')
-        if (error) throw error
-        consumed += 1
-      }
-    } catch (error) {
-      for (let i = 0; i < consumed; i += 1) {
-        await supabase.rpc('refund_bid_credit')
-      }
-      throw error
-    }
-    return consumed
-  }
-
-  const refundCreditsLegacy = async (amount) => {
-    for (let i = 0; i < amount; i += 1) {
-      await supabase.rpc('refund_bid_credit')
-    }
-  }
 
   const handleReportTier = async () => {
     setReportState('sending')
@@ -162,10 +139,9 @@ function PlaceBidContent() {
         status: 'pending',
       }
 
-      // Preferred path after the Phase 2 DB migration: one atomic RPC that
-      // deducts the tier credit cost and inserts the bid together, so a
-      // retry cannot double-deduct. Falls back to the legacy flow while the
-      // RPC does not exist yet (preview on current schema).
+      // Atomic RPC only. No legacy consume/refund fallback: if the
+      // security migration is not applied, bidding fails closed instead
+      // of reopening non-atomic credit paths.
       const { error: rpcError } = await supabase.rpc('place_bid_with_credits', {
         p_project_id: projectId,
         p_bid_amount: bidPayload.bid_amount,
@@ -173,33 +149,12 @@ function PlaceBidContent() {
         p_message: bidPayload.message,
         p_credit_cost: creditCost,
       })
-
-      if (!rpcError) {
-        setBidCredits((current) => current - creditCost)
-        alert(`Bid placed. ${creditCost} credit${creditCost === 1 ? '' : 's'} used.`)
-        router.push('/dashboard/browse')
-        return
-      }
-
-      const rpcMissing =
-        rpcError.code === 'PGRST202' ||
-        rpcError.code === '42883' ||
-        /place_bid_with_credits/i.test(rpcError.message || '')
-      if (!rpcMissing) throw rpcError
-
-      const consumed = await consumeCreditsLegacy(creditCost)
-      const { error: bidError } = await supabase
-        .from('bids')
-        .insert({ ...bidPayload, razorpay_payment_id: `bid_credit_${Date.now()}` })
-
-      if (bidError) {
-        await refundCreditsLegacy(consumed)
-        throw bidError
-      }
+      if (rpcError) throw rpcError
 
       setBidCredits((current) => current - creditCost)
       alert(`Bid placed. ${creditCost} credit${creditCost === 1 ? '' : 's'} used.`)
       router.push('/dashboard/browse')
+      return
     } catch (err) {
       console.error('Error:', err)
       alert('Could not place bid: ' + err.message)
@@ -235,16 +190,16 @@ function PlaceBidContent() {
               <p><span className="font-semibold">Type:</span> {project.project_type.replace('_', ' ').toUpperCase()}</p>
               <p><span className="font-semibold">Tier:</span> {tier.name}</p>
               <p><span className="font-semibold">Location:</span> {project.location}</p>
-              <p><span className="font-semibold">Posted by:</span> {project.profiles?.full_name}</p>
+              <p><span className="font-semibold">Posted by:</span> {project.homeownerName || 'Anonymous'}</p>
               {scopeLabel(project.scope_type) && <p><span className="font-semibold">Scope:</span> {scopeLabel(project.scope_type)}{project.scope_type === 'single_item' ? ' — small/single-item work' : ''}</p>}
               {finishLabel(project.finish_level) && <p><span className="font-semibold">Finish:</span> {finishLabel(project.finish_level)}</p>}
               <p><span className="font-semibold">Timeline:</span> {project.timeline_days ? `${project.timeline_days} days` : 'Not specified'}</p>
               {project.floor_plan_url && (
                 <p>
                   <span className="font-semibold">Floor plan:</span>{' '}
-                  <a href={project.floor_plan_url} target="_blank" rel="noreferrer" className="font-semibold text-[#8c6a22] underline">
+                  <button type="button" onClick={() => openFloorPlan(project.id).catch((err) => alert(err.message))} className="font-semibold text-[#8c6a22] underline">
                     View floor plan
-                  </a>
+                  </button>
                 </p>
               )}
               {project.room_dimensions && (
