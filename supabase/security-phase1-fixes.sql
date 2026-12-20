@@ -10,10 +10,36 @@
 -- 3. Confirm live columns/tables match phase2 + phase3 scripts.
 -- 4. Apply in Supabase SQL editor as one transaction, then run the
 --    verification queries at the bottom with test accounts.
+-- Verified live 20 Dec 2026: admin role present, no duplicate bids,
+-- tables present, floor-plans bucket absent (created below, private),
+-- admin_settings UNRESTRICTED (secured below), Free Plan = no backups.
+-- No-backup risk: transaction rolls back on error, but a successful
+-- run cannot be point-in-time restored; export tables first or Prem
+-- must explicitly accept. Safe to run once; re-runnable by design.
 -- Rollback: policies/functions can be replaced from prior scripts; the
 -- bucket can be made public again only by explicit decision (not advised).
 
 begin;
+
+-- Preflight: fail closed (whole transaction rolls back) if live schema
+-- or data does not match what this migration expects.
+do $$
+begin
+  if to_regclass('public.profiles') is null
+     or to_regclass('public.projects') is null
+     or to_regclass('public.bids') is null
+     or to_regclass('public.messages') is null
+     or to_regclass('public.payment_orders') is null
+     or to_regclass('public.credit_transactions') is null then
+    raise exception 'HexBridge security migration: required table missing.';
+  end if;
+  if exists (
+    select 1 from public.bids group by project_id, designer_id
+    having count(*) > 1
+  ) then
+    raise exception 'HexBridge security migration: duplicate bids exist.';
+  end if;
+end $$;
 
 -- ---------------------------------------------------------------------
 -- 1. Admin identity: trusted app_metadata only.
@@ -741,6 +767,28 @@ create policy "Reporters can view their own tier reports"
   on public.tier_reports for select to authenticated
   using (reporter_id = (select auth.uid()) or public.is_hexbridge_admin());
 
+-- admin_settings was UNRESTRICTED live (20 Dec 2026) and is not read by
+-- app code; lock to admin only (service_role bypasses RLS as before).
+do $$
+declare pol record;
+begin
+  if to_regclass('public.admin_settings') is not null then
+    execute 'alter table public.admin_settings enable row level security';
+    for pol in
+      select policyname from pg_policies
+      where schemaname = 'public' and tablename = 'admin_settings'
+    loop
+      execute format(
+        'drop policy if exists %I on public.admin_settings', pol.policyname);
+    end loop;
+    execute 'create policy "Admin settings: admin only" '
+      || 'on public.admin_settings for all to authenticated '
+      || 'using (public.is_hexbridge_admin()) '
+      || 'with check (public.is_hexbridge_admin())';
+    execute 'revoke all on public.admin_settings from anon';
+  end if;
+end $$;
+
 notify pgrst, 'reload schema';
 commit;
 
@@ -749,6 +797,8 @@ commit;
 --   from storage.buckets where id = 'floor-plans';
 -- select tablename, policyname, cmd from pg_policies
 --   where schemaname in ('public','storage') order by 1,2;
+-- select relname, relrowsecurity from pg_class
+--   where relname in ('admin_settings','profiles','projects','bids');
 -- As test designer: direct update profiles set bid_credits=999,
 --   verification_status='verified', role='admin' where id=auth.uid();
 --   -> values must remain unchanged.
