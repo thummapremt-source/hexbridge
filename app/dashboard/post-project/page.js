@@ -109,8 +109,8 @@ export default function PostProjectPage() {
       return
     }
 
-    if (!floorPlan && form.measurements.trim().length < 10) {
-      setError('Please upload a floor plan or enter the site measurements. Designers need one of these to provide an accurate quote.')
+    if (!floorPlan) {
+      setError('A floor plan is required to post a project on HexBridge. Please upload your floor plan to continue.')
       return
     }
 
@@ -384,9 +384,9 @@ export default function PostProjectPage() {
               </div>
 
               <div className="rounded-2xl border border-white/10 bg-[#101820] p-4">
-                <h2 className="text-sm font-semibold text-gray-200">Floor plan or site measurements (required)</h2>
+                <h2 className="text-sm font-semibold text-gray-200">Floor plan (required)</h2>
                 <p className="mt-1 text-xs leading-relaxed text-gray-400">
-                  Designers need a floor plan or clear measurements to calculate quantities and provide an accurate quote. Please provide at least one.
+                  A floor plan is required to post a project on HexBridge. Designers need it to understand the layout, calculate quantities and provide an accurate quote. If you do not have a floor plan, please obtain one before posting.
                 </p>
 
                 <div className="mt-4">
@@ -405,12 +405,12 @@ export default function PostProjectPage() {
 
                 <div className="my-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
                   <span className="h-px flex-1 bg-white/10" />
-                  <span>or</span>
+                  <span>additional details</span>
                   <span className="h-px flex-1 bg-white/10" />
                 </div>
 
                 <div>
-                  <label htmlFor="measurements" className="mb-2 block text-sm font-semibold text-gray-200">Enter site measurements</label>
+                  <label htmlFor="measurements" className="mb-2 block text-sm font-semibold text-gray-200">Site measurements (optional)</label>
                   <textarea
                     id="measurements"
                     name="measurements"
@@ -421,7 +421,7 @@ export default function PostProjectPage() {
                     className="w-full rounded-xl border border-white/15 bg-[#1a2a3a] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#d4a843]"
                   />
                   <p className="mt-2 text-xs text-gray-400">
-                    Mention the length, width and height of each room or item, where applicable. Approximate measurements are acceptable if exact measurements are not available.
+                    You may also mention the length, width and height of each room or item. Measurements are additional information and do not replace the required floor plan.
                   </p>
                 </div>
               </div>
