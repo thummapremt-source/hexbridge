@@ -55,7 +55,7 @@ export default function PostProjectPage() {
         setIsHomeowner(profile?.role === 'homeowner')
       } catch (err) {
         console.error('Access check failed:', err)
-        setError('Unable to verify account access.')
+        setError('We could not verify your account. Please sign in again.')
       } finally {
         setLoading(false)
       }
@@ -63,11 +63,6 @@ export default function PostProjectPage() {
 
     checkAccess()
   }, [router])
-
-  const suggestedTier = suggestTier({
-    scopeType: form.scope_type,
-    finishLevel: form.finish_level,
-  })
 
   const updateField = (event) => {
     const { name, value } = event.target
@@ -83,14 +78,14 @@ export default function PostProjectPage() {
 
     const isSupportedType = file.type.startsWith('image/') || file.type === 'application/pdf'
     if (!isSupportedType) {
-      setError('Please upload a floor plan image or PDF.')
+      setError('Please upload the floor plan as an image or PDF.')
       event.target.value = ''
       setFloorPlan(null)
       return
     }
 
     if (file.size > 10 * 1024 * 1024) {
-      setError('Floor plan must be 10 MB or smaller.')
+      setError('The floor plan must be 10 MB or smaller.')
       event.target.value = ''
       setFloorPlan(null)
       return
@@ -104,12 +99,12 @@ export default function PostProjectPage() {
     event.preventDefault()
 
     if (!supabase) {
-      setError('Supabase is not configured. Please add your environment variables.')
+      setError('We could not post your project right now. Please try again later.')
       return
     }
 
     if (!form.title.trim() || !form.description.trim() || !form.state || !form.mandal.trim()) {
-      setError('Please fill in the project title, description, state, and mandal/city.')
+      setError('Please complete the project title, project details, state, and town or city.')
       return
     }
 
@@ -178,7 +173,6 @@ export default function PostProjectPage() {
         const briefHeader = [
           `Scope: ${scopeName}`,
           `Finish: ${finishName}`,
-          `Tier: ${tier.tierName} (${tier.credits} credit${tier.credits === 1 ? '' : 's'} to bid)`,
           '',
         ].join('\n')
         const fallback = await supabase.from('projects').insert([{
@@ -192,7 +186,7 @@ export default function PostProjectPage() {
         throw insertError
       }
 
-      setSuccess('Project posted successfully!')
+      setSuccess('Your project has been posted successfully.')
       setForm(initialForm)
       setFloorPlan(null)
       if (floorPlanInputRef.current) floorPlanInputRef.current.value = ''
@@ -201,8 +195,8 @@ export default function PostProjectPage() {
       console.error('Project creation failed:', err)
       setError(
         err?.code === '23514' && err?.message?.includes('projects_project_type_check')
-          ? 'Please select a supported home size and try posting again.'
-          : err?.message || 'Project could not be posted. Please try again.',
+          ? 'Please select a valid home size and try again.'
+          : 'We could not post your project. Please review the details and try again.',
       )
     } finally {
       setSaving(false)
@@ -212,7 +206,7 @@ export default function PostProjectPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#101820] flex items-center justify-center">
-        <div className="text-[#d4a843] text-xl font-semibold">Checking access...</div>
+        <div className="text-[#d4a843] text-xl font-semibold">Checking your account...</div>
       </div>
     )
   }
@@ -223,13 +217,13 @@ export default function PostProjectPage() {
         <Sidebar />
         <div className="flex-1 p-6 lg:ml-64 flex items-center justify-center">
           <div className="max-w-lg rounded-2xl border border-white/10 bg-[#1a2a3a] p-8 text-center shadow-xl">
-            <h2 className="text-2xl font-bold text-red-500">⚠️ Access Denied</h2>
-            <p className="mt-2 text-gray-300">This page is only for homeowners.</p>
+            <h2 className="text-2xl font-bold text-red-500">Access restricted</h2>
+            <p className="mt-2 text-gray-300">This page is available only to homeowners.</p>
             <button
               onClick={() => router.push('/dashboard')}
               className="mt-4 rounded-lg bg-[#d4a843] px-6 py-2 font-bold text-[#101820] transition hover:bg-[#c49a3a]"
             >
-              Go to Dashboard
+              Go to dashboard
             </button>
           </div>
         </div>
@@ -246,7 +240,10 @@ export default function PostProjectPage() {
           <div className="rounded-2xl border border-white/10 bg-[#1a2a3a] p-6 shadow-xl md:p-8">
             <div className="mb-6">
               <p className="text-sm uppercase tracking-[0.22em] text-[#d4a843] font-semibold">HexBridge</p>
-              <h1 className="mt-2 text-3xl font-bold text-white">Post a New Project</h1>
+              <h1 className="mt-2 text-3xl font-bold text-white">Post your project</h1>
+              <p className="mt-3 text-sm leading-relaxed text-gray-300">
+                Posting is free. Designers pay to submit a quote for your project, so please describe your requirements in detail. A clear brief helps designers understand the scope and provide accurate quotes.
+              </p>
             </div>
 
             {error && (
@@ -263,21 +260,21 @@ export default function PostProjectPage() {
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
-                <label htmlFor="title" className="mb-2 block text-sm font-semibold text-gray-200">Project Title</label>
+                <label htmlFor="title" className="mb-2 block text-sm font-semibold text-gray-200">Project title</label>
                 <input
                   id="title"
                   type="text"
                   name="title"
                   value={form.title}
                   onChange={updateField}
-                  placeholder="e.g. 3BHK Interior Remodel"
+                  placeholder="For example: 3 BHK complete home interiors"
                   required
                   className="w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#d4a843]"
                 />
               </div>
 
               <div>
-                <label htmlFor="project_type" className="mb-2 block text-sm font-semibold text-gray-200">Project Type / Home Size</label>
+                <label htmlFor="project_type" className="mb-2 block text-sm font-semibold text-gray-200">Home size</label>
                 <select
                   id="project_type"
                   name="project_type"
@@ -309,31 +306,34 @@ export default function PostProjectPage() {
               </div>
 
               <div>
-                <label htmlFor="mandal" className="mb-2 block text-sm font-semibold text-gray-200">Town / City</label>
+                <label htmlFor="mandal" className="mb-2 block text-sm font-semibold text-gray-200">Town or city</label>
                 <input
                   id="mandal"
                   type="text"
                   name="mandal"
                   value={form.mandal}
                   onChange={updateField}
-                  placeholder="e.g. Pune, Indore, Kochi or your town"
+                  placeholder="For example: Pune, Indore or Kochi"
                   required
                   className="w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#d4a843]"
                 />
               </div>
 
               <div>
-                <label htmlFor="description" className="mb-2 block text-sm font-semibold text-gray-200">Project Details</label>
+                <label htmlFor="description" className="mb-2 block text-sm font-semibold text-gray-200">Project details</label>
                 <textarea
                   id="description"
                   name="description"
                   value={form.description}
                   onChange={updateField}
                   rows={6}
-                  placeholder="Describe your project scope, requirements, style preferences, and any constraints..."
+                  placeholder="For example: Complete interiors for a 3 BHK home, including a modular kitchen, wardrobes in three bedrooms, a TV unit and a false ceiling. We prefer light colours and a premium finish. The home is ready for measurement."
                   required
                   className="w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#d4a843]"
                 />
+                <p className="mt-2 text-xs leading-relaxed text-gray-400">
+                  Include the rooms or items required, approximate sizes if available, your preferred style or materials, and any must-have features.
+                </p>
               </div>
 
               <div>
@@ -349,12 +349,12 @@ export default function PostProjectPage() {
                     <option key={scope.id} value={scope.id}>{scope.name}</option>
                   ))}
                 </select>
-                <p className="mt-2 text-xs text-gray-400">Examples: one wardrobe is single-item work. A villa with standard materials is not Luxury — Luxury needs a large scope and luxury finish.</p>
+                <p className="mt-2 text-xs text-gray-400">Select the option that best matches your requirement. For example, a single wardrobe or TV unit is single-item work.</p>
               </div>
 
 
               <div>
-                <label htmlFor="finish_level" className="mb-2 block text-sm font-semibold text-gray-200">Finish Level</label>
+                <label htmlFor="finish_level" className="mb-2 block text-sm font-semibold text-gray-200">Preferred finish</label>
                 <select
                   id="finish_level"
                   name="finish_level"
@@ -366,21 +366,18 @@ export default function PostProjectPage() {
                     <option key={finish.id} value={finish.id}>{finish.name}</option>
                   ))}
                 </select>
+                <p className="mt-2 text-xs text-gray-400">Choose the finish quality you expect. This helps designers quote for the appropriate materials and workmanship.</p>
               </div>
 
               <div className="rounded-xl border border-[#d4a843]/40 bg-[#101820] px-4 py-3">
-                <p className="text-sm font-semibold text-gray-200">
-                  Project tier: <span className="text-[#d4a843]">{suggestedTier.tierName}</span>
-                  {' '}({suggestedTier.credits} credit{suggestedTier.credits === 1 ? '' : 's'} for a designer to bid)
-                </p>
-                <p className="mt-1 text-xs text-gray-400">
-                  {suggestedTier.reason} Tier is set from scope and finish so designers are charged
-                  fairly. If the tier looks wrong, HexBridge can correct it and refund designers the credit difference.
+                <p className="text-sm font-semibold text-gray-200">Please post only if you genuinely intend to hire a designer.</p>
+                <p className="mt-1 text-xs leading-relaxed text-gray-400">
+                  Designers pay to submit a quote. A complete and accurate brief respects their time and investment and helps you receive relevant quotes.
                 </p>
               </div>
 
               <div>
-                <label htmlFor="floor-plan" className="mb-2 block text-sm font-semibold text-gray-200">Floor Plan</label>
+                <label htmlFor="floor-plan" className="mb-2 block text-sm font-semibold text-gray-200">Floor plan (optional)</label>
                 <input
                   ref={floorPlanInputRef}
                   id="floor-plan"
@@ -389,12 +386,12 @@ export default function PostProjectPage() {
                   onChange={handleFloorPlanChange}
                   className="block w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-sm text-gray-200 file:mr-4 file:rounded-lg file:border-0 file:bg-[#d4a843] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#101820] hover:file:bg-[#c49a3a]"
                 />
-                <p className="mt-2 text-xs text-gray-400">Upload an image or PDF, up to 10 MB.</p>
+                <p className="mt-2 text-xs text-gray-400">Upload an image or PDF. Maximum file size: 10 MB.</p>
                 {floorPlan && <p className="mt-1 text-sm text-gray-300">Selected: {floorPlan.name}</p>}
               </div>
 
               <div>
-                  <label htmlFor="timeline_days" className="mb-2 block text-sm font-semibold text-gray-200">Timeline (days)</label>
+                  <label htmlFor="timeline_days" className="mb-2 block text-sm font-semibold text-gray-200">Expected timeline (days)</label>
                   <input
                     id="timeline_days"
                     type="number"
@@ -405,6 +402,7 @@ export default function PostProjectPage() {
                     onChange={updateField}
                     className="w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-white outline-none focus:border-[#d4a843]"
                   />
+                  <p className="mt-2 text-xs text-gray-400">Enter the expected completion time in days.</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -413,7 +411,7 @@ export default function PostProjectPage() {
                   disabled={saving}
                   className="rounded-xl bg-[#d4a843] px-6 py-3 text-sm font-bold text-[#101820] shadow-lg shadow-[#d4a843]/20 transition hover:bg-[#c49a3a] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {saving ? 'Posting Project...' : 'Post Project'}
+                  {saving ? 'Posting your project...' : 'Post project'}
                 </button>
 
                 <button
@@ -421,7 +419,7 @@ export default function PostProjectPage() {
                   onClick={() => router.push('/dashboard/my-projects')}
                   className="rounded-xl border border-white/20 px-6 py-3 text-sm font-bold text-gray-200 transition hover:border-[#d4a843]/60 hover:text-white"
                 >
-                  View My Projects
+                  View my projects
                 </button>
               </div>
             </form>

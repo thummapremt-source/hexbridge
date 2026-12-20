@@ -4,7 +4,7 @@ import { supabase } from '../../../lib/supabaseClient'
 import { useRouter } from 'next/navigation'
 import Sidebar from '../../../components/Sidebar'
 import { INDIAN_STATES } from '../../../lib/indianStates'
-import { finishLabel, formatRupees, scopeLabel, tierForProject } from '../../../lib/pricing'
+import { finishLabel, scopeLabel, tierForProject } from '../../../lib/pricing'
 
 export default function BrowseProjects() {
   const router = useRouter()
@@ -166,6 +166,7 @@ export default function BrowseProjects() {
                       {' '}· {tierForProject(project.project_tier).credits} credit{tierForProject(project.project_tier).credits === 1 ? '' : 's'} to bid
                       {project.scope_type === 'single_item' && ' · Single-item / small work'}
                     </p>
+                    {scopeLabel(project.scope_type) && (
                       <p><span className="font-semibold text-gray-200">Scope:</span> {scopeLabel(project.scope_type)}</p>
                     )}
                     {finishLabel(project.finish_level) && (

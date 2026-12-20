@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { supabase } from '../../../lib/supabaseClient'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Sidebar from '../../../components/Sidebar'
-import { finishLabel, formatRupees, scopeLabel, tierForProject } from '../../../lib/pricing'
+import { finishLabel, scopeLabel, tierForProject } from '../../../lib/pricing'
 
 function PlaceBidContent() {
   const router = useRouter()
