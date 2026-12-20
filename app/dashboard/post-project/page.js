@@ -16,6 +16,7 @@ const initialForm = {
   project_type: '1bhk',
   scope_type: 'full_home',
   finish_level: 'standard',
+  measurements: '',
   timeline_days: '56',
 }
 
@@ -108,6 +109,11 @@ export default function PostProjectPage() {
       return
     }
 
+    if (!floorPlan && form.measurements.trim().length < 10) {
+      setError('Please upload a floor plan or enter the site measurements. Designers need one of these to provide an accurate quote.')
+      return
+    }
+
 
     try {
       setSaving(true)
@@ -153,6 +159,7 @@ export default function PostProjectPage() {
         project_tier: tier.tierId,
         timeline_days: Number(form.timeline_days) || 56,
         floor_plan_url: floorPlanUrl,
+        room_dimensions: form.measurements.trim() || null,
         status: 'open',
       }
 
@@ -376,18 +383,47 @@ export default function PostProjectPage() {
                 </p>
               </div>
 
-              <div>
-                <label htmlFor="floor-plan" className="mb-2 block text-sm font-semibold text-gray-200">Floor plan (optional)</label>
-                <input
-                  ref={floorPlanInputRef}
-                  id="floor-plan"
-                  type="file"
-                  accept="image/*,.pdf,application/pdf"
-                  onChange={handleFloorPlanChange}
-                  className="block w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-sm text-gray-200 file:mr-4 file:rounded-lg file:border-0 file:bg-[#d4a843] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#101820] hover:file:bg-[#c49a3a]"
-                />
-                <p className="mt-2 text-xs text-gray-400">Upload an image or PDF. Maximum file size: 10 MB.</p>
-                {floorPlan && <p className="mt-1 text-sm text-gray-300">Selected: {floorPlan.name}</p>}
+              <div className="rounded-2xl border border-white/10 bg-[#101820] p-4">
+                <h2 className="text-sm font-semibold text-gray-200">Floor plan or site measurements (required)</h2>
+                <p className="mt-1 text-xs leading-relaxed text-gray-400">
+                  Designers need a floor plan or clear measurements to calculate quantities and provide an accurate quote. Please provide at least one.
+                </p>
+
+                <div className="mt-4">
+                  <label htmlFor="floor-plan" className="mb-2 block text-sm font-semibold text-gray-200">Upload floor plan</label>
+                  <input
+                    ref={floorPlanInputRef}
+                    id="floor-plan"
+                    type="file"
+                    accept="image/*,.pdf,application/pdf"
+                    onChange={handleFloorPlanChange}
+                    className="block w-full rounded-xl border border-white/15 bg-[#1a2a3a] px-4 py-3 text-sm text-gray-200 file:mr-4 file:rounded-lg file:border-0 file:bg-[#d4a843] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#101820] hover:file:bg-[#c49a3a]"
+                  />
+                  <p className="mt-2 text-xs text-gray-400">Upload an image or PDF. Maximum file size: 10 MB.</p>
+                  {floorPlan && <p className="mt-1 text-sm text-gray-300">Selected: {floorPlan.name}</p>}
+                </div>
+
+                <div className="my-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
+                  <span className="h-px flex-1 bg-white/10" />
+                  <span>or</span>
+                  <span className="h-px flex-1 bg-white/10" />
+                </div>
+
+                <div>
+                  <label htmlFor="measurements" className="mb-2 block text-sm font-semibold text-gray-200">Enter site measurements</label>
+                  <textarea
+                    id="measurements"
+                    name="measurements"
+                    rows="5"
+                    value={form.measurements}
+                    onChange={updateField}
+                    placeholder="For example: Living room 16 ft × 11 ft; kitchen 10 ft × 8 ft; master bedroom 14 ft × 12 ft; wardrobe wall 8 ft wide × 9 ft high."
+                    className="w-full rounded-xl border border-white/15 bg-[#1a2a3a] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#d4a843]"
+                  />
+                  <p className="mt-2 text-xs text-gray-400">
+                    Mention the length, width and height of each room or item, where applicable. Approximate measurements are acceptable if exact measurements are not available.
+                  </p>
+                </div>
               </div>
 
               <div>

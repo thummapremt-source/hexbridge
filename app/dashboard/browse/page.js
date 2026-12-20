@@ -172,6 +172,19 @@ export default function BrowseProjects() {
                     {finishLabel(project.finish_level) && (
                       <p><span className="font-semibold text-gray-200">Finish:</span> {finishLabel(project.finish_level)}</p>
                     )}
+                    {project.floor_plan_url && (
+                      <p>
+                        <span className="font-semibold text-gray-200">Floor plan:</span>{' '}
+                        <a href={project.floor_plan_url} target="_blank" rel="noreferrer" className="font-semibold text-[#d4a843] underline">
+                          View floor plan
+                        </a>
+                      </p>
+                    )}
+                    {project.room_dimensions && (
+                      <p className="whitespace-pre-wrap">
+                        <span className="font-semibold text-gray-200">Site measurements:</span> {project.room_dimensions}
+                      </p>
+                    )}
                     {project.plywood_brands?.length > 0 && (
                       <p><span className="font-semibold text-gray-200">Plywood:</span> {project.plywood_brands.join(', ')}</p>
                     )}

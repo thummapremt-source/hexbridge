@@ -239,6 +239,19 @@ function PlaceBidContent() {
               {scopeLabel(project.scope_type) && <p><span className="font-semibold">Scope:</span> {scopeLabel(project.scope_type)}{project.scope_type === 'single_item' ? ' — small/single-item work' : ''}</p>}
               {finishLabel(project.finish_level) && <p><span className="font-semibold">Finish:</span> {finishLabel(project.finish_level)}</p>}
               <p><span className="font-semibold">Timeline:</span> {project.timeline_days ? `${project.timeline_days} days` : 'Not specified'}</p>
+              {project.floor_plan_url && (
+                <p>
+                  <span className="font-semibold">Floor plan:</span>{' '}
+                  <a href={project.floor_plan_url} target="_blank" rel="noreferrer" className="font-semibold text-[#8c6a22] underline">
+                    View floor plan
+                  </a>
+                </p>
+              )}
+              {project.room_dimensions && (
+                <p className="whitespace-pre-wrap">
+                  <span className="font-semibold">Site measurements:</span> {project.room_dimensions}
+                </p>
+              )}
               <p className="text-[#d4a843] font-bold">
                 Bid cost: {creditCost} credit{creditCost === 1 ? '' : 's'} · Your balance: {bidCredits} credits
               </p>
