@@ -150,3 +150,7 @@ video {
 @layer utilities{[class~="bg-[#d4a843]"]{background:#0071e3!important;color:white!important}[class~="text-[#d4a843]"],[class~="text-[#8c6a22]"]{color:#0071e3!important}}
 body{background:radial-gradient(circle at 90% 0%,rgba(255,0,128,.35),transparent 28rem),radial-gradient(circle at 0% 10%,rgba(0,229,255,.4),transparent 30rem),radial-gradient(circle at 50% 45%,rgba(124,58,237,.28),transparent 34rem),linear-gradient(135deg,#fff,#eef2ff,#fdf2f8)!important}
 [class~="bg-[#1a2a3a]"]{background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(186,230,253,.65),rgba(221,214,254,.7),rgba(251,207,232,.65))!important;backdrop-filter:blur(18px)}
+body{background:#f7f5e9!important;color:#17351f!important}
+[class~="bg-[#d4a843]"]{background:#17351f!important;color:#fff!important}
+[class~="text-[#d4a843]"],[class~="text-[#8c6a22]"]{color:#2f6b3a!important}
+[class~="bg-[#1a2a3a]"]{background:linear-gradient(135deg,#17351f,#2f6b3a)!important;color:#fff!important}
