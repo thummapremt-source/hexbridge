@@ -14,17 +14,17 @@ export default function PearlArchIllustration() {
     >
       <defs>
         <linearGradient id="pa-wall" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f6f2ec" />
-          <stop offset="1" stopColor="#ebe5ef" />
+          <stop offset="0" stopColor="#f3f8ec" />
+          <stop offset="1" stopColor="#e3eed8" />
         </linearGradient>
         <linearGradient id="pa-window" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#c9f3fb" />
-          <stop offset="0.45" stopColor="#ddd3fe" />
-          <stop offset="1" stopColor="#fbd7ee" />
+          <stop offset="0" stopColor="#e8f6dc" />
+          <stop offset="0.45" stopColor="#bce29f" />
+          <stop offset="1" stopColor="#86c65c" />
         </linearGradient>
         <linearGradient id="pa-floor" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ece6de" />
-          <stop offset="1" stopColor="#e1d9cf" />
+          <stop offset="0" stopColor="#eef0e4" />
+          <stop offset="1" stopColor="#dfe3d2" />
         </linearGradient>
         <linearGradient id="pa-sofa" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#fbf9f6" />
@@ -45,20 +45,20 @@ export default function PearlArchIllustration() {
       <rect y="350" width="400" height="150" fill="url(#pa-floor)" />
       <rect y="348" width="400" height="3" fill="#ffffff" opacity="0.8" />
 
-      {/* Arched window with holographic daylight */}
+      {/* Arched window with green-tinted daylight */}
       <path d="M128 336 V168 A72 72 0 0 1 272 168 V336 Z" fill="#ffffff" />
       <path d="M136 330 V170 A64 64 0 0 1 264 170 V330 Z" fill="url(#pa-window)" />
       <path d="M200 106 V330 M136 236 H264" stroke="#ffffff" strokeWidth="4" />
       <path d="M136 330 L264 330 L318 500 L82 500 Z" fill="url(#pa-beam)" opacity="0.55" />
 
       {/* Pendant light */}
-      <line x1="320" y1="0" x2="320" y2="92" stroke="#c9c2d6" strokeWidth="1.5" />
+      <line x1="320" y1="0" x2="320" y2="92" stroke="#9fb38e" strokeWidth="1.5" />
       <circle cx="320" cy="110" r="44" fill="url(#pa-glow)" />
-      <circle cx="320" cy="104" r="16" fill="#ffffff" stroke="#e5def0" />
+      <circle cx="320" cy="104" r="16" fill="#ffffff" stroke="#d6e6c8" />
 
       {/* Plant */}
       <rect x="40" y="318" width="40" height="40" rx="8" fill="#e8e1d7" />
-      <g fill="#b8c9b4">
+      <g fill="#57a02b">
         <ellipse cx="60" cy="290" rx="9" ry="30" transform="rotate(-18 60 290)" />
         <ellipse cx="72" cy="282" rx="8" ry="34" transform="rotate(16 72 282)" />
         <ellipse cx="50" cy="296" rx="7" ry="24" transform="rotate(-40 50 296)" />
@@ -66,7 +66,7 @@ export default function PearlArchIllustration() {
       </g>
 
       {/* Rug */}
-      <ellipse cx="200" cy="440" rx="160" ry="30" fill="#e7e1f1" />
+      <ellipse cx="200" cy="440" rx="160" ry="30" fill="#d6ebc4" />
       <ellipse cx="200" cy="440" rx="132" ry="22" fill="none" stroke="#ffffff" strokeOpacity="0.8" />
 
       {/* Sofa */}
@@ -75,14 +75,14 @@ export default function PearlArchIllustration() {
       <rect x="62" y="356" width="276" height="56" rx="26" fill="url(#pa-sofa)" stroke="#e3dbd0" />
       <rect x="96" y="344" width="98" height="30" rx="15" fill="#fdfcfa" stroke="#ebe5dc" />
       <rect x="206" y="344" width="98" height="30" rx="15" fill="#fdfcfa" stroke="#ebe5dc" />
-      <rect x="114" y="330" width="34" height="26" rx="10" fill="#e6dcf7" />
-      <rect x="252" y="330" width="34" height="26" rx="10" fill="#d6f2f6" />
+      <rect x="114" y="330" width="34" height="26" rx="10" fill="#bce29f" />
+      <rect x="252" y="330" width="34" height="26" rx="10" fill="#86c65c" />
 
       {/* Side table */}
       <ellipse cx="358" cy="392" rx="24" ry="6" fill="#ffffff" stroke="#e2dad0" />
       <rect x="355" y="394" width="6" height="34" rx="3" fill="#d9d0c4" />
       <ellipse cx="358" cy="430" rx="16" ry="4" fill="#d9d0c4" />
-      <rect x="350" y="376" width="14" height="16" rx="4" fill="#f5d9ec" />
+      <rect x="350" y="376" width="14" height="16" rx="4" fill="#3b6e1d" />
     </svg>
   )
 }
