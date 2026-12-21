@@ -104,50 +104,77 @@ export default function ProjectBidsPage() {
     window.setTimeout(() => setToast(null), 4000)
   }
 
+  const acceptErrorMessages = {
+    not_signed_in: 'Please sign in again to accept a bid.',
+    project_not_found: 'This project could not be found.',
+    not_homeowner: 'Only the homeowner who posted this project can accept a bid.',
+    bid_not_found: 'This bid could not be found on this project.',
+    project_not_open: 'A bid has already been accepted for this project.',
+    bid_not_pending: 'Only a pending bid can be accepted.',
+  }
+
+  const refreshBids = async () => {
+    const { data: projectData } = await supabase
+      .from('projects')
+      .select('id, title, description, project_type, location, status, created_at')
+      .eq('id', projectId)
+      .single()
+    const { data: bidsData } = await supabase
+      .from('bids')
+      .select('id, designer_id, bid_amount, timeline_days, message, status, created_at')
+      .eq('project_id', projectId)
+      .order('created_at', { ascending: false })
+    const { data: profilesData } = await supabase.rpc('get_bid_designer_profiles', {
+      p_project_id: projectId,
+    })
+    const profilesById = Object.fromEntries((profilesData || []).map((profile) => [profile.id, profile]))
+    if (projectData) setProject(projectData)
+    setBids((bidsData || []).map((bid) => ({ ...bid, profiles: profilesById[bid.designer_id] || null })))
+  }
+
   const updateBidStatus = async (bidId, nextStatus) => {
     setProcessingBidId(bidId)
 
     try {
-      const { error: bidError } = await supabase
-        .from('bids')
-        .update({ status: nextStatus })
-        .eq('id', bidId)
-        .eq('project_id', projectId)
-
-      if (bidError) throw bidError
-
       if (nextStatus === 'accepted') {
-        const { error: projectError } = await supabase
-          .from('projects')
-          .update({ status: 'assigned' })
-          .eq('id', projectId)
+        // One database call accepts the bid, assigns the project and
+        // rejects the other pending bids in a single transaction.
+        const { data: result, error: acceptError } = await supabase.rpc('accept_bid', {
+          p_project_id: projectId,
+          p_bid_id: bidId,
+        })
 
-        if (projectError) throw projectError
+        if (acceptError) throw acceptError
 
-        const { error: otherBidsError } = await supabase
+        if (!result?.ok) {
+          await refreshBids().catch(() => {})
+          showToast(acceptErrorMessages[result?.code] || 'Unable to accept this bid. Please try again.', 'error')
+          return
+        }
+
+        await refreshBids()
+        showToast(
+          result.code === 'already_accepted' ? 'This bid was already accepted.' : 'Bid accepted successfully.',
+          'success',
+        )
+      } else {
+        const { error: bidError } = await supabase
           .from('bids')
           .update({ status: 'rejected' })
+          .eq('id', bidId)
           .eq('project_id', projectId)
           .eq('status', 'pending')
-          .neq('id', bidId)
 
-        if (otherBidsError) throw otherBidsError
+        if (bidError) throw bidError
 
-        setProject((current) => ({ ...current, status: 'assigned' }))
-        setBids((current) => current.map((bid) => ({
-          ...bid,
-          status: bid.id === bidId ? 'accepted' : (bid.status === 'pending' ? 'rejected' : bid.status),
-        })))
-        showToast('Bid accepted successfully.', 'success')
-      } else {
         setBids((current) => current.map((bid) => (
-          bid.id === bidId ? { ...bid, status: 'rejected' } : bid
+          bid.id === bidId && bid.status === 'pending' ? { ...bid, status: 'rejected' } : bid
         )))
         showToast('Bid rejected successfully.', 'success')
       }
     } catch (actionError) {
       console.error('Error updating bid:', actionError)
-      showToast(`Unable to ${nextStatus} this bid. Please try again.`, 'error')
+      showToast(`Unable to ${nextStatus === 'accepted' ? 'accept' : 'reject'} this bid. Please try again.`, 'error')
     } finally {
       setProcessingBidId(null)
     }
