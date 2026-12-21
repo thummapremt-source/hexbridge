@@ -106,6 +106,8 @@ function fakeClient(reply, calls = []) {
   assert.ok(!/already placed a bid/i.test(page))
   assert.ok(!/maybeSingle\(\)/.test(page), 'no existing-bid lookup that blocks')
   assert.ok(/placeBid\(/.test(page) && /requestId/.test(page))
+  assert.ok(page.includes('You may place another bid on this project with a different quotation. Offering multiple options may increase your chances of acceptance. Bid Credits will be deducted for each bid submitted.'), 'approved repeat-bid copy present')
+  assert.ok(page.indexOf('You may place another bid') > page.indexOf("'Buy Credits to Bid'"), 'copy sits below the submit button')
   ok('bid page: duplicate block removed, uses placeBid with a request id')
 }
 

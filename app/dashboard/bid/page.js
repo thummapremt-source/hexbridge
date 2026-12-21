@@ -302,6 +302,9 @@ function PlaceBidContent() {
                   ? `Use ${creditCost} Credit${creditCost === 1 ? '' : 's'} & Submit Bid`
                   : 'Buy Credits to Bid'}
             </button>
+            <p className="text-sm text-gray-600">
+              You may place another bid on this project with a different quotation. Offering multiple options may increase your chances of acceptance. Bid Credits will be deducted for each bid submitted.
+            </p>
           </form>
         </div>
       </div>
