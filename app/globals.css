@@ -176,3 +176,5 @@ body{background:#f4f6fb!important;color:#14213d!important}
 body{background:radial-gradient(circle at 90% 0%,rgba(59,87,145,.35),transparent 30rem),radial-gradient(circle at 0% 15%,rgba(134,198,92,.18),transparent 24rem),linear-gradient(180deg,#f7f9ff,#eef2fb)!important;color:#14213d!important}
 header,footer{background:rgba(247,249,255,.88)!important;backdrop-filter:blur(16px)}
 [class~="bg-[#12240a]"],[class~="bg-[#17351f]"]{background:#263a66!important}
+html{filter:hue-rotate(105deg) saturate(.85)}
+img{filter:hue-rotate(-105deg) saturate(1.18)}
