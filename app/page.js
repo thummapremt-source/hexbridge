@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import './green-home.css'
 import GreenHomeShell, { Arrow, HexMark, SIGNUP_DESIGNER, SIGNUP_HOMEOWNER } from '../components/GreenHomeShell'
-import { ArchHeroArt, RoomArt } from '../components/GreenHomeArt'
+import { HomePicture } from '../components/GreenHomeArt'
+import { HAS_HOME_PHOTOS } from '../lib/homePhotos'
 import { BID_PACKAGES, BID_TIERS, FOUNDER_STORY, formatRupees, publicMetadata } from '../lib/publicSite'
 import { FREE_CREDITS_ON_VERIFICATION } from '../lib/pricing'
 import { PROJECT_TYPES } from '../lib/projectTypes'
@@ -152,7 +153,7 @@ export default function Home() {
             <div className="relative mx-auto w-full max-w-[34rem] lg:max-w-none">
               <div className="gh-halo -bottom-10 -left-10 h-64 w-64" aria-hidden="true" />
               <div className="gh-arch relative mx-auto aspect-[4/5] w-[84%] sm:w-[80%]">
-                <ArchHeroArt />
+                <HomePicture slot="hero" hero sizes="(min-width: 1024px) 38vw, 84vw" />
               </div>
               <div className="gh-orb absolute -right-4 top-[20%] h-40 w-40 sm:-right-8 sm:h-64 sm:w-64" aria-hidden="true" />
 
@@ -212,8 +213,8 @@ export default function Home() {
               {SPACES.map((space) => (
                 <li key={space.kind} className="flex w-[15.5rem] shrink-0 lg:w-auto">
                   <Link href={SIGNUP_HOMEOWNER} className="gh-space group flex w-full flex-col">
-                    <div className="aspect-[4/3] overflow-hidden">
-                      <RoomArt kind={space.kind} uid={`space-${space.kind}`} />
+                    <div className="relative aspect-[4/3] overflow-hidden">
+                      <HomePicture slot={space.kind} uid={`space-${space.kind}`} sizes="(min-width: 1024px) 20vw, 248px" />
                     </div>
                     <div className="flex flex-1 items-center justify-between gap-3 px-4 py-3">
                       <div>
@@ -227,7 +228,7 @@ export default function Home() {
               ))}
             </ul>
             <p className="gh-muted mt-5 text-sm">
-              Project sizes: {PROJECT_TYPES.map((t) => t.label).join(' · ')}. Pictures are illustrations, not HexBridge projects.
+              Project sizes: {PROJECT_TYPES.map((t) => t.label).join(' · ')}. Pictures are for inspiration, not HexBridge projects.
             </p>
           </div>
         </section>
@@ -266,9 +267,9 @@ export default function Home() {
             <ul className="mt-7 grid gap-4 md:grid-cols-3">
               {BRIEF_EXAMPLES.map((item, index) => (
                 <li key={item.kind} className="gh-feature relative aspect-[16/10] overflow-hidden rounded-3xl">
-                  <RoomArt kind={item.kind} uid={`brief-${item.kind}`} />
+                  <HomePicture slot={item.kind} uid={`brief-${item.kind}`} sizes="(min-width: 768px) 33vw, 100vw" />
                   <div className="gh-feature-shade absolute inset-0" aria-hidden="true" />
-                  {index === 0 ? <p className="gh-tag absolute left-4 top-4">Brief examples · Illustrations</p> : null}
+                  {index === 0 ? <p className="gh-tag absolute left-4 top-4">{HAS_HOME_PHOTOS ? 'Brief examples' : 'Brief examples · Illustrations'}</p> : null}
                   <div className="absolute inset-x-4 bottom-4 text-white">
                     <p className="text-lg font-semibold leading-tight">{item.quote}</p>
                     <p className="text-sm text-white/90">{item.note}</p>

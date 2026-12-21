@@ -1,8 +1,10 @@
-// Drawn illustrations for the homepage. They are inline SVG so they load
-// instantly with no third-party request, and they are labelled as
-// illustrations: none of them is presented as a real HexBridge project.
-// To use licensed photos later, swap these for <img> tags pointing at
-// files in /public.
+import Image from 'next/image'
+import { homePhoto } from '../lib/homePhotos'
+
+// Pictures for the homepage. Each slot shows a licensed photo from
+// lib/homePhotos.js when one is set, otherwise a drawn inline-SVG
+// illustration (no third-party request). Neither is presented as a real
+// HexBridge project.
 
 const WALL = ['#f4eee3', '#e6dccb']
 const FLOOR = ['#dccab0', '#c8b391']
@@ -234,4 +236,23 @@ export function RoomArt({ kind, uid = kind }) {
       <Scene id={`gh-${uid}`} />
     </svg>
   )
+}
+
+// A photo slot with the illustration as fallback. The parent must be
+// position: relative and sized (the arch and cards already are).
+export function HomePicture({ slot, sizes, hero = false, uid }) {
+  const photo = homePhoto(slot)
+  if (photo) {
+    return (
+      <Image
+        src={photo.src}
+        alt={photo.alt}
+        fill
+        sizes={sizes}
+        className="object-cover"
+        {...(hero ? { loading: 'eager', fetchPriority: 'high' } : {})}
+      />
+    )
+  }
+  return hero ? <ArchHeroArt /> : <RoomArt kind={slot} uid={uid} />
 }
