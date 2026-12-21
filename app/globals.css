@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f3f4f6;
-  --foreground: #1a2a3a;
+  --background: #f5f5f7;
+  --foreground: #1d1d1f;
 }
 
 @theme inline {
-  --color-background: var(--background);
+  --color-background: radial-gradient(circle at 85% 0%, rgba(167,139,250,.28), transparent 34rem), radial-gradient(circle at 0% 18%, rgba(103,232,249,.24), transparent 30rem), #f5f5f7;
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background: var(--background);
+  background: radial-gradient(circle at 85% 0%, rgba(167,139,250,.28), transparent 34rem), radial-gradient(circle at 0% 18%, rgba(103,232,249,.24), transparent 30rem), #f5f5f7;
   color: var(--foreground);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
   letter-spacing: 0;
@@ -54,58 +54,58 @@ video {
     background-color: #f3f4f6 !important;
   }
 
-  [class~="text-[#1a2a3a]"] {
-    color: #1a2a3a !important;
+  [class~="text-[#1d1d1f]"] {
+    color: #1d1d1f !important;
   }
 
-  [class~="text-[#d4a843]"] {
-    color: #d4a843 !important;
+  [class~="text-[#0071e3]"] {
+    color: #0071e3 !important;
   }
 
-  [class~="bg-[#d4a843]"] {
-    background-color: #d4a843 !important;
+  [class~="bg-[#0071e3]"] {
+    background-color: #0071e3 !important;
   }
 
-  [class~="bg-[#1a2a3a]"] {
-    background-color: #1a2a3a !important;
+  [class~="bg-[#1d1d1f]"] {
+    background-color: #1d1d1f !important;
   }
 
-  [class~="hover:bg-[#c49a3a]"]:hover {
-    background-color: #c49a3a !important;
+  [class~="hover:bg-[#006edc]"]:hover {
+    background-color: #006edc !important;
   }
 
   [class~="hover:bg-[#2a3a4a]"]:hover {
-    background-color: #243447 !important;
+    background-color: #333336 !important;
   }
 
-  [class~="border-[#d4a843]"] {
-    border-color: #d4a843 !important;
+  [class~="border-[#0071e3]"] {
+    border-color: #0071e3 !important;
   }
 
   [class*="text-[#0071e3]"] {
-    color: #d4a843 !important;
+    color: #0071e3 !important;
   }
 
   [class*="bg-[#0071e3]"] {
-    background-color: #d4a843 !important;
+    background-color: #0071e3 !important;
   }
 
   [class*="hover:bg-[#006edc]"]:hover,
   [class*="hover:bg-[#0077ed]"]:hover {
-    background-color: #c49a3a !important;
+    background-color: #006edc !important;
   }
 
   [class*="focus:ring-[#0071e3]"] {
-    --tw-ring-color: #d4a843 !important;
-    box-shadow: 0 0 0 2px rgba(212, 168, 67, 0.2) !important;
+    --tw-ring-color: #0071e3 !important;
+    box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.2) !important;
   }
 
   [class*="focus:border-[#0071e3]"] {
-    border-color: #d4a843 !important;
+    border-color: #0071e3 !important;
   }
 
   [class*="focus-within:ring-[#0071e3]"] {
-    --tw-ring-color: #d4a843 !important;
+    --tw-ring-color: #0071e3 !important;
   }
 }
 
