@@ -58,14 +58,21 @@ export function Section({ title, children, tone = 'light' }) {
   )
 }
 
-export default function PublicShell({ children }) {
+// variant="pearl" is the homepage look: transparent pearl background,
+// frosted header and a black pill sign-in. Other pages keep the default.
+export default function PublicShell({ children, variant = 'default' }) {
+  const pearl = variant === 'pearl'
   return (
-    <div className="min-h-screen bg-[#f3f4f6] text-[#1a2a3a]">
-      <header className="sticky top-0 z-40 border-b border-black/5 bg-white/95 backdrop-blur">
+    <div className={pearl ? 'min-h-screen bg-[#f6f6f9] text-[#1d1d1f]' : 'min-h-screen bg-[#f3f4f6] text-[#1a2a3a]'}>
+      <header
+        className={pearl
+          ? 'sticky top-0 z-40 border-b border-white/70 bg-white/65 backdrop-blur-xl'
+          : 'sticky top-0 z-40 border-b border-black/5 bg-white/95 backdrop-blur'}
+      >
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-8">
           <Link href="/" className="mr-auto leading-tight" aria-label="HexBridge home">
             <span className="block text-xl font-bold tracking-tight">HexBridge</span>
-            <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8c6a22]">
+            <span className={`${pearl ? 'hidden sm:block' : 'block'} text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8c6a22]`}>
               Connecting homes &amp; designers
             </span>
           </Link>
@@ -78,7 +85,9 @@ export default function PublicShell({ children }) {
           </nav>
           <Link
             href="/login"
-            className="order-2 rounded-lg bg-[#1a2a3a] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#243447] lg:order-3"
+            className={pearl
+              ? 'order-2 rounded-full bg-[#1d1d1f] px-5 py-2 text-sm font-semibold text-[#ffffff] transition hover:bg-black lg:order-3'
+              : 'order-2 rounded-lg bg-[#1a2a3a] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#243447] lg:order-3'}
           >
             Sign in
           </Link>

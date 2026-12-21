@@ -1,0 +1,177 @@
+/* Pearl holographic homepage. Every rule is scoped under .pearl-home so
+   the dashboard, auth, payments and other public pages are not affected. */
+
+.pearl-home {
+  --pearl-ink: #1d1d1f;
+  --pearl-muted: #5f6470;
+  --pearl-line: rgba(255, 255, 255, 0.85);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--pearl-ink);
+}
+
+.pearl-home::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(56rem 36rem at 88% -6%, rgba(196, 181, 253, 0.42), transparent 62%),
+    radial-gradient(46rem 32rem at -8% 12%, rgba(125, 232, 245, 0.34), transparent 60%),
+    radial-gradient(42rem 30rem at 70% 48%, rgba(249, 190, 225, 0.22), transparent 62%),
+    radial-gradient(40rem 30rem at 10% 80%, rgba(165, 214, 255, 0.22), transparent 62%),
+    linear-gradient(180deg, #fcfcfe 0%, #f6f6f9 55%, #f4f3f8 100%);
+}
+
+.pearl-muted { color: var(--pearl-muted); }
+
+.pearl-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #6b5bd6;
+}
+
+/* Holographic text: pearl -> cyan -> violet -> pink, slow and subtle. */
+.pearl-holo-text {
+  background: linear-gradient(100deg, #8e98aa 0%, #4fcbe0 28%, #8b7cf6 55%, #e58fd9 80%, #8e98aa 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: pearl-sheen 10s ease-in-out infinite alternate;
+}
+
+@keyframes pearl-sheen {
+  from { background-position: 0% center; }
+  to { background-position: 100% center; }
+}
+
+/* Frosted glass card. */
+.pearl-glass {
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid var(--pearl-line);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 24px 60px -28px rgba(76, 29, 149, 0.22),
+    0 2px 8px -2px rgba(15, 23, 42, 0.06);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+
+/* Glass with a thin holographic edge. */
+.pearl-holo-edge {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.72)) padding-box,
+    linear-gradient(120deg, rgba(103, 232, 249, 0.9), rgba(167, 139, 250, 0.9), rgba(244, 164, 220, 0.9)) border-box;
+  box-shadow: 0 30px 70px -34px rgba(91, 33, 182, 0.3);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+
+/* Buttons: black pill primary, glass secondary. */
+.pearl-btn {
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.85rem 1.6rem;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.pearl-btn:focus-visible {
+  outline: 3px solid rgba(139, 124, 246, 0.55);
+  outline-offset: 3px;
+}
+
+.pearl-btn-dark {
+  background: #1d1d1f;
+  color: #ffffff;
+  box-shadow: 0 14px 30px -14px rgba(29, 29, 31, 0.55);
+}
+
+.pearl-btn-dark:hover { background: #000000; transform: translateY(-1px); }
+
+.pearl-btn-glass {
+  color: #1d1d1f;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(29, 29, 31, 0.12);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.pearl-btn-glass:hover { background: rgba(255, 255, 255, 0.9); transform: translateY(-1px); }
+
+.pearl-link {
+  font-weight: 600;
+  color: #1d1d1f;
+  text-decoration: underline;
+  text-decoration-color: rgba(139, 124, 246, 0.6);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.pearl-link:hover { text-decoration-color: #1d1d1f; }
+
+/* Arch frame for the hero visual. */
+.pearl-arch {
+  border-radius: 999px 999px 2.25rem 2.25rem;
+  overflow: hidden;
+  border: 6px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 0 0 1px rgba(167, 139, 250, 0.25),
+    0 60px 120px -50px rgba(91, 33, 182, 0.35),
+    0 30px 60px -40px rgba(14, 116, 144, 0.3);
+}
+
+.pearl-halo {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(48px);
+  opacity: 0.7;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Gentle float for the hero cards; disabled by prefers-reduced-motion in globals.css. */
+.pearl-float { animation: pearl-float 7s ease-in-out infinite; }
+.pearl-float-late { animation: pearl-float 7s ease-in-out 1.5s infinite; }
+
+@keyframes pearl-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.pearl-number {
+  display: inline-flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-weight: 700;
+  color: #1d1d1f;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(135deg, #67e8f9, #a78bfa, #f4a4dc) border-box;
+  border: 2px solid transparent;
+}
+
+/* Phones: lighter blur keeps scrolling smooth. */
+@media (max-width: 639px) {
+  .pearl-glass,
+  .pearl-holo-edge {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .pearl-halo { filter: blur(36px); }
+}
