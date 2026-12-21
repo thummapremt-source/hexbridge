@@ -4,7 +4,7 @@
 
    Palette (exact HEX from the reference) and the job each colour does:
      #12240A  Forest 950  brand anchor: logo, navigation, headings, primary
-                          buttons, the hero brand panel, designer card, footer
+                          buttons, the hexagon in the hero, designer card, footer
      #234512  Forest 900  primary hover, raised surfaces on dark
      #3B6E1D  Green 700   secondary: links, icons, labels, active states
                           (6.0:1 on white, passes WCAG AA for text)
@@ -187,40 +187,23 @@
   .gh-on-dark .gh-icon-tile,
   .gh-card-dark .gh-icon-tile { color: var(--gh-950); background: var(--gh-300); }
 
-  /* Hero brand panel: solid Forest 950 with a faint hexagon grid. */
-  .gh-brand-panel {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    border-radius: 16px;
-    background: var(--gh-950);
-  }
-
-  .gh-brand-panel::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    opacity: 0.07;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0 56 16v32L28 64 0 48V16Z M28 64v33' fill='none' stroke='%23bce29f' stroke-width='1'/%3E%3C/svg%3E");
-    background-size: 56px 97px;
-  }
-
+  /* Hero diagram labels: white cards on the warm page (no panel behind). */
   .gh-node {
     position: absolute;
     width: 13rem;
     border-radius: var(--gh-radius-sm);
     padding: 0.85rem 1rem;
-    background: var(--gh-900);
-    border: 1px solid rgba(134, 198, 92, 0.3);
+    background: #ffffff;
+    border: 1px solid var(--gh-line);
+    box-shadow: var(--gh-shadow);
   }
 
   @media (max-width: 639px) {
     .gh-node { width: 11.25rem; padding: 0.75rem 0.85rem; }
   }
 
-  .gh-node-title { display: flex; align-items: center; gap: 0.55rem; font-weight: 600; color: #ffffff; font-size: 0.95rem; }
-  .gh-node-body { margin-top: 0.35rem; font-size: 0.82rem; line-height: 1.45; color: var(--gh-200); }
+  .gh-node-title { display: flex; align-items: center; gap: 0.55rem; font-weight: 600; color: var(--gh-950); font-size: 0.95rem; }
+  .gh-node-body { margin-top: 0.35rem; font-size: 0.82rem; line-height: 1.45; color: var(--gh-muted); }
 
   .gh-node-icon {
     display: inline-flex;
@@ -230,8 +213,8 @@
     align-items: center;
     justify-content: center;
     border-radius: 7px;
-    color: var(--gh-950);
-    background: var(--gh-300);
+    color: var(--gh-700);
+    background: var(--gh-50);
   }
 
   /* Steps */

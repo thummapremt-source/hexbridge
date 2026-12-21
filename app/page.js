@@ -148,7 +148,7 @@ export default function Home() {
             <div>
               <p className="gh-badge">
                 <span className="gh-dot" aria-hidden="true" />
-                Pay-per-bid interior design marketplace<span className="hidden sm:inline"> · Across India</span>
+                <span>Pay-per-bid interior design marketplace<span className="hidden sm:inline"> · Across India</span></span>
               </p>
               <h1 id="hero-title" className="mt-6 text-[3.3rem] font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-[5rem] xl:text-[6rem]">
                 Your home
@@ -173,12 +173,12 @@ export default function Home() {
               </ul>
             </div>
 
-            <div className="gh-brand-panel relative mx-auto aspect-[4/5] w-full sm:aspect-[10/11] max-w-[34rem] lg:max-w-none" aria-hidden="true">
-              <div className="absolute inset-[4%]">
+            <div className="relative mx-auto aspect-[4/5] w-full max-w-[34rem] sm:aspect-[10/11] lg:max-w-none" aria-hidden="true">
+              <div className="absolute inset-[2%]">
                 <BridgeVisual />
               </div>
-              <Node Icon={HomeIcon} title="Homeowner" body="Posts a project, free." className="left-[7%] top-[6%]" />
-              <Node Icon={DesignerIcon} title="Verified designer" body="Bids with credits. Messaging opens once accepted." className="bottom-[6%] right-[7%]" />
+              <Node Icon={HomeIcon} title="Homeowner" body="Posts a project, free." className="left-0 top-[3%] sm:left-[2%]" />
+              <Node Icon={DesignerIcon} title="Verified designer" body="Bids with credits. Messaging opens once accepted." className="bottom-[3%] right-0 sm:right-[2%]" />
             </div>
           </div>
         </section>
