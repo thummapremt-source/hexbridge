@@ -220,15 +220,6 @@
     z-index: -1;
   }
 
-  .gh-arch {
-    border-radius: 999px 999px 2rem 2rem;
-    overflow: hidden;
-    border: 7px solid rgba(255, 255, 255, 0.9);
-    box-shadow:
-      0 0 0 1px rgba(87, 160, 43, 0.22),
-      0 60px 120px -50px rgba(35, 69, 18, 0.5),
-      0 30px 60px -40px rgba(87, 160, 43, 0.4);
-  }
 
   .gh-glass {
     background: rgba(255, 255, 255, 0.62);
@@ -291,6 +282,80 @@
 
   .gh-space:hover { transform: translateY(-3px); box-shadow: 0 26px 60px -30px rgba(35, 69, 18, 0.55); }
 
+  .gh-space-icon {
+    display: inline-flex;
+    height: 3.25rem;
+    width: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 1rem;
+    color: var(--gh-700);
+    background:
+      linear-gradient(#ffffff, var(--gh-bg)) padding-box,
+      linear-gradient(135deg, var(--gh-200), var(--gh-500), #ffffff, var(--gh-300)) border-box;
+    border: 1.5px solid transparent;
+    box-shadow: 0 10px 24px -14px rgba(35, 69, 18, 0.5);
+  }
+
+  .gh-brief { min-height: 11rem; }
+
+  .gh-orb-small { opacity: 0.75; animation-duration: 18s; }
+
+  /* The dashed bridge line drifts slowly from homeowners to designers. */
+  .gh-bridge-line { animation: gh-bridge 6s linear infinite; }
+
+  @keyframes gh-bridge {
+    to { stroke-dashoffset: -48; }
+  }
+
+  /* Choose-your-path cards */
+  .gh-path {
+    border: 1px solid transparent;
+    box-shadow: 0 30px 70px -40px rgba(35, 69, 18, 0.5);
+  }
+
+  .gh-path-homeowner {
+    background:
+      linear-gradient(150deg, rgba(255, 255, 255, 0.92), rgba(232, 246, 220, 0.85)) padding-box,
+      linear-gradient(120deg, var(--gh-200), var(--gh-500), #ffffff, var(--gh-300)) border-box;
+  }
+
+  .gh-path-designer {
+    background:
+      linear-gradient(150deg, rgba(232, 246, 220, 0.9), rgba(188, 226, 159, 0.55)) padding-box,
+      linear-gradient(120deg, #ffffff, var(--gh-300), var(--gh-700), var(--gh-200)) border-box;
+  }
+
+  /* FAQ accordion (native details/summary, no script) */
+  .gh-faq summary::-webkit-details-marker { display: none; }
+  .gh-faq summary { min-height: 3.5rem; }
+  .gh-faq summary:focus-visible { outline: 3px solid rgba(87, 160, 43, 0.6); outline-offset: 2px; border-radius: 1rem; }
+
+  .gh-faq-toggle {
+    position: relative;
+    height: 1.75rem;
+    width: 1.75rem;
+    flex-shrink: 0;
+    border-radius: 999px;
+    border: 1.5px solid var(--gh-700);
+  }
+
+  .gh-faq-toggle::before,
+  .gh-faq-toggle::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.7rem;
+    height: 1.5px;
+    background: var(--gh-700);
+    transform: translate(-50%, -50%);
+    transition: transform 0.2s ease;
+  }
+
+  .gh-faq-toggle::after { transform: translate(-50%, -50%) rotate(90deg); }
+  .gh-faq[open] .gh-faq-toggle::after { transform: translate(-50%, -50%) rotate(0deg); }
+
   /* Steps band */
   .gh-band {
     background:
@@ -311,23 +376,9 @@
     color: rgba(59, 110, 29, 0.32);
   }
 
-  /* Inspiration */
-  .gh-feature { box-shadow: 0 26px 60px -32px rgba(18, 36, 10, 0.55); }
+  /* Brief cards */
 
-  .gh-feature-shade {
-    background: linear-gradient(180deg, rgba(18, 36, 10, 0) 40%, rgba(18, 36, 10, 0.72) 100%);
-  }
 
-  .gh-tag {
-    border-radius: 999px;
-    padding: 0.3rem 0.75rem;
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--gh-ink);
-    background: rgba(255, 255, 255, 0.78);
-  }
 
   /* Founder card with a holographic edge */
   .gh-holo-card {

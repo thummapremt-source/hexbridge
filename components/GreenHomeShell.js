@@ -87,11 +87,11 @@ export default function GreenHomeShell({ children }) {
             </Link>
           </div>
         </div>
-        <nav aria-label="Public mobile" className="flex gap-5 overflow-x-auto px-4 pb-3 text-sm font-medium text-[#24361a] lg:hidden">
-          <Link href="/login" className="shrink-0 sm:hidden">Sign in</Link>
-          <Link href="/for-designers" className="shrink-0 md:hidden">For designers</Link>
+        <nav aria-label="Public mobile" className="gh-scroll flex gap-1 overflow-x-auto px-2 pb-1.5 text-sm font-medium text-[#24361a] lg:hidden">
+          <Link href="/login" className="shrink-0 px-2 py-3 sm:hidden">Sign in</Link>
+          <Link href="/for-designers" className="shrink-0 px-2 py-3 md:hidden">For designers</Link>
           {NAV.map(([label, href]) => (
-            <Link key={href} href={href} className="shrink-0">
+            <Link key={href} href={href} className="shrink-0 px-2 py-3">
               {label}
             </Link>
           ))}

@@ -1,11 +1,11 @@
 import Link from 'next/link'
 import './green-home.css'
 import GreenHomeShell, { Arrow, HexMark, SIGNUP_DESIGNER, SIGNUP_HOMEOWNER } from '../components/GreenHomeShell'
-import { HomePicture } from '../components/GreenHomeArt'
-import { HAS_HOME_PHOTOS } from '../lib/homePhotos'
+import { BridgeVisual, ChatIcon, DesignerIcon, HomeIcon, QuoteIcon, ShieldIcon, SpaceIcon } from '../components/GreenHomeVisual'
 import { BID_PACKAGES, BID_TIERS, FOUNDER_STORY, formatRupees, publicMetadata } from '../lib/publicSite'
 import { FREE_CREDITS_ON_VERIFICATION } from '../lib/pricing'
 import { PROJECT_TYPES } from '../lib/projectTypes'
+import { faqsByQuestion } from '../lib/faqs'
 
 export const metadata = publicMetadata({
   title: 'HexBridge | Interior Design Marketplace Across India',
@@ -15,14 +15,36 @@ export const metadata = publicMetadata({
 })
 
 // Every statement below describes how HexBridge works today.
-// No invented numbers, ratings, designers, projects, cities or reviews.
+// No invented numbers, ratings, designers, projects, cities or reviews,
+// and no room photos: HexBridge is a marketplace, not a design firm.
 
-const SPACES = [
-  { kind: 'living', title: 'Living room', note: 'Sofa wall, TV unit, false ceiling' },
-  { kind: 'kitchen', title: 'Modular kitchen', note: 'Cabinets, counters and storage' },
-  { kind: 'bedroom', title: 'Bedroom', note: 'Bed wall, wardrobes and lighting' },
-  { kind: 'wardrobe', title: 'Wardrobes & storage', note: 'Single-item work is welcome' },
-  { kind: 'home', title: 'Full home', note: '1 BHK to 5+ BHK interiors' },
+const PATHS = [
+  {
+    key: 'homeowner',
+    Icon: HomeIcon,
+    eyebrow: 'For homeowners',
+    title: 'Post once, compare every bid.',
+    points: [
+      'Post your project free, once',
+      'Compare bids from verified designers',
+      'Messaging opens only after you accept a bid',
+    ],
+    cta: { href: SIGNUP_HOMEOWNER, label: 'Post a project — free' },
+    more: { href: '/for-homeowners', label: 'How it works for homeowners' },
+  },
+  {
+    key: 'designer',
+    Icon: DesignerIcon,
+    eyebrow: 'For designers',
+    title: 'Pay per bid, not per month.',
+    points: [
+      'No monthly subscription',
+      'Bid with credits on the projects you choose',
+      `${FREE_CREDITS_ON_VERIFICATION} free credits once your profile is verified`,
+    ],
+    cta: { href: SIGNUP_DESIGNER, label: 'Join as a designer' },
+    more: { href: '/for-designers', label: 'How it works for designers' },
+  },
 ]
 
 const STEPS = [
@@ -43,16 +65,31 @@ const STEPS = [
   },
 ]
 
-const BRIEF_EXAMPLES = [
-  { kind: 'living', quote: '“Light colours, premium finish”', note: 'Say how you want it to feel' },
-  { kind: 'kitchen', quote: '“Kitchen 10 ft × 8 ft”', note: 'Add sizes if you have them' },
-  { kind: 'bedroom', quote: '“Wardrobes in three bedrooms”', note: 'List every room or item' },
+const SPACES = [
+  { kind: 'living', title: 'Living room', note: 'Sofa wall, TV unit, false ceiling' },
+  { kind: 'kitchen', title: 'Modular kitchen', note: 'Cabinets, counters and storage' },
+  { kind: 'bedroom', title: 'Bedroom', note: 'Bed wall, wardrobes and lighting' },
+  { kind: 'wardrobe', title: 'Wardrobes & storage', note: 'Single-item work is welcome' },
+  { kind: 'home', title: 'Full home', note: '1 BHK to 5+ BHK interiors' },
 ]
+
+const BRIEF_EXAMPLES = [
+  { quote: '“Light colours, premium finish”', note: 'Say how you want it to feel' },
+  { quote: '“Kitchen 10 ft × 8 ft”', note: 'Add sizes if you have them' },
+  { quote: '“Wardrobes in three bedrooms”', note: 'List every room or item' },
+]
+
+const HOME_FAQS = faqsByQuestion([
+  'Does it cost anything for homeowners?',
+  'Is HexBridge the contractor for my project?',
+  'How many bids will my project receive?',
+  'Does buying Bid Credits guarantee work?',
+])
 
 function StepIcon({ name }) {
   const common = {
     viewBox: '0 0 48 48',
-    className: 'h-12 w-12',
+    className: 'h-11 w-11',
     fill: 'none',
     stroke: '#3b6e1d',
     strokeWidth: 2,
@@ -87,20 +124,21 @@ function StepIcon({ name }) {
   )
 }
 
-function Check() {
+function Check({ className = 'h-4 w-4' }) {
   return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4 shrink-0 text-[#3b6e1d]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 20 20" aria-hidden="true" className={`${className} shrink-0 text-[#3b6e1d]`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
       <path d="m4 10.5 4 4 8-9" />
     </svg>
   )
 }
 
-function SectionHead({ eyebrow, title, link }) {
+function SectionHead({ eyebrow, title, intro, link, id }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
-      <div>
+      <div className="max-w-2xl">
         <p className="gh-eyebrow">{eyebrow}</p>
-        <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-[2.1rem]">{title}</h2>
+        <h2 id={id} className="mt-2 text-3xl font-semibold tracking-tight sm:text-[2.25rem] sm:leading-tight">{title}</h2>
+        {intro ? <p className="gh-muted mt-3 leading-relaxed">{intro}</p> : null}
       </div>
       {link ? (
         <Link href={link.href} className="gh-more">
@@ -111,19 +149,32 @@ function SectionHead({ eyebrow, title, link }) {
   )
 }
 
+function HeroCard({ Icon, title, body, className, bar = false }) {
+  return (
+    <div className={`gh-glass absolute w-[12.5rem] rounded-2xl p-4 sm:w-[13.5rem] ${className}`}>
+      <div className="flex items-center gap-2.5">
+        <span className="gh-icon-tile text-[#3b6e1d]" aria-hidden="true"><Icon /></span>
+        <p className="font-semibold leading-tight">{title}</p>
+      </div>
+      <p className="gh-muted mt-2 text-sm leading-snug">{body}</p>
+      {bar ? <span className="gh-bar mt-3" aria-hidden="true" /> : null}
+    </div>
+  )
+}
+
 export default function Home() {
   return (
     <GreenHomeShell>
       <div className="gh-home">
-        {/* Hero */}
-        <section className="px-4 pb-12 pt-10 sm:px-8 lg:pb-16 lg:pt-14">
+        {/* 1. Hero: what HexBridge is and who it is for */}
+        <section aria-labelledby="hero-title" className="px-4 pb-12 pt-10 sm:px-8 lg:pb-16 lg:pt-14">
           <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1fr_1.02fr]">
             <div>
               <p className="gh-chip">
                 <span className="gh-orb-dot" aria-hidden="true" />
                 Pay-per-bid interior design marketplace · Across India
               </p>
-              <h1 className="mt-7 text-[3.7rem] font-semibold leading-[0.92] tracking-[-0.045em] sm:text-[6rem] xl:text-[7.4rem]">
+              <h1 id="hero-title" className="mt-7 text-[3.7rem] font-semibold leading-[0.92] tracking-[-0.045em] sm:text-[6rem] xl:text-[7.4rem]">
                 Your home
                 <br />
                 <span className="gh-holo-text">reimagined.</span>
@@ -138,7 +189,7 @@ export default function Home() {
                 </Link>
                 <Link href={SIGNUP_DESIGNER} className="gh-btn gh-btn-glass gh-btn-lg">
                   <span className="gh-ring-icon" aria-hidden="true"><Arrow className="h-3.5 w-3.5" /></span>
-                  Join as a designer
+                  I&apos;m a designer
                 </Link>
               </div>
               <ul className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-medium text-[#24361a]">
@@ -150,47 +201,21 @@ export default function Home() {
               </ul>
             </div>
 
-            <div className="relative mx-auto w-full max-w-[34rem] lg:max-w-none">
-              <div className="gh-halo -bottom-10 -left-10 h-64 w-64" aria-hidden="true" />
-              <div className="gh-arch relative mx-auto aspect-[4/5] w-[84%] sm:w-[80%]">
-                <HomePicture slot="hero" hero sizes="(min-width: 1024px) 38vw, 84vw" />
+            <div className="relative mx-auto aspect-[6/7] w-full max-w-[32rem] lg:max-w-none" aria-hidden="true">
+              <div className="gh-orb absolute right-[4%] top-[2%] h-24 w-24 sm:h-32 sm:w-32" />
+              <div className="gh-orb gh-orb-small absolute bottom-[30%] left-[2%] h-14 w-14 sm:h-16 sm:w-16" />
+              <div className="absolute inset-[6%]">
+                <BridgeVisual />
               </div>
-              <div className="gh-orb absolute -right-4 top-[20%] h-40 w-40 sm:-right-8 sm:h-64 sm:w-64" aria-hidden="true" />
-
-              <div className="gh-glass gh-float absolute right-[2%] top-[3%] w-[11.5rem] rounded-2xl p-3.5 sm:w-[12.5rem]">
-                <div className="flex items-center gap-2.5">
-                  <span className="gh-orb-dot gh-orb-dot-lg" aria-hidden="true" />
-                  <p className="font-semibold">Free to post</p>
-                </div>
-                <p className="gh-muted mt-1.5 text-sm leading-snug">Homeowners never pay to post.</p>
-                <span className="gh-bar mt-2.5" aria-hidden="true" />
-              </div>
-
-              <div className="gh-glass gh-float-late absolute -right-2 top-[52%] hidden w-[12.5rem] rounded-2xl p-3.5 sm:block lg:-right-6">
-                <div className="flex items-center gap-2.5">
-                  <span className="gh-icon-tile" aria-hidden="true"><HexMark className="h-6 w-6" /></span>
-                  <p className="text-sm font-semibold leading-tight">Verified designers</p>
-                </div>
-                <p className="gh-muted mt-1.5 text-sm leading-snug">Verified before they can bid.</p>
-              </div>
-
-              <div className="gh-glass gh-float absolute -left-1 bottom-[16%] w-[11.5rem] rounded-2xl p-3.5 sm:-left-6 sm:w-[12rem]">
-                <p className="font-semibold">Post once</p>
-                <p className="gh-muted mt-1 flex items-end justify-between gap-2 text-sm leading-snug">
-                  Designers who want the work quote you.
-                  <Arrow className="h-4 w-4 shrink-0 text-[#12240a]" />
-                </p>
-              </div>
-
-              <div className="gh-glass gh-float-late absolute -bottom-3 right-[10%] hidden w-[13rem] rounded-2xl p-3.5 sm:block">
-                <p className="text-sm font-semibold">Your inbox stays closed</p>
-                <p className="gh-muted mt-1 text-sm leading-snug">Messaging opens after you accept a bid.</p>
-              </div>
+              <HeroCard Icon={HomeIcon} title="Homeowners" body="Post your project free and compare bids." className="gh-float left-0 top-[4%]" />
+              <HeroCard Icon={ShieldIcon} title="Verified designers" body="Verified before they can bid." className="gh-float-late right-0 top-[24%] hidden sm:block lg:-right-4" />
+              <HeroCard Icon={ChatIcon} title="Your inbox stays closed" body="Messaging opens after you accept a bid." className="gh-float -left-2 bottom-[14%] hidden sm:block lg:-left-6" />
+              <HeroCard Icon={DesignerIcon} title="Designers" body="Bid with credits on the projects they choose." className="gh-float-late bottom-[2%] right-0" bar />
             </div>
           </div>
         </section>
 
-        {/* Fact strip */}
+        {/* 2. Trust facts */}
         <div className="gh-strip px-4 sm:px-8">
           <div className="mx-auto flex max-w-7xl flex-col gap-3 py-4 lg:flex-row lg:items-center lg:justify-between">
             <p className="text-sm text-[#24361a]">
@@ -205,46 +230,52 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Spaces */}
-        <section className="px-4 py-12 sm:px-8 sm:py-14">
+        {/* 3. Choose your path */}
+        <section aria-labelledby="paths-title" className="px-4 py-12 sm:px-8 sm:py-16">
           <div className="mx-auto max-w-7xl">
-            <SectionHead eyebrow="Explore by space" title="Every room, in one brief." link={{ href: '/for-homeowners', label: 'For homeowners' }} />
-            <ul className="gh-scroll mt-7 flex gap-4 overflow-x-auto pb-2 lg:grid lg:grid-cols-5 lg:overflow-visible">
-              {SPACES.map((space) => (
-                <li key={space.kind} className="flex w-[15.5rem] shrink-0 lg:w-auto">
-                  <Link href={SIGNUP_HOMEOWNER} className="gh-space group flex w-full flex-col">
-                    <div className="relative aspect-[4/3] overflow-hidden">
-                      <HomePicture slot={space.kind} uid={`space-${space.kind}`} sizes="(min-width: 1024px) 20vw, 248px" />
-                    </div>
-                    <div className="flex flex-1 items-center justify-between gap-3 px-4 py-3">
-                      <div>
-                        <p className="font-semibold">{space.title}</p>
-                        <p className="gh-muted text-sm">{space.note}</p>
-                      </div>
-                      <span className="gh-ring-icon shrink-0 transition group-hover:translate-x-0.5" aria-hidden="true"><Arrow className="h-3.5 w-3.5" /></span>
-                    </div>
-                  </Link>
-                </li>
+            <SectionHead id="paths-title" eyebrow="Two sides, one bridge" title="Which side are you on?" />
+            <div className="mt-8 grid gap-5 md:grid-cols-2">
+              {PATHS.map(({ key, Icon, eyebrow, title, points, cta, more }) => (
+                <article key={key} className={`gh-path gh-path-${key} rounded-[2rem] p-7 sm:p-9`}>
+                  <div className="flex items-center gap-3">
+                    <span className="gh-space-icon" aria-hidden="true"><Icon className="h-7 w-7" /></span>
+                    <p className="gh-eyebrow">{eyebrow}</p>
+                  </div>
+                  <h3 className="mt-5 text-2xl font-semibold tracking-tight sm:text-[1.9rem]">{title}</h3>
+                  <ul className="mt-5 space-y-3">
+                    {points.map((point) => (
+                      <li key={point} className="flex items-start gap-3 text-[#24361a]">
+                        <span className="mt-0.5"><Check className="h-5 w-5" /></span>
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+                    <Link href={cta.href} className={`gh-btn gh-btn-lg ${key === 'homeowner' ? 'gh-btn-dark' : 'gh-btn-glass'}`}>
+                      {cta.label} <Arrow className="h-5 w-5" />
+                    </Link>
+                    <Link href={more.href} className="gh-more text-sm">
+                      {more.label} <Arrow />
+                    </Link>
+                  </div>
+                </article>
               ))}
-            </ul>
-            <p className="gh-muted mt-5 text-sm">
-              Project sizes: {PROJECT_TYPES.map((t) => t.label).join(' · ')}. Pictures are for inspiration, not HexBridge projects.
-            </p>
+            </div>
           </div>
         </section>
 
-        {/* Three steps */}
-        <section className="gh-band px-4 py-12 sm:px-8 sm:py-14">
+        {/* 4. How it works */}
+        <section aria-labelledby="steps-title" className="gh-band px-4 py-12 sm:px-8 sm:py-16">
           <div className="mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-[0.85fr_2fr]">
             <div>
               <p className="gh-eyebrow">How HexBridge works</p>
-              <h2 className="mt-2 text-3xl font-semibold leading-tight tracking-tight sm:text-[2.1rem]">
-                From idea to interiors,
+              <h2 id="steps-title" className="mt-2 text-3xl font-semibold leading-tight tracking-tight sm:text-[2.25rem]">
+                From brief to bids,
                 <br /> in three simple steps.
               </h2>
-              <p className="gh-muted mt-3 leading-relaxed">Free for homeowners. No monthly subscription for designers.</p>
+              <p className="gh-muted mt-3 leading-relaxed">HexBridge connects you with designers. You agree the work and payment directly with the designer you choose.</p>
               <Link href="/how-it-works" className="gh-more mt-4">
-                See how it works <Arrow />
+                See the full process <Arrow />
               </Link>
             </div>
             <ol className="grid gap-4 md:grid-cols-3">
@@ -260,87 +291,142 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Inspiration */}
-        <section className="px-4 py-12 sm:px-8 sm:py-14">
+        {/* 5. What you can post */}
+        <section aria-labelledby="spaces-title" className="px-4 py-12 sm:px-8 sm:py-16">
           <div className="mx-auto max-w-7xl">
-            <SectionHead eyebrow="Real inspiration" title="It starts with a clear brief." link={{ href: '/how-it-works', label: 'How to post' }} />
-            <ul className="mt-7 grid gap-4 md:grid-cols-3">
-              {BRIEF_EXAMPLES.map((item, index) => (
-                <li key={item.kind} className="gh-feature relative aspect-[16/10] overflow-hidden rounded-3xl">
-                  <HomePicture slot={item.kind} uid={`brief-${item.kind}`} sizes="(min-width: 768px) 33vw, 100vw" />
-                  <div className="gh-feature-shade absolute inset-0" aria-hidden="true" />
-                  {index === 0 ? <p className="gh-tag absolute left-4 top-4">{HAS_HOME_PHOTOS ? 'Brief examples' : 'Brief examples · Illustrations'}</p> : null}
-                  <div className="absolute inset-x-4 bottom-4 text-white">
-                    <p className="text-lg font-semibold leading-tight">{item.quote}</p>
-                    <p className="text-sm text-white/90">{item.note}</p>
-                  </div>
+            <SectionHead
+              id="spaces-title"
+              eyebrow="What you can post"
+              title="One room or the whole home."
+              intro={`Project sizes: ${PROJECT_TYPES.map((t) => t.label).join(' · ')}.`}
+              link={{ href: '/for-homeowners', label: 'For homeowners' }}
+            />
+            <ul className="gh-scroll mt-8 flex gap-4 overflow-x-auto pb-2 lg:grid lg:grid-cols-5 lg:overflow-visible">
+              {SPACES.map((space) => (
+                <li key={space.kind} className="flex w-[14.5rem] shrink-0 lg:w-auto">
+                  <Link href={SIGNUP_HOMEOWNER} className="gh-space group flex w-full flex-col p-5">
+                    <span className="gh-space-icon" aria-hidden="true"><SpaceIcon kind={space.kind} /></span>
+                    <div className="mt-5 flex flex-1 items-end justify-between gap-3">
+                      <div>
+                        <p className="font-semibold">{space.title}</p>
+                        <p className="gh-muted mt-0.5 text-sm">{space.note}</p>
+                      </div>
+                      <span className="gh-ring-icon shrink-0 transition group-hover:translate-x-0.5" aria-hidden="true"><Arrow className="h-3.5 w-3.5" /></span>
+                    </div>
+                  </Link>
                 </li>
               ))}
             </ul>
           </div>
         </section>
 
-        {/* Designers */}
-        <section className="px-4 pb-12 sm:px-8 sm:pb-14">
-          <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[0.8fr_2.1fr_1.35fr]">
-            <div className="self-center">
-              <p className="gh-eyebrow">For designers</p>
-              <h2 className="mt-2 text-3xl font-semibold leading-tight tracking-tight">Pay per bid, not per month.</h2>
-              <p className="gh-muted mt-3 text-sm leading-relaxed">
-                Founding Designer launch pricing runs for the first 3 months. Join in that window and keep it for 6 months, plus{' '}
-                {FREE_CREDITS_ON_VERIFICATION} free credits once your profile is complete and verified.
-              </p>
-              <Link href="/for-designers" className="gh-more mt-4">
-                How it works for designers <Arrow />
-              </Link>
-            </div>
+        {/* 6. Brief tips */}
+        <section aria-labelledby="brief-title" className="px-4 pb-12 sm:px-8 sm:pb-16">
+          <div className="mx-auto max-w-7xl">
+            <SectionHead
+              id="brief-title"
+              eyebrow="Before you post"
+              title="A clear brief gets clearer quotes."
+              intro="A floor plan is required when you post, so designers can quote accurately. These details help too:"
+              link={{ href: '/how-it-works', label: 'How to post' }}
+            />
+            <ul className="mt-8 grid gap-4 md:grid-cols-3">
+              {BRIEF_EXAMPLES.map((item) => (
+                <li key={item.quote} className="gh-glass gh-brief rounded-3xl p-6">
+                  <span className="gh-icon-tile text-[#3b6e1d]" aria-hidden="true"><QuoteIcon /></span>
+                  <p className="mt-5 text-xl font-semibold leading-snug tracking-tight">{item.quote}</p>
+                  <p className="gh-muted mt-2 text-sm">{item.note}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
+        {/* 7. Designer pricing */}
+        <section aria-labelledby="pricing-title" className="gh-band px-4 py-12 sm:px-8 sm:py-16">
+          <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.9fr_2fr] lg:items-center">
+            <div>
+              <p className="gh-eyebrow">Founding Designer launch pricing</p>
+              <h2 id="pricing-title" className="mt-2 text-3xl font-semibold leading-tight tracking-tight sm:text-[2.25rem]">
+                Credits only when you bid.
+              </h2>
+              <p className="gh-muted mt-3 leading-relaxed">
+                Launch pricing runs for the first 3 months. Designers who join in that window keep it for 6 months, and new
+                designers receive {FREE_CREDITS_ON_VERIFICATION} free credits once their profile is complete and verified.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
+                <Link href={SIGNUP_DESIGNER} className="gh-btn gh-btn-dark gh-btn-lg">
+                  Join as a designer <Arrow className="h-5 w-5" />
+                </Link>
+                <Link href="/pricing" className="gh-more text-sm">
+                  Pricing details <Arrow />
+                </Link>
+              </div>
+            </div>
             <div>
               <ul className="grid gap-3 sm:grid-cols-3">
                 {BID_PACKAGES.map((pack) => (
-                  <li key={pack.id} className="gh-glass flex flex-col rounded-3xl p-5">
-                    <div className="flex items-center gap-3">
-                      <span className="gh-icon-tile" aria-hidden="true"><HexMark className="h-6 w-6" /></span>
-                      <div>
-                        <p className="font-semibold">{pack.name}</p>
-                        <p className="gh-muted text-xs">{pack.credits} Bid Credits</p>
-                      </div>
+                  <li key={pack.id} className="gh-glass rounded-3xl p-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="font-semibold">{pack.name}</p>
+                      <HexMark className="h-6 w-6" />
                     </div>
                     <p className="mt-4 text-3xl font-semibold tracking-tight">{formatRupees(pack.launchPrice)}</p>
-                    <p className="gh-muted text-xs">
+                    <p className="gh-muted text-sm">
                       Regular price <s>{formatRupees(pack.regularPrice)}</s>
                     </p>
+                    <p className="mt-3 text-sm font-semibold text-[#3b6e1d]">{pack.credits} Bid Credits</p>
                     <p className="gh-muted text-xs">About {formatRupees(Math.round(pack.launchPrice / pack.credits))} per credit at launch</p>
-                    <Link href={SIGNUP_DESIGNER} className="gh-btn gh-btn-outline gh-btn-xs mt-4 self-start">
-                      Join as a designer
-                    </Link>
                   </li>
                 ))}
               </ul>
               <p className="gh-muted mt-3 text-xs leading-relaxed">
                 Cost per bid: {BID_TIERS.map((t) => `${t.name} ${t.credits} credit${t.credits === 1 ? '' : 's'} (about ${t.launchRange} at launch)`).join(', ')}.
-                The exact rupee value depends on the pack you buy.{' '}
-                <Link href="/pricing" className="font-semibold text-[#12240a] underline decoration-[#86c65c] underline-offset-2">
-                  Pricing details
-                </Link>
+                The exact rupee value depends on the pack you buy.
               </p>
             </div>
-
-            <figure className="gh-holo-card rounded-3xl p-6">
-              <p className="gh-eyebrow">Why HexBridge exists</p>
-              <blockquote className="mt-3 text-[0.95rem] leading-relaxed text-[#12240a]">“{FOUNDER_STORY}”</blockquote>
-              <figcaption className="mt-4 flex items-center gap-2 text-sm font-semibold">
-                <HexMark className="h-5 w-5" /> Prem, Founder, HexBridge
-              </figcaption>
-              <Link href="/about" className="gh-more mt-3 text-sm">
-                Read our story <Arrow />
-              </Link>
-            </figure>
           </div>
         </section>
 
-        {/* CTA */}
-        <section className="px-4 pb-14 sm:px-8">
+        {/* 8. Founder story */}
+        <section aria-labelledby="founder-title" className="px-4 py-12 sm:px-8 sm:py-16">
+          <figure className="gh-holo-card relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] p-8 sm:p-12">
+            <div className="gh-orb gh-orb-small absolute -right-6 -top-6 h-28 w-28" aria-hidden="true" />
+            <p id="founder-title" className="gh-eyebrow">Why HexBridge exists</p>
+            <blockquote className="mt-4 text-xl font-medium leading-relaxed tracking-tight text-[#12240a] sm:text-2xl">
+              “{FOUNDER_STORY}”
+            </blockquote>
+            <figcaption className="mt-6 flex flex-wrap items-center justify-between gap-4">
+              <span className="flex items-center gap-2 font-semibold">
+                <HexMark className="h-6 w-6" /> Prem, Founder, HexBridge
+              </span>
+              <Link href="/about" className="gh-more text-sm">
+                Read our story <Arrow />
+              </Link>
+            </figcaption>
+          </figure>
+        </section>
+
+        {/* 9. Common questions */}
+        <section aria-labelledby="faq-title" className="px-4 pb-12 sm:px-8 sm:pb-16">
+          <div className="mx-auto max-w-5xl">
+            <SectionHead id="faq-title" eyebrow="Good to know" title="Common questions" link={{ href: '/faq', label: 'All questions' }} />
+            <div className="mt-7 space-y-3">
+              {HOME_FAQS.map(([question, answer]) => (
+                <details key={question} className="gh-faq gh-glass rounded-2xl">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold sm:px-6">
+                    {question}
+                    <span className="gh-faq-toggle" aria-hidden="true" />
+                  </summary>
+                  <p className="gh-muted px-5 pb-5 leading-relaxed sm:px-6">{answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 10. Final call to action */}
+        <section aria-labelledby="cta-title" className="px-4 pb-14 sm:px-8">
           <div className="gh-cta relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] px-6 py-14 text-center sm:py-16">
             <svg className="gh-waves" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
               <defs>
@@ -360,7 +446,7 @@ export default function Home() {
               <path d="M-50 380 C 300 300, 600 420, 1260 330" stroke="#ffffff" strokeWidth="40" fill="none" opacity="0.6" />
             </svg>
             <div className="relative">
-              <h2 className="text-3xl font-semibold tracking-tight sm:text-5xl">Ready to reimagine your home?</h2>
+              <h2 id="cta-title" className="text-3xl font-semibold tracking-tight sm:text-5xl">Ready to reimagine your home?</h2>
               <p className="gh-muted mx-auto mt-3 max-w-xl text-base sm:text-lg">
                 Post your project free and compare bids from verified designers across India.
               </p>

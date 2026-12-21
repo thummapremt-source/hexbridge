@@ -273,7 +273,7 @@ const grant = { designerId: DESIGNER, paymentId: 'pay_TEST00000001', orderId: 'o
   const copy = 'You may place another bid on this project with a different quotation. Offering multiple options may increase your chances of acceptance. Bid Credits will be deducted for each bid submitted.'
   assert.ok(bid.includes(copy))
   assert.ok(bid.indexOf('type="submit"') < bid.indexOf(copy), 'note sits below the submit button')
-  assert.match(read('app/faq/page.js'), /Can a designer bid more than once on the same project\?/)
+  assert.match(read('lib/faqs.js'), /Can a designer bid more than once on the same project\?/)
   ok('repeat-bid copy below Place Bid (exact) and FAQ answer present')
 }
 
