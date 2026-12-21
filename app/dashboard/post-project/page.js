@@ -20,6 +20,14 @@ const initialForm = {
   timeline_days: '56',
 }
 
+// Error with a short reference code shown to the user, so the team can tell
+// which step failed without browser DevTools.
+function floorPlanError(message, code) {
+  const error = new Error(message)
+  error.reference = `floor_plan_upload/${code}`
+  return error
+}
+
 export default function PostProjectPage() {
   const router = useRouter()
   const floorPlanInputRef = useRef(null)
@@ -131,14 +139,30 @@ export default function PostProjectPage() {
       const { data: { session } } = await supabase.auth.getSession()
       const uploadForm = new FormData()
       uploadForm.append('file', floorPlan)
-      const uploadResponse = await fetch('/api/floor-plan/upload', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${session?.access_token || ''}` },
-        body: uploadForm,
-      })
+      let uploadResponse
+      try {
+        uploadResponse = await fetch('/api/floor-plan/upload', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${session?.access_token || ''}` },
+          body: uploadForm,
+        })
+      } catch {
+        throw floorPlanError('We could not reach HexBridge. Please check your connection and try again.', 'network_error')
+      }
       const uploadData = await uploadResponse.json().catch(() => ({}))
       if (!uploadResponse.ok || !uploadData.path) {
-        throw new Error(uploadData.error || 'Floor plan upload failed.')
+        // Vercel rejects request bodies over about 4.5 MB before our server
+        // code runs, returning a non-JSON 413.
+        if (uploadResponse.status === 413 && !uploadData.code) {
+          throw floorPlanError(
+            'This floor plan file is too large to upload from the website. Please upload a file under 4 MB.',
+            'platform_body_too_large',
+          )
+        }
+        throw floorPlanError(
+          uploadData.error || 'Floor plan upload failed. Please try again.',
+          uploadData.code || `http_${uploadResponse.status}`,
+        )
       }
       const floorPlanUrl = uploadData.path
 
@@ -199,12 +223,17 @@ export default function PostProjectPage() {
       if (floorPlanInputRef.current) floorPlanInputRef.current.value = ''
       router.push('/dashboard/my-projects')
     } catch (err) {
-      console.error('Project creation failed:', err)
-      setError(
-        err?.code === '23514' && err?.message?.includes('projects_project_type_check')
-          ? 'Please select a valid home size and try again.'
-          : 'We could not post your project. Please review the details and try again.',
-      )
+      // Codes only in the console; never tokens or file contents.
+      console.error('Project creation failed:', err?.reference || err?.code || 'unknown')
+      if (err?.reference) {
+        setError(`${err.message} (Reference: ${err.reference})`)
+      } else {
+        setError(
+          err?.code === '23514' && err?.message?.includes('projects_project_type_check')
+            ? 'Please select a valid home size and try again.'
+            : `We could not post your project. Please review the details and try again. (Reference: project_insert/${err?.code || 'unknown'})`,
+        )
+      }
     } finally {
       setSaving(false)
     }
