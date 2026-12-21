@@ -1,6 +1,6 @@
-// Homepage visuals for a marketplace, not a design firm: no room photos or
-// room pictures. The hero shows the HexBridge "bridge" between homeowners
-// and designers; the cards use simple line icons.
+// Homepage visuals for a marketplace, not a design firm: no room photos.
+// The hero shows the HexBridge "bridge" between homeowners and designers;
+// cards use simple line icons.
 
 function Icon({ children, className = 'h-6 w-6' }) {
   return (
@@ -58,6 +58,26 @@ export function QuoteIcon(props) {
   )
 }
 
+export function CreditIcon(props) {
+  return (
+    <Icon {...props}>
+      <ellipse cx="12" cy="6" rx="7" ry="2.5" />
+      <path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6" />
+      <path d="M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4" />
+      <path d="M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4" />
+    </Icon>
+  )
+}
+
+export function MapPinIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </Icon>
+  )
+}
+
 // One line icon per kind of space a homeowner can post.
 export function SpaceIcon({ kind, className = 'h-7 w-7' }) {
   if (kind === 'living') {
@@ -107,57 +127,27 @@ export function SpaceIcon({ kind, className = 'h-7 w-7' }) {
 }
 
 // Hero: homeowners and designers joined by the HexBridge hexagon.
+// Drawn for the Forest 950 brand panel in solid palette colours. Static on
+// purpose: calm, nothing moves.
 export function BridgeVisual() {
   return (
-    <svg viewBox="0 0 480 560" aria-hidden="true" className="block h-full w-full" preserveAspectRatio="xMidYMid meet">
-      <defs>
-        <linearGradient id="gh-bv-stroke" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#bce29f" />
-          <stop offset="0.45" stopColor="#57a02b" />
-          <stop offset="0.7" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#86c65c" />
-        </linearGradient>
-        <linearGradient id="gh-bv-fill" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.85" />
-          <stop offset="0.5" stopColor="#e8f6dc" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#bce29f" stopOpacity="0.6" />
-        </linearGradient>
-        <linearGradient id="gh-bv-sheen" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#ffffff" stopOpacity="0.85" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
-        </linearGradient>
-        <radialGradient id="gh-bv-core" cx="0.4" cy="0.35" r="0.7">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.55" stopColor="#bce29f" />
-          <stop offset="1" stopColor="#3b6e1d" />
-        </radialGradient>
-        <filter id="gh-bv-blur" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="18" />
-        </filter>
-      </defs>
+    <svg viewBox="0 0 480 520" aria-hidden="true" className="block h-full w-full" preserveAspectRatio="xMidYMid meet">
+      {/* The bridge from the homeowner side (top left) to the designer side (bottom right) */}
+      <path d="M58 86 C 150 86, 170 196, 240 260 S 330 434, 422 434" fill="none" stroke="#bce29f" strokeOpacity="0.5" strokeWidth="2" strokeDasharray="1 9" strokeLinecap="round" />
 
-      {/* Soft green light behind the hexagon */}
-      <circle cx="240" cy="280" r="150" fill="#86c65c" opacity="0.35" filter="url(#gh-bv-blur)" />
+      {/* Outer hexagon */}
+      <polygon points="240,120 361.2,190 361.2,330 240,400 118.8,330 118.8,190" fill="#234512" stroke="#3b6e1d" strokeWidth="2" strokeLinejoin="round" />
+      <polygon points="240,146 338.7,203 338.7,317 240,374 141.3,317 141.3,203" fill="none" stroke="#86c65c" strokeOpacity="0.22" strokeWidth="1.5" strokeLinejoin="round" />
 
-      {/* The bridge: two curves from the homeowner side to the designer side */}
-      <path className="gh-bridge-line" d="M70 120 C 150 120, 170 230, 240 280 S 330 440, 410 440" fill="none" stroke="url(#gh-bv-stroke)" strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" />
-      <path d="M60 150 C 140 160, 180 250, 240 280 S 320 420, 420 410" fill="none" stroke="url(#gh-bv-stroke)" strokeWidth="1.5" opacity="0.6" />
+      {/* Inner hexagon: the HexBridge mark */}
+      <polygon points="240,186 304.1,223 304.1,297 240,334 175.9,297 175.9,223" fill="none" stroke="#86c65c" strokeWidth="9" strokeLinejoin="round" />
+      <polygon points="240,222 272.9,241 272.9,279 240,298 207.1,279 207.1,241" fill="#bce29f" />
 
-      {/* Outer glass hexagon */}
-      <polygon points="240,120 378.6,200 378.6,360 240,440 101.4,360 101.4,200" fill="url(#gh-bv-fill)" stroke="url(#gh-bv-stroke)" strokeWidth="3" strokeLinejoin="round" />
-      <polygon points="240,140 361.2,210 361.2,350 240,420 118.8,350 118.8,210" fill="none" stroke="#ffffff" strokeOpacity="0.8" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M118 214 L240 142 L300 177" stroke="url(#gh-bv-sheen)" strokeWidth="6" strokeLinecap="round" fill="none" />
-
-      {/* Inner hexagon (the HexBridge mark) */}
-      <polygon points="240,200 309.3,240 309.3,320 240,360 170.7,320 170.7,240" fill="none" stroke="url(#gh-bv-stroke)" strokeWidth="10" strokeLinejoin="round" />
-      <polygon points="240,236 278.1,258 278.1,302 240,324 201.9,302 201.9,258" fill="url(#gh-bv-core)" opacity="0.85" />
-
-      {/* End points of the bridge */}
-      <circle cx="70" cy="120" r="7" fill="#57a02b" />
-      <circle cx="70" cy="120" r="14" fill="none" stroke="#57a02b" strokeOpacity="0.35" strokeWidth="2" />
-      <circle cx="410" cy="440" r="7" fill="#3b6e1d" />
-      <circle cx="410" cy="440" r="14" fill="none" stroke="#3b6e1d" strokeOpacity="0.35" strokeWidth="2" />
+      {/* End points */}
+      <circle cx="58" cy="86" r="7" fill="#86c65c" />
+      <circle cx="58" cy="86" r="15" fill="none" stroke="#86c65c" strokeOpacity="0.35" strokeWidth="2" />
+      <circle cx="422" cy="434" r="7" fill="#86c65c" />
+      <circle cx="422" cy="434" r="15" fill="none" stroke="#86c65c" strokeOpacity="0.35" strokeWidth="2" />
     </svg>
   )
 }

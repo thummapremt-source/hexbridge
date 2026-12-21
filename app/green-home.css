@@ -1,269 +1,251 @@
-/* Green holographic homepage (mood 19 layout). Only homepage markup uses
-   these gh-* classes, so the dashboard, auth, payments and other public
-   pages are not affected.
-   Palette: bg #e8f6dc, text #12240a, accents #3b6e1d #57a02b #86c65c #bce29f,
-   black primary buttons. */
+/* HexBridge homepage design system: bold, calm, trustworthy.
+   Only homepage markup uses these gh-* classes, so the dashboard, auth,
+   payments and other public pages are not affected.
+
+   Palette (exact HEX from the reference) and the job each colour does:
+     #12240A  Forest 950  brand anchor: logo, navigation, headings, primary
+                          buttons, the hero brand panel, designer card, footer
+     #234512  Forest 900  primary hover, raised surfaces on dark
+     #3B6E1D  Green 700   secondary: links, icons, labels, active states
+                          (6.0:1 on white, passes WCAG AA for text)
+     #57A02B  Green 500   interaction: focus ring, checks, hover borders
+                          (never used for text on light backgrounds)
+     #86C65C  Green 300   accent on dark surfaces only
+     #BCE29F  Green 200   tinted borders, badges, selected states
+     #E8F6DC  Green 50    subtle section backgrounds and icon tiles
+   Neutrals: warm white #FAFAF6 page, white #FFFFFF cards.
+   Proportion: ~70% warm white/white, ~15% Green 50, ~10% Forest, ~5% mid greens.
+   No gradients, no neon, no looping animation. */
 
 /* In the components layer so Tailwind utilities such as `hidden` still win. */
 @layer components {
   :root {
-    --gh-bg: #e8f6dc;
-    --gh-ink: #12240a;
-    --gh-body: #24361a;
-    --gh-muted: #4d6340;
+    --gh-950: #12240a;
+    --gh-900: #234512;
     --gh-700: #3b6e1d;
     --gh-500: #57a02b;
     --gh-300: #86c65c;
     --gh-200: #bce29f;
-    --gh-black: #050805;
+    --gh-50: #e8f6dc;
+    --gh-paper: #fafaf6;
+    --gh-text: #2b3826;
+    --gh-muted: #55634d;
+    --gh-line: #e3e8dc;
+    --gh-radius: 12px;
+    --gh-radius-sm: 10px;
+    --gh-shadow: 0 1px 2px rgba(18, 36, 10, 0.05), 0 8px 24px -16px rgba(18, 36, 10, 0.22);
   }
 
-  /* Header and footer */
-  .gh-header {
-    background: rgba(247, 252, 242, 0.72);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.8);
-    box-shadow: 0 1px 0 rgba(18, 36, 10, 0.05);
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
-    backdrop-filter: blur(18px) saturate(150%);
+  /* Typography */
+  .gh-shell {
+    font-family: var(--gh-font-body), system-ui, sans-serif;
+    background: var(--gh-paper);
+    color: var(--gh-text);
+    -webkit-font-smoothing: antialiased;
   }
 
-  .gh-footer {
-    background: rgba(255, 255, 255, 0.5);
-    border-top: 1px solid rgba(255, 255, 255, 0.85);
+  .gh-shell h1,
+  .gh-shell h2,
+  .gh-shell h3,
+  .gh-display {
+    font-family: var(--gh-font-display), var(--gh-font-body), system-ui, sans-serif;
+    color: var(--gh-950);
+    letter-spacing: -0.025em;
   }
 
-  /* Buttons */
-  .gh-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.55rem;
-    border-radius: 999px;
-    font-weight: 600;
-    line-height: 1.2;
-    white-space: nowrap;
-    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .gh-btn:focus-visible,
-  .gh-more:focus-visible,
-  .gh-space:focus-visible {
-    outline: 3px solid rgba(87, 160, 43, 0.6);
-    outline-offset: 3px;
-  }
-
-  .gh-btn-sm { min-height: 2.6rem; padding: 0.55rem 1.1rem; font-size: 0.9rem; }
-  .gh-btn-lg { min-height: 3.4rem; padding: 0.9rem 1.6rem; font-size: 1.05rem; }
-  .gh-btn-xs { min-height: 2.1rem; padding: 0.35rem 0.9rem; font-size: 0.8rem; }
-  .gh-btn-outline:not(.gh-btn-xs) { min-height: 2.6rem; padding: 0.55rem 1.1rem; font-size: 0.95rem; }
-
-  .gh-btn-dark {
-    background: var(--gh-black);
-    color: #ffffff;
-    box-shadow: 0 14px 30px -14px rgba(18, 36, 10, 0.65);
-  }
-
-  .gh-btn-dark:hover { background: #000000; transform: translateY(-1px); }
-
-  .gh-btn-outline {
-    color: var(--gh-ink);
-    background: rgba(255, 255, 255, 0.55);
-    border: 1px solid rgba(18, 36, 10, 0.22);
-  }
-
-  .gh-btn-outline:hover { background: #ffffff; border-color: var(--gh-700); }
-
-  .gh-btn-glass {
-    color: var(--gh-ink);
-    background: rgba(255, 255, 255, 0.62);
-    border: 1px solid rgba(255, 255, 255, 0.95);
-    box-shadow: inset 0 1px 0 #ffffff, 0 10px 30px -18px rgba(35, 69, 18, 0.4);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-  }
-
-  .gh-btn-glass:hover { background: rgba(255, 255, 255, 0.92); transform: translateY(-1px); }
-
-  .gh-ring-icon {
-    display: inline-flex;
-    height: 1.75rem;
-    width: 1.75rem;
-    align-items: center;
-    justify-content: center;
-    border-radius: 999px;
-    border: 1.5px solid currentColor;
-    color: var(--gh-ink);
-  }
-
-  .gh-more {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-weight: 600;
-    color: var(--gh-ink);
-  }
-
-  .gh-more:hover { color: var(--gh-700); }
-
-  /* Page */
-  .gh-home {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    color: var(--gh-ink);
-  }
-
-  /* Pearl-green holographic wash with soft light streaks. */
-  .gh-home::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    background:
-      linear-gradient(118deg, transparent 52%, rgba(255, 255, 255, 0.55) 60%, transparent 68%),
-      linear-gradient(128deg, transparent 70%, rgba(255, 255, 255, 0.4) 76%, transparent 82%),
-      radial-gradient(52rem 34rem at 92% 0%, rgba(134, 198, 92, 0.38), transparent 62%),
-      radial-gradient(44rem 30rem at -6% 10%, rgba(255, 255, 255, 0.75), transparent 60%),
-      radial-gradient(40rem 28rem at 60% 42%, rgba(188, 226, 159, 0.5), transparent 62%),
-      radial-gradient(40rem 30rem at 6% 78%, rgba(188, 226, 159, 0.6), transparent 62%),
-      linear-gradient(180deg, #f3faec 0%, var(--gh-bg) 40%, #e4f3d6 100%);
-    background-size: 100% 1400px, 100% 1400px, auto, auto, auto, auto, auto;
-    background-repeat: no-repeat;
-  }
+  .gh-on-dark h1,
+  .gh-on-dark h2,
+  .gh-on-dark h3 { color: #ffffff; }
 
   .gh-muted { color: var(--gh-muted); }
 
   .gh-eyebrow {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--gh-700);
   }
 
-  .gh-chip {
+  .gh-on-dark .gh-eyebrow { color: var(--gh-300); }
+
+  /* Header and footer */
+  .gh-header {
+    background: rgba(250, 250, 246, 0.95);
+    border-bottom: 1px solid var(--gh-line);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .gh-nav-link { color: var(--gh-950); opacity: 0.78; transition: opacity 0.15s ease; }
+  .gh-nav-link:hover { opacity: 1; }
+
+  .gh-footer { background: var(--gh-950); color: var(--gh-200); }
+  .gh-footer a { transition: color 0.15s ease; }
+  .gh-footer a:hover { color: #ffffff; }
+
+  /* Buttons: one clear primary per view, always Forest 950 on light. */
+  .gh-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--gh-radius-sm);
+    border: 1px solid transparent;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .gh-btn:focus-visible,
+  .gh-more:focus-visible,
+  .gh-space:focus-visible,
+  .gh-nav-link:focus-visible,
+  .gh-faq summary:focus-visible {
+    outline: 2px solid var(--gh-500);
+    outline-offset: 3px;
+    border-radius: var(--gh-radius-sm);
+  }
+
+  .gh-on-dark .gh-btn:focus-visible,
+  .gh-on-dark .gh-more:focus-visible { outline-color: var(--gh-300); }
+
+  .gh-btn-sm { min-height: 2.75rem; padding: 0.6rem 1.1rem; font-size: 0.9rem; }
+  .gh-btn-lg { min-height: 3.25rem; padding: 0.85rem 1.5rem; font-size: 1rem; }
+
+  .gh-btn-primary { background: var(--gh-950); color: #ffffff; }
+  .gh-btn-primary:hover { background: var(--gh-900); }
+
+  .gh-btn-secondary { background: #ffffff; color: var(--gh-950); border-color: #cfd8c6; }
+  .gh-btn-secondary:hover { border-color: var(--gh-700); }
+
+  /* On dark: light button so the action still stands out. */
+  .gh-btn-light { background: #ffffff; color: var(--gh-950); }
+  .gh-btn-light:hover { background: var(--gh-50); }
+
+  .gh-btn-ghost { background: transparent; color: #ffffff; border-color: rgba(188, 226, 159, 0.45); }
+  .gh-btn-ghost:hover { border-color: var(--gh-200); }
+
+  .gh-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    font-weight: 600;
+    color: var(--gh-700);
+    text-underline-offset: 4px;
+  }
+
+  .gh-more:hover { text-decoration: underline; }
+  .gh-on-dark .gh-more { color: var(--gh-200); }
+
+  /* Surfaces */
+  .gh-section-tint { background: var(--gh-50); }
+  .gh-section-white { background: #ffffff; border-block: 1px solid var(--gh-line); }
+
+  .gh-card {
+    background: #ffffff;
+    border: 1px solid var(--gh-line);
+    border-radius: var(--gh-radius);
+    box-shadow: var(--gh-shadow);
+  }
+
+  .gh-card-dark {
+    background: var(--gh-950);
+    color: var(--gh-200);
+    border-radius: var(--gh-radius);
+  }
+
+  .gh-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
     border-radius: 999px;
-    padding: 0.5rem 1rem 0.5rem 0.6rem;
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: var(--gh-body);
-    background: rgba(255, 255, 255, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.95);
-    box-shadow: 0 6px 20px -12px rgba(35, 69, 18, 0.35);
+    padding: 0.35rem 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--gh-900);
+    background: var(--gh-50);
+    border: 1px solid var(--gh-200);
   }
 
-  /* Small holographic bead used in chips and cards. */
-  .gh-orb-dot {
-    display: inline-block;
-    height: 1.1rem;
-    width: 1.1rem;
-    flex-shrink: 0;
-    border-radius: 999px;
-    background:
-      radial-gradient(circle at 32% 30%, #ffffff 0 18%, transparent 42%),
-      conic-gradient(from 200deg, var(--gh-200), var(--gh-500), #f4fbe9, var(--gh-300), var(--gh-700), var(--gh-200));
-    box-shadow: 0 2px 6px rgba(35, 69, 18, 0.3);
-  }
-
-  .gh-orb-dot-lg { height: 2rem; width: 2rem; }
-
-  /* Iridescent green headline. A faint outline keeps the light parts readable. */
-  .gh-holo-text {
-    background: linear-gradient(100deg, #2b5216 0%, var(--gh-500) 18%, #a9d98a 32%, var(--gh-700) 46%, var(--gh-300) 60%, #2b5216 76%, var(--gh-500) 90%, #2b5216 100%);
-    background-size: 240% auto;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    -webkit-text-stroke: 1px rgba(35, 69, 18, 0.18);
-    animation: gh-sheen 12s ease-in-out infinite alternate;
-  }
-
-  @keyframes gh-sheen {
-    from { background-position: 0% center; }
-    to { background-position: 100% center; }
-  }
-
-  /* Big holographic glass sphere beside the arch. */
-  .gh-orb {
-    border-radius: 999px;
-    background:
-      radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.95) 0 6%, rgba(255, 255, 255, 0) 22%),
-      radial-gradient(circle at 72% 30%, rgba(188, 226, 159, 0.8), transparent 46%),
-      radial-gradient(circle at 28% 74%, rgba(134, 198, 92, 0.55), transparent 50%),
-      radial-gradient(circle at 76% 80%, rgba(87, 160, 43, 0.5), transparent 44%),
-      radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.3) 0, rgba(232, 246, 220, 0.55) 62%, rgba(255, 255, 255, 0.85) 69%, rgba(188, 226, 159, 0.35) 72%);
-    box-shadow:
-      inset -24px -34px 60px rgba(59, 110, 29, 0.28),
-      inset 22px 22px 50px rgba(255, 255, 255, 0.85),
-      0 40px 80px -30px rgba(35, 69, 18, 0.4);
-    opacity: 0.9;
-    -webkit-backdrop-filter: blur(3px);
-    backdrop-filter: blur(3px);
-    animation: gh-drift 14s ease-in-out infinite alternate;
-  }
-
-  @keyframes gh-drift {
-    from { transform: translate(0, 0) rotate(0deg); }
-    to { transform: translate(-6px, 10px) rotate(25deg); }
-  }
-
-  .gh-halo {
-    position: absolute;
-    border-radius: 999px;
-    background: var(--gh-300);
-    filter: blur(60px);
-    opacity: 0.45;
-    pointer-events: none;
-    z-index: -1;
-  }
-
-
-  .gh-glass {
-    background: rgba(255, 255, 255, 0.62);
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.95),
-      0 24px 60px -28px rgba(35, 69, 18, 0.35),
-      0 2px 8px -2px rgba(18, 36, 10, 0.06);
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
-    backdrop-filter: blur(18px) saturate(150%);
-  }
-
-  .gh-bar {
-    display: block;
-    height: 0.3rem;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--gh-700), var(--gh-300) 55%, rgba(18, 36, 10, 0.08) 55%);
-  }
+  .gh-dot { height: 0.45rem; width: 0.45rem; border-radius: 999px; background: var(--gh-500); flex-shrink: 0; }
 
   .gh-icon-tile {
     display: inline-flex;
-    height: 2.6rem;
-    width: 2.6rem;
+    height: 2.75rem;
+    width: 2.75rem;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border-radius: 0.9rem;
-    background: linear-gradient(135deg, #ffffff, var(--gh-bg));
-    border: 1px solid rgba(255, 255, 255, 0.95);
-    box-shadow: 0 6px 16px -8px rgba(35, 69, 18, 0.35);
+    border-radius: var(--gh-radius-sm);
+    color: var(--gh-700);
+    background: var(--gh-50);
   }
 
-  .gh-float { animation: gh-float 7s ease-in-out infinite; }
-  .gh-float-late { animation: gh-float 7s ease-in-out 1.5s infinite; }
+  .gh-on-dark .gh-icon-tile,
+  .gh-card-dark .gh-icon-tile { color: var(--gh-950); background: var(--gh-300); }
 
-  @keyframes gh-float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-8px); }
+  /* Hero brand panel: solid Forest 950 with a faint hexagon grid. */
+  .gh-brand-panel {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 16px;
+    background: var(--gh-950);
   }
 
-  .gh-strip {
-    background: rgba(255, 255, 255, 0.45);
-    border-top: 1px solid rgba(255, 255, 255, 0.85);
-    border-bottom: 1px solid rgba(18, 36, 10, 0.06);
+  .gh-brand-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0 56 16v32L28 64 0 48V16Z M28 64v33' fill='none' stroke='%23bce29f' stroke-width='1'/%3E%3C/svg%3E");
+    background-size: 56px 97px;
+  }
+
+  .gh-node {
+    position: absolute;
+    width: 13rem;
+    border-radius: var(--gh-radius-sm);
+    padding: 0.85rem 1rem;
+    background: var(--gh-900);
+    border: 1px solid rgba(134, 198, 92, 0.3);
+  }
+
+  @media (max-width: 639px) {
+    .gh-node { width: 11.25rem; padding: 0.75rem 0.85rem; }
+  }
+
+  .gh-node-title { display: flex; align-items: center; gap: 0.55rem; font-weight: 600; color: #ffffff; font-size: 0.95rem; }
+  .gh-node-body { margin-top: 0.35rem; font-size: 0.82rem; line-height: 1.45; color: var(--gh-200); }
+
+  .gh-node-icon {
+    display: inline-flex;
+    height: 1.75rem;
+    width: 1.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    color: var(--gh-950);
+    background: var(--gh-300);
+  }
+
+  /* Steps */
+  .gh-step-number {
+    display: inline-flex;
+    height: 2.25rem;
+    width: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #ffffff;
+    background: var(--gh-950);
   }
 
   /* Spaces */
@@ -272,72 +254,34 @@
   .gh-scroll > li { scroll-snap-align: start; }
 
   .gh-space {
-    overflow: hidden;
-    border-radius: 1.25rem;
-    background: rgba(255, 255, 255, 0.7);
-    border: 1px solid rgba(255, 255, 255, 0.95);
-    box-shadow: 0 20px 50px -30px rgba(35, 69, 18, 0.45);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    background: #ffffff;
+    border: 1px solid var(--gh-line);
+    border-radius: var(--gh-radius);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
 
-  .gh-space:hover { transform: translateY(-3px); box-shadow: 0 26px 60px -30px rgba(35, 69, 18, 0.55); }
+  .gh-space:hover { border-color: var(--gh-500); box-shadow: var(--gh-shadow); }
 
-  .gh-space-icon {
-    display: inline-flex;
-    height: 3.25rem;
-    width: 3.25rem;
-    align-items: center;
-    justify-content: center;
-    border-radius: 1rem;
-    color: var(--gh-700);
-    background:
-      linear-gradient(#ffffff, var(--gh-bg)) padding-box,
-      linear-gradient(135deg, var(--gh-200), var(--gh-500), #ffffff, var(--gh-300)) border-box;
-    border: 1.5px solid transparent;
-    box-shadow: 0 10px 24px -14px rgba(35, 69, 18, 0.5);
-  }
+  .gh-space-arrow { color: var(--gh-700); transition: transform 0.15s ease; }
+  .gh-space:hover .gh-space-arrow { transform: translateX(2px); }
 
-  .gh-brief { min-height: 11rem; }
+  /* Pricing */
+  .gh-pack-credits { color: var(--gh-700); }
 
-  .gh-orb-small { opacity: 0.75; animation-duration: 18s; }
-
-  /* The dashed bridge line drifts slowly from homeowners to designers. */
-  .gh-bridge-line { animation: gh-bridge 6s linear infinite; }
-
-  @keyframes gh-bridge {
-    to { stroke-dashoffset: -48; }
-  }
-
-  /* Choose-your-path cards */
-  .gh-path {
-    border: 1px solid transparent;
-    box-shadow: 0 30px 70px -40px rgba(35, 69, 18, 0.5);
-  }
-
-  .gh-path-homeowner {
-    background:
-      linear-gradient(150deg, rgba(255, 255, 255, 0.92), rgba(232, 246, 220, 0.85)) padding-box,
-      linear-gradient(120deg, var(--gh-200), var(--gh-500), #ffffff, var(--gh-300)) border-box;
-  }
-
-  .gh-path-designer {
-    background:
-      linear-gradient(150deg, rgba(232, 246, 220, 0.9), rgba(188, 226, 159, 0.55)) padding-box,
-      linear-gradient(120deg, #ffffff, var(--gh-300), var(--gh-700), var(--gh-200)) border-box;
-  }
+  /* Founder note */
+  .gh-quote { border-left: 3px solid var(--gh-500); }
 
   /* FAQ accordion (native details/summary, no script) */
+  .gh-faq { border-bottom: 1px solid var(--gh-line); }
+  .gh-faq:first-child { border-top: 1px solid var(--gh-line); }
   .gh-faq summary::-webkit-details-marker { display: none; }
-  .gh-faq summary { min-height: 3.5rem; }
-  .gh-faq summary:focus-visible { outline: 3px solid rgba(87, 160, 43, 0.6); outline-offset: 2px; border-radius: 1rem; }
+  .gh-faq summary { min-height: 3.75rem; }
 
   .gh-faq-toggle {
     position: relative;
-    height: 1.75rem;
-    width: 1.75rem;
+    height: 1.5rem;
+    width: 1.5rem;
     flex-shrink: 0;
-    border-radius: 999px;
-    border: 1.5px solid var(--gh-700);
   }
 
   .gh-faq-toggle::before,
@@ -346,73 +290,23 @@
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 0.7rem;
-    height: 1.5px;
-    background: var(--gh-700);
+    width: 0.8rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--gh-950);
     transform: translate(-50%, -50%);
-    transition: transform 0.2s ease;
   }
 
   .gh-faq-toggle::after { transform: translate(-50%, -50%) rotate(90deg); }
-  .gh-faq[open] .gh-faq-toggle::after { transform: translate(-50%, -50%) rotate(0deg); }
+  .gh-faq[open] .gh-faq-toggle::after { display: none; }
 
-  /* Steps band */
-  .gh-band {
-    background:
-      radial-gradient(40rem 20rem at 10% 50%, rgba(255, 255, 255, 0.7), transparent 70%),
-      radial-gradient(36rem 22rem at 90% 30%, rgba(134, 198, 92, 0.28), transparent 70%),
-      linear-gradient(120deg, rgba(188, 226, 159, 0.45), rgba(255, 255, 255, 0.35) 50%, rgba(188, 226, 159, 0.45));
-    border-top: 1px solid rgba(255, 255, 255, 0.8);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.8);
-  }
+  /* Final call to action (joins the dark footer) */
+  .gh-cta { background: var(--gh-950); color: var(--gh-200); }
+  .gh-cta-rule { border-color: rgba(188, 226, 159, 0.16); }
 
-  .gh-step-number {
-    position: absolute;
-    left: 1.1rem;
-    top: 0.6rem;
-    font-size: 2rem;
-    font-weight: 300;
-    line-height: 1;
-    color: rgba(59, 110, 29, 0.32);
-  }
-
-  /* Brief cards */
-
-
-
-  /* Founder card with a holographic edge */
-  .gh-holo-card {
-    border: 1px solid transparent;
-    background:
-      linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(232, 246, 220, 0.86)) padding-box,
-      linear-gradient(120deg, var(--gh-200), var(--gh-500), #ffffff, var(--gh-300)) border-box;
-    box-shadow: 0 30px 70px -36px rgba(35, 69, 18, 0.45);
-  }
-
-  /* CTA with holographic waves */
-  .gh-cta {
-    background: linear-gradient(120deg, #f4fbec, var(--gh-200) 45%, #f7fcf1 70%, var(--gh-200));
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    box-shadow: 0 40px 90px -50px rgba(35, 69, 18, 0.55);
-  }
-
-  .gh-waves {
-    position: absolute;
-    inset: 0;
-    height: 100%;
-    width: 100%;
-    filter: blur(16px);
-    pointer-events: none;
-  }
-
-  /* Phones: lighter blur and fewer moving parts keep scrolling smooth. */
-  @media (max-width: 639px) {
-    .gh-glass,
-    .gh-header {
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
-    }
-    .gh-orb { animation: none; }
-    .gh-waves { filter: blur(10px); }
+  @media (prefers-reduced-motion: reduce) {
+    .gh-btn,
+    .gh-space,
+    .gh-space-arrow { transition: none; }
   }
 }
