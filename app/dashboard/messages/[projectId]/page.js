@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../../lib/supabaseClient'
 import { useParams, useRouter } from 'next/navigation'
 import Sidebar from '../../../../components/Sidebar'
-import { messageSendError } from '../../../../lib/conversations'
+import { messageLoadError, messageSendError } from '../../../../lib/conversations'
 
 const formatDateTime = (date) => new Date(date).toLocaleString('en-IN', {
   day: 'numeric',
@@ -34,6 +34,7 @@ export default function ChatPage() {
       .eq('project_id', projectId)
       .or(`sender_id.eq.${currentUserId},receiver_id.eq.${currentUserId}`)
       .order('created_at', { ascending: true })
+      .abortSignal(AbortSignal.timeout(15000))
 
     if (messagesError) throw messagesError
 
@@ -97,8 +98,9 @@ export default function ChatPage() {
           : acceptedBid.designer_id)
         await loadMessages(currentUser.id)
       } catch (loadError) {
-        console.error('Error loading chat:', loadError)
-        setError('Unable to load this conversation. Please try again.')
+        const info = messageLoadError(loadError)
+        console.warn('[messages] chat load failed', info.code)
+        setError(`${info.message} (Reference: message_load/${info.code})`)
       } finally {
         setLoading(false)
       }
@@ -166,6 +168,23 @@ export default function ChatPage() {
         <div className="bg-white rounded-2xl shadow-xl p-8 text-center max-w-lg">
           <h1 className="text-2xl font-bold text-[#1a2a3a]">Access denied</h1>
           <p className="text-gray-600 mt-2">Messages are available only to participants in accepted projects.</p>
+          <button
+            onClick={() => router.push('/dashboard/messages')}
+            className="mt-4 bg-[#d4a843] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#c49a3a] transition"
+          >
+            Back to Messages
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (!project) {
+    return (
+      <div className="min-h-screen bg-gray-100 p-6 flex items-center justify-center">
+        <div className="bg-white rounded-2xl shadow-xl p-8 text-center max-w-lg">
+          <h1 className="text-2xl font-bold text-[#1a2a3a]">Conversation unavailable</h1>
+          <p className="text-gray-600 mt-2">{error || 'We could not load this conversation. Please try again.'}</p>
           <button
             onClick={() => router.push('/dashboard/messages')}
             className="mt-4 bg-[#d4a843] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#c49a3a] transition"

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabaseClient'
 import { useRouter } from 'next/navigation'
 import Sidebar from '../../../components/Sidebar'
-import { buildConversations } from '../../../lib/conversations'
+import { buildConversations, messageLoadError } from '../../../lib/conversations'
 
 const formatDate = (date) => new Date(date).toLocaleDateString('en-IN', {
   day: 'numeric',
@@ -17,6 +17,7 @@ export default function MessagesPage() {
   const [conversations, setConversations] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
 
   useEffect(() => {
     async function loadConversations() {
@@ -57,14 +58,22 @@ export default function MessagesPage() {
             .select('id, project_id, sender_id, receiver_id, message, is_read, created_at')
             .in('project_id', projectIds)
             .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
-            .order('created_at', { ascending: false }),
+            .order('created_at', { ascending: false })
+            .abortSignal(AbortSignal.timeout(15000)),
           supabase.rpc('get_conversation_counterparts', { p_project_ids: projectIds }),
         ])
 
-        if (messagesError) console.warn('[messages] list lookup failed', messagesError?.code || '')
+        if (messagesError) {
+          // Conversations still come from accepted bids; only the message
+          // previews are missing, so say so instead of "No messages yet".
+          const info = messageLoadError(messagesError)
+          console.warn('[messages] list lookup failed', info.code)
+          setNotice(`${info.message} (Reference: message_load/${info.code})`)
+        }
         if (counterpartsError) console.warn('[messages] names lookup failed', counterpartsError?.code || '')
 
         setConversations(buildConversations({
+          messagesUnavailable: Boolean(messagesError),
           userId: user.id,
           acceptedBids: mine,
           messages: messages || [],
@@ -97,6 +106,7 @@ export default function MessagesPage() {
           <h1 className="mb-6 text-3xl font-bold text-[#1a2a3a]">Messages</h1>
 
           {error && <div className="rounded-2xl bg-white p-6 text-red-500 shadow-xl">{error}</div>}
+          {notice && <div className="mb-5 rounded-2xl bg-white p-4 text-sm text-red-600 shadow">{notice}</div>}
 
           {!error && conversations.length === 0 && (
             <div className="rounded-2xl bg-white p-6 text-center text-gray-600 shadow-xl">
@@ -126,7 +136,9 @@ export default function MessagesPage() {
                 <p className="mt-4 line-clamp-2 break-words text-gray-600">
                   {conversation.latestMessage
                     ? conversation.latestMessage.message
-                    : 'Bid accepted. No messages yet. Tap to start the conversation.'}
+                    : conversation.messagesUnavailable
+                      ? 'Open the conversation to view messages.'
+                      : 'Bid accepted. No messages yet. Tap to start the conversation.'}
                 </p>
                 {conversation.unreadCount > 0 && (
                   <span className="mt-3 inline-block text-sm font-bold text-[#d4a843]">
