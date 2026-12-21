@@ -1,39 +1,43 @@
-/* HexBridge homepage design system: bold, calm, trustworthy.
+/* HexBridge homepage design system: bold, calm, trustworthy. "Blueberry".
    Only homepage markup uses these gh-* classes, so the dashboard, auth,
    payments and other public pages are not affected.
 
-   Palette (exact HEX from the reference) and the job each colour does:
-     #12240A  Forest 950  brand anchor: logo, navigation, headings, primary
-                          buttons, the hexagon in the hero, designer card, footer
-     #234512  Forest 900  primary hover, raised surfaces on dark
-     #3B6E1D  Green 700   secondary: links, icons, labels, active states
-                          (6.0:1 on white, passes WCAG AA for text)
-     #57A02B  Green 500   interaction: focus ring, checks, hover borders
-                          (never used for text on light backgrounds)
-     #86C65C  Green 300   accent on dark surfaces only
-     #BCE29F  Green 200   tinted borders, badges, selected states
-     #E8F6DC  Green 50    subtle section backgrounds and icon tiles
-   Neutrals: warm white #FAFAF6 page, white #FFFFFF cards.
-   Proportion: ~70% warm white/white, ~15% Green 50, ~10% Forest, ~5% mid greens.
-   No gradients, no neon, no looping animation. */
+   Brand colour: Astronaut #263A66 (from Prem's reference). A small leaf
+   green, taken from the same blueberry photo, marks ticks and accents.
+     #263A66  Astronaut   brand anchor: logo, headings, primary buttons,
+                          hero hexagon, designer card, CTA and footer
+                          (11:1 on white)
+     #1B2A4D  Navy 900    primary hover
+     #3B5791  Navy 700    links, labels, icons, active states (7:1 on white)
+     #5B78B8  Navy 500    focus ring, hover borders
+     #9DB0DA  Navy 300    accent text on navy surfaces
+     #C9D4EE  Navy 200    tinted borders, badges
+     #EEF2FB  Navy 50     section backgrounds and icon tiles
+     #4F9A2A  Leaf        ticks, dots, quote rule (3.5:1, icons only)
+     #86C65C  Leaf light  ticks and accents on navy
+   Neutrals: cool off-white #F8F9FC page, white #FFFFFF cards.
+   Proportion: ~70% off-white/white, ~15% Navy 50, ~10% Astronaut,
+   ~5% mid navy and leaf. No gradients, no neon, no looping animation. */
 
 /* In the components layer so Tailwind utilities such as `hidden` still win. */
 @layer components {
   :root {
-    --gh-950: #12240a;
-    --gh-900: #234512;
-    --gh-700: #3b6e1d;
-    --gh-500: #57a02b;
-    --gh-300: #86c65c;
-    --gh-200: #bce29f;
-    --gh-50: #e8f6dc;
-    --gh-paper: #fafaf6;
-    --gh-text: #2b3826;
-    --gh-muted: #55634d;
-    --gh-line: #e3e8dc;
+    --gh-950: #263a66;
+    --gh-900: #1b2a4d;
+    --gh-700: #3b5791;
+    --gh-500: #5b78b8;
+    --gh-300: #9db0da;
+    --gh-200: #c9d4ee;
+    --gh-50: #eef2fb;
+    --gh-leaf: #4f9a2a;
+    --gh-leaf-300: #86c65c;
+    --gh-paper: #f8f9fc;
+    --gh-text: #2a3247;
+    --gh-muted: #56607a;
+    --gh-line: #e2e6ef;
     --gh-radius: 12px;
     --gh-radius-sm: 10px;
-    --gh-shadow: 0 1px 2px rgba(18, 36, 10, 0.05), 0 8px 24px -16px rgba(18, 36, 10, 0.22);
+    --gh-shadow: 0 1px 2px rgba(20, 31, 58, 0.05), 0 8px 24px -16px rgba(20, 31, 58, 0.24);
   }
 
   /* Typography */
@@ -71,7 +75,7 @@
 
   /* Header and footer */
   .gh-header {
-    background: rgba(250, 250, 246, 0.95);
+    background: rgba(248, 249, 252, 0.95);
     border-bottom: 1px solid var(--gh-line);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
@@ -117,14 +121,14 @@
   .gh-btn-primary { background: var(--gh-950); color: #ffffff; }
   .gh-btn-primary:hover { background: var(--gh-900); }
 
-  .gh-btn-secondary { background: #ffffff; color: var(--gh-950); border-color: #cfd8c6; }
+  .gh-btn-secondary { background: #ffffff; color: var(--gh-950); border-color: #cdd4e3; }
   .gh-btn-secondary:hover { border-color: var(--gh-700); }
 
   /* On dark: light button so the action still stands out. */
   .gh-btn-light { background: #ffffff; color: var(--gh-950); }
   .gh-btn-light:hover { background: var(--gh-50); }
 
-  .gh-btn-ghost { background: transparent; color: #ffffff; border-color: rgba(188, 226, 159, 0.45); }
+  .gh-btn-ghost { background: transparent; color: #ffffff; border-color: rgba(201, 212, 238, 0.45); }
   .gh-btn-ghost:hover { border-color: var(--gh-200); }
 
   .gh-more {
@@ -170,7 +174,7 @@
     border: 1px solid var(--gh-200);
   }
 
-  .gh-dot { height: 0.45rem; width: 0.45rem; border-radius: 999px; background: var(--gh-500); flex-shrink: 0; }
+  .gh-dot { height: 0.45rem; width: 0.45rem; border-radius: 999px; background: var(--gh-leaf); flex-shrink: 0; }
 
   .gh-icon-tile {
     display: inline-flex;
@@ -252,7 +256,7 @@
   .gh-pack-credits { color: var(--gh-700); }
 
   /* Founder note */
-  .gh-quote { border-left: 3px solid var(--gh-500); }
+  .gh-quote { border-left: 3px solid var(--gh-leaf); }
 
   /* FAQ accordion (native details/summary, no script) */
   .gh-faq { border-bottom: 1px solid var(--gh-line); }
@@ -285,7 +289,29 @@
 
   /* Final call to action (joins the dark footer) */
   .gh-cta { background: var(--gh-950); color: var(--gh-200); }
-  .gh-cta-rule { border-color: rgba(188, 226, 159, 0.16); }
+  .gh-cta-rule { border-color: rgba(201, 212, 238, 0.16); }
+
+  /* Keep the homepage's own surfaces when sitewide preview colour rules in
+     globals.css target generic selectors (header, footer, the first section,
+     text-white). Important declarations in this earlier layer win over
+     later-layer and unlayered ones, so only these three surfaces are pinned. */
+  .gh-header {
+    background: rgba(248, 249, 252, 0.95) !important;
+  }
+
+  .gh-footer {
+    background: var(--gh-950) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .gh-hero {
+    background: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .gh-logo-on-dark { color: #ffffff; }
 
   @media (prefers-reduced-motion: reduce) {
     .gh-btn,

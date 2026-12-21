@@ -40,8 +40,8 @@ export function Arrow({ className = 'h-4 w-4' }) {
 
 // The HexBridge mark in solid brand colours.
 export function HexMark({ className = 'h-8 w-8', tone = 'light' }) {
-  const outer = tone === 'dark' ? '#86c65c' : '#12240a'
-  const inner = tone === 'dark' ? '#bce29f' : '#57a02b'
+  const outer = tone === 'dark' ? '#c9d4ee' : '#263a66'
+  const inner = tone === 'dark' ? '#86c65c' : '#4f9a2a'
   return (
     <svg viewBox="0 0 40 40" aria-hidden="true" className={className}>
       <path d="M20 3 35 11.5v17L20 37 5 28.5v-17Z" fill="none" stroke={outer} strokeWidth="3.2" strokeLinejoin="round" />
@@ -55,10 +55,10 @@ function Logo({ tone = 'light' }) {
     <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="HexBridge home">
       <HexMark tone={tone} />
       <span className="leading-tight">
-        <span className={`gh-display block text-[1.3rem] font-extrabold tracking-tight ${tone === 'dark' ? 'text-white' : 'text-[#12240a]'}`}>
+        <span className={`gh-display block text-[1.3rem] font-extrabold tracking-tight ${tone === 'dark' ? 'gh-logo-on-dark' : 'text-[#263a66]'}`}>
           HexBridge
         </span>
-        <span className={`hidden text-[10px] font-semibold uppercase tracking-[0.16em] sm:block ${tone === 'dark' ? 'text-[#bce29f]' : 'text-[#3b6e1d]'}`}>
+        <span className={`hidden text-[10px] font-semibold uppercase tracking-[0.16em] sm:block ${tone === 'dark' ? 'text-[#c9d4ee]' : 'text-[#3b5791]'}`}>
           Connecting homes &amp; designers
         </span>
       </span>
@@ -88,7 +88,7 @@ export default function GreenHomeShell({ children }) {
             </Link>
           </div>
         </div>
-        <nav aria-label="Public mobile" className="gh-scroll flex gap-1 overflow-x-auto border-t border-[#e3e8dc] px-2 text-sm font-medium lg:hidden">
+        <nav aria-label="Public mobile" className="gh-scroll flex gap-1 overflow-x-auto border-t border-[#e2e6ef] px-2 text-sm font-medium lg:hidden">
           <Link href="/login" className="gh-nav-link shrink-0 px-2.5 py-3 font-semibold sm:hidden">Sign in</Link>
           {NAV.map(([label, href]) => (
             <Link key={href} href={href} className="gh-nav-link shrink-0 px-2.5 py-3">
@@ -101,7 +101,7 @@ export default function GreenHomeShell({ children }) {
       <main>{children}</main>
 
       <footer className="gh-footer px-4 pb-10 sm:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 border-t border-[#bce29f]/15 pt-10 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 border-t border-[#c9d4ee]/15 pt-10 lg:flex-row lg:items-center lg:justify-between">
           <Logo tone="dark" />
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 text-sm font-medium">
             {FOOTER.map(([label, href]) => (
@@ -124,7 +124,7 @@ export default function GreenHomeShell({ children }) {
             Instagram @hexbridge.in
           </a>
         </div>
-        <p className="mx-auto mt-8 max-w-7xl text-sm text-[#bce29f]/80">
+        <p className="mx-auto mt-8 max-w-7xl text-sm text-[#c9d4ee]/80">
           © {new Date().getFullYear()} HexBridge. The pay-per-bid interior design marketplace across India. Homeowners never pay
           to post. Designers pay only when they bid.
         </p>

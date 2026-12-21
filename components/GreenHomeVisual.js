@@ -128,29 +128,29 @@ export function SpaceIcon({ kind, className = 'h-7 w-7' }) {
 
 // Hero: homeowners and designers joined by the HexBridge hexagon.
 // Sits straight on the warm page (no panel behind it). The hexagon itself
-// carries Forest 950 as the brand anchor. Solid colours, static on purpose.
+// carries Astronaut navy as the brand anchor, with a leaf-green ring. Solid colours, static on purpose.
 export function BridgeVisual() {
   return (
     <svg viewBox="0 0 480 520" aria-hidden="true" className="block h-full w-full" preserveAspectRatio="xMidYMid meet">
       {/* The bridge from the homeowner side (top left) to the designer side (bottom right) */}
-      <path d="M58 86 C 150 86, 170 196, 240 260 S 330 434, 422 434" fill="none" stroke="#3b6e1d" strokeOpacity="0.55" strokeWidth="2" strokeDasharray="1 9" strokeLinecap="round" />
+      <path d="M58 86 C 150 86, 170 196, 240 260 S 330 434, 422 434" fill="none" stroke="#3b5791" strokeOpacity="0.55" strokeWidth="2" strokeDasharray="1 9" strokeLinecap="round" />
 
       {/* Soft outer ring */}
-      <polygon points="240,96 382,178 382,342 240,424 98,342 98,178" fill="#e8f6dc" stroke="#bce29f" strokeWidth="1.5" strokeLinejoin="round" />
+      <polygon points="240,96 382,178 382,342 240,424 98,342 98,178" fill="#eef2fb" stroke="#c9d4ee" strokeWidth="1.5" strokeLinejoin="round" />
 
-      {/* Main hexagon in Forest 950 */}
-      <polygon points="240,120 361.2,190 361.2,330 240,400 118.8,330 118.8,190" fill="#12240a" strokeLinejoin="round" />
+      {/* Main hexagon in Astronaut navy */}
+      <polygon points="240,120 361.2,190 361.2,330 240,400 118.8,330 118.8,190" fill="#263a66" strokeLinejoin="round" />
       <polygon points="240,146 338.7,203 338.7,317 240,374 141.3,317 141.3,203" fill="none" stroke="#86c65c" strokeOpacity="0.22" strokeWidth="1.5" strokeLinejoin="round" />
 
       {/* Inner hexagon: the HexBridge mark */}
       <polygon points="240,186 304.1,223 304.1,297 240,334 175.9,297 175.9,223" fill="none" stroke="#86c65c" strokeWidth="9" strokeLinejoin="round" />
-      <polygon points="240,222 272.9,241 272.9,279 240,298 207.1,279 207.1,241" fill="#bce29f" />
+      <polygon points="240,222 272.9,241 272.9,279 240,298 207.1,279 207.1,241" fill="#c9d4ee" />
 
       {/* End points */}
-      <circle cx="58" cy="86" r="7" fill="#57a02b" />
-      <circle cx="58" cy="86" r="15" fill="none" stroke="#57a02b" strokeOpacity="0.35" strokeWidth="2" />
-      <circle cx="422" cy="434" r="7" fill="#57a02b" />
-      <circle cx="422" cy="434" r="15" fill="none" stroke="#57a02b" strokeOpacity="0.35" strokeWidth="2" />
+      <circle cx="58" cy="86" r="7" fill="#4f9a2a" />
+      <circle cx="58" cy="86" r="15" fill="none" stroke="#4f9a2a" strokeOpacity="0.35" strokeWidth="2" />
+      <circle cx="422" cy="434" r="7" fill="#4f9a2a" />
+      <circle cx="422" cy="434" r="15" fill="none" stroke="#4f9a2a" strokeOpacity="0.35" strokeWidth="2" />
     </svg>
   )
 }

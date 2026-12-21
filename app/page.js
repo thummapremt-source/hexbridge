@@ -95,7 +95,7 @@ function Check({ className = 'h-4 w-4', tone = 'light' }) {
     <svg
       viewBox="0 0 20 20"
       aria-hidden="true"
-      className={`${className} shrink-0 ${tone === 'dark' ? 'text-[#86c65c]' : 'text-[#57a02b]'}`}
+      className={`${className} shrink-0 ${tone === 'dark' ? 'text-[#86c65c]' : 'text-[#4f9a2a]'}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="2.4"
@@ -143,7 +143,7 @@ export default function Home() {
     <GreenHomeShell>
       <div className="gh-home">
         {/* 1. Hero: what HexBridge is, who it is for, one clear first action */}
-        <section aria-labelledby="hero-title" className="px-4 pb-14 pt-10 sm:px-8 lg:pb-20 lg:pt-16">
+        <section aria-labelledby="hero-title" className="gh-hero px-4 pb-14 pt-10 sm:px-8 lg:pb-20 lg:pt-16">
           <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
             <div>
               <p className="gh-badge">
@@ -153,7 +153,7 @@ export default function Home() {
               <h1 id="hero-title" className="mt-6 text-[3.3rem] font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-[5rem] xl:text-[6rem]">
                 Your home
                 <br />
-                <span className="text-[#3b6e1d]">reimagined.</span>
+                <span className="text-[#3b5791]">reimagined.</span>
               </h1>
               <p className="gh-muted mt-6 max-w-xl text-lg leading-relaxed sm:text-xl">
                 Post your project free. Verified designers quote on it. Compare their bids and choose with confidence.
@@ -166,7 +166,7 @@ export default function Home() {
                   I&apos;m a designer
                 </Link>
               </div>
-              <ul className="mt-8 grid gap-2.5 text-[15px] font-medium text-[#2b3826] sm:flex sm:flex-wrap sm:gap-x-6">
+              <ul className="mt-8 grid gap-2.5 text-[15px] font-medium text-[#2a3247] sm:flex sm:flex-wrap sm:gap-x-6">
                 <li className="flex items-center gap-2"><Check /> ₹0 to post</li>
                 <li className="flex items-center gap-2"><Check /> Verified designers only</li>
                 <li className="flex items-center gap-2"><Check /> Messaging opens after you accept</li>
@@ -190,7 +190,7 @@ export default function Home() {
               <li key={title} className="flex items-start gap-3.5">
                 <span className="gh-icon-tile" aria-hidden="true"><Icon className="h-5 w-5" /></span>
                 <div>
-                  <p className="font-semibold text-[#12240a]">{title}</p>
+                  <p className="font-semibold text-[#263a66]">{title}</p>
                   <p className="gh-muted mt-0.5 text-sm">{body}</p>
                 </div>
               </li>
@@ -214,7 +214,7 @@ export default function Home() {
                     <h3 className="mt-6 text-[1.7rem] font-extrabold leading-tight sm:text-[2rem]">{title}</h3>
                     <ul className="mt-6 space-y-3.5">
                       {points.map((point) => (
-                        <li key={point} className={`flex items-start gap-3 ${dark ? 'text-[#e8f6dc]' : 'text-[#2b3826]'}`}>
+                        <li key={point} className={`flex items-start gap-3 ${dark ? 'text-[#eef2fb]' : 'text-[#2a3247]'}`}>
                           <span className="mt-0.5"><Check className="h-5 w-5" tone={dark ? 'dark' : 'light'} /></span>
                           {point}
                         </li>
@@ -275,7 +275,7 @@ export default function Home() {
                 <li key={space.kind} className="flex w-[15rem] shrink-0 lg:w-auto">
                   <Link href={SIGNUP_HOMEOWNER} className="gh-space flex w-full flex-col p-5">
                     <span className="gh-icon-tile" aria-hidden="true"><SpaceIcon kind={space.kind} className="h-6 w-6" /></span>
-                    <p className="mt-6 font-semibold text-[#12240a]">{space.title}</p>
+                    <p className="mt-6 font-semibold text-[#263a66]">{space.title}</p>
                     <p className="gh-muted mt-1 flex-1 text-sm">{space.note}</p>
                     <span className="gh-space-arrow mt-4 inline-flex items-center gap-1.5 text-sm font-semibold">
                       Post this <Arrow />
@@ -295,7 +295,7 @@ export default function Home() {
                   <li key={tip.title} className="flex items-start gap-3">
                     <span className="mt-0.5"><Check className="h-5 w-5" /></span>
                     <div>
-                      <p className="font-semibold text-[#12240a]">{tip.title}</p>
+                      <p className="font-semibold text-[#263a66]">{tip.title}</p>
                       <p className="gh-muted mt-1 text-sm leading-relaxed">{tip.body}</p>
                     </div>
                   </li>
@@ -331,14 +331,14 @@ export default function Home() {
                 {BID_PACKAGES.map((pack) => (
                   <li key={pack.id} className="gh-card p-6">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="font-semibold text-[#12240a]">{pack.name}</p>
+                      <p className="font-semibold text-[#263a66]">{pack.name}</p>
                       <HexMark className="h-5 w-5" />
                     </div>
                     <p className="gh-display mt-5 text-[2.1rem] font-extrabold leading-none">{formatRupees(pack.launchPrice)}</p>
                     <p className="gh-muted mt-2 text-sm">
                       Regular price <s>{formatRupees(pack.regularPrice)}</s>
                     </p>
-                    <div className="mt-5 border-t border-[#e3e8dc] pt-4">
+                    <div className="mt-5 border-t border-[#e2e6ef] pt-4">
                       <p className="gh-pack-credits font-semibold">{pack.credits} Bid Credits</p>
                       <p className="gh-muted mt-0.5 text-xs">About {formatRupees(Math.round(pack.launchPrice / pack.credits))} per credit at launch</p>
                     </div>
@@ -357,11 +357,11 @@ export default function Home() {
         <section aria-labelledby="founder-title" className="gh-section-tint px-4 py-16 sm:px-8 sm:py-24">
           <figure className="mx-auto max-w-4xl">
             <p id="founder-title" className="gh-eyebrow">Why HexBridge exists</p>
-            <blockquote className="gh-quote gh-display mt-5 pl-6 text-[1.35rem] font-semibold leading-relaxed text-[#12240a] sm:pl-8 sm:text-[1.7rem]">
+            <blockquote className="gh-quote gh-display mt-5 pl-6 text-[1.35rem] font-semibold leading-relaxed text-[#263a66] sm:pl-8 sm:text-[1.7rem]">
               “{FOUNDER_STORY}”
             </blockquote>
             <figcaption className="mt-7 flex flex-wrap items-center justify-between gap-4 pl-6 sm:pl-8">
-              <span className="flex items-center gap-2.5 font-semibold text-[#12240a]">
+              <span className="flex items-center gap-2.5 font-semibold text-[#263a66]">
                 <HexMark className="h-6 w-6" /> Prem, Founder, HexBridge
               </span>
               <Link href="/about" className="gh-more text-sm">
@@ -384,7 +384,7 @@ export default function Home() {
             <div>
               {HOME_FAQS.map(([question, answer]) => (
                 <details key={question} className="gh-faq">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[1.05rem] font-semibold text-[#12240a]">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[1.05rem] font-semibold text-[#263a66]">
                     {question}
                     <span className="gh-faq-toggle" aria-hidden="true" />
                   </summary>
@@ -395,7 +395,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 9. Final call to action, joined to the Forest footer */}
+        {/* 9. Final call to action, joined to the navy footer */}
         <section aria-labelledby="cta-title" className="gh-cta gh-on-dark px-4 py-16 sm:px-8 sm:py-24">
           <div className="mx-auto flex max-w-7xl flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
