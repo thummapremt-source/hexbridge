@@ -205,6 +205,14 @@ export default function MyProjectsPage() {
                   >
                     View Bids
                   </Link>
+                  {['assigned', 'in_progress', 'completed'].includes(project.status) && (
+                    <Link
+                      href={`/dashboard/messages/${project.id}`}
+                      className="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-[#d4a843] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#c49a3a]"
+                    >
+                      Message designer
+                    </Link>
+                  )}
                 </div>
               </div>
             ))}

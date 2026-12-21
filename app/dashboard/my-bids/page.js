@@ -182,6 +182,15 @@ export default function MyBids() {
                     <p><span className="font-semibold text-[#1a2a3a]">Created:</span> {formatDate(bid.created_at)}</p>
                   </div>
 
+                  {bid.status === 'accepted' && (
+                    <button
+                      onClick={() => router.push(`/dashboard/messages/${bid.project_id}`)}
+                      className="mt-5 w-full rounded-lg bg-[#d4a843] py-2 font-bold text-white transition hover:bg-[#c49a3a]"
+                    >
+                      Message homeowner
+                    </button>
+                  )}
+
                   <button
                     onClick={() => router.push('/dashboard/browse')}
                     className="mt-5 w-full rounded-lg bg-[#1a2a3a] py-2 font-bold text-white transition hover:bg-[#2a3a4a]"

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../../lib/supabaseClient'
 import { useParams, useRouter } from 'next/navigation'
 import Sidebar from '../../../../components/Sidebar'
+import { messageSendError } from '../../../../lib/conversations'
 
 const formatDateTime = (date) => new Date(date).toLocaleString('en-IN', {
   day: 'numeric',
@@ -26,7 +27,7 @@ export default function ChatPage() {
   const [accessDenied, setAccessDenied] = useState(false)
   const [error, setError] = useState('')
 
-  const loadMessages = useCallback(async (currentUserId, acceptedBid) => {
+  const loadMessages = useCallback(async (currentUserId) => {
     const { data, error: messagesError } = await supabase
       .from('messages')
       .select('id, sender_id, receiver_id, message, is_read, created_at')
@@ -49,10 +50,6 @@ export default function ChatPage() {
         .in('id', unreadIds)
         .eq('receiver_id', currentUserId)
     }
-
-    setReceiverId(acceptedBid.designer_id === currentUserId
-      ? acceptedBid.projects.homeowner_id
-      : acceptedBid.designer_id)
   }, [projectId])
 
   useEffect(() => {
@@ -94,7 +91,11 @@ export default function ChatPage() {
 
         setUser(currentUser)
         setProject(acceptedBid.projects)
-        await loadMessages(currentUser.id, acceptedBid)
+        // The other participant: homeowner <-> accepted designer.
+        setReceiverId(acceptedBid.designer_id === currentUser.id
+          ? acceptedBid.projects.homeowner_id
+          : acceptedBid.designer_id)
+        await loadMessages(currentUser.id)
       } catch (loadError) {
         console.error('Error loading chat:', loadError)
         setError('Unable to load this conversation. Please try again.')
@@ -110,10 +111,7 @@ export default function ChatPage() {
     if (!user || !projectId || !receiverId) return undefined
 
     const interval = window.setInterval(() => {
-      loadMessages(user.id, {
-        designer_id: user.id,
-        projects: { homeowner_id: receiverId },
-      }).catch((refreshError) => console.error('Error refreshing messages:', refreshError))
+      loadMessages(user.id).catch((refreshError) => console.warn('[messages] refresh failed', refreshError?.code || ''))
     }, 10000)
 
     return () => window.clearInterval(interval)
@@ -138,6 +136,7 @@ export default function ChatPage() {
           message: trimmedMessage,
         })
         .select('id, sender_id, receiver_id, message, is_read, created_at')
+        .abortSignal(AbortSignal.timeout(15000))
         .single()
 
       if (sendError) throw sendError
@@ -145,8 +144,9 @@ export default function ChatPage() {
       setMessages((current) => [...current, newMessage])
       setMessageText('')
     } catch (sendError) {
-      console.error('Error sending message:', sendError)
-      setError('Unable to send your message. Please try again.')
+      const info = messageSendError(sendError)
+      console.warn('[messages] send failed', info.code)
+      setError(`${info.message} (Reference: message_send/${info.code})`)
     } finally {
       setSending(false)
     }
@@ -222,6 +222,7 @@ export default function ChatPage() {
                 value={messageText}
                 onChange={(event) => setMessageText(event.target.value)}
                 placeholder="Write a message..."
+                maxLength={2000}
                 className="min-w-0 flex-1 rounded-lg border p-3"
                 disabled={sending}
                 required
