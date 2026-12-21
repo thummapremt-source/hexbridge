@@ -158,3 +158,10 @@ body{background:#f4f8ef!important;color:#164a41!important}
 [class~="bg-[#d4a843]"]{background:#f1b24a!important;color:#164a41!important}
 [class~="text-[#d4a843]"]{color:#f1b24a!important}
 [class~="bg-[#1a2a3a]"]{background:linear-gradient(120deg,#164a41,#4d774e 60%,#9dc88d)!important;color:white!important}
+:root{--hb-900:#12240a;--hb-800:#234512;--hb-700:#3b6e1d;--hb-500:#57a02b;--hb-300:#86c65c;--hb-200:#bce29f;--hb-50:#e8f6dc}
+body{background:var(--hb-50)!important;color:var(--hb-900)!important}
+[class~="bg-[#d4a843]"]{background:var(--hb-700)!important;color:white!important}
+[class~="hover:bg-[#c49a3a]"]:hover{background:var(--hb-800)!important}
+[class~="text-[#d4a843]"],[class~="text-[#8c6a22]"]{color:var(--hb-700)!important}
+[class~="bg-[#1a2a3a]"]{background:linear-gradient(120deg,var(--hb-900),var(--hb-800) 55%,var(--hb-700))!important;color:white!important}
+[class~="bg-[#f8f7f3]"]{background:white!important}
