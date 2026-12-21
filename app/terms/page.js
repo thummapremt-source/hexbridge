@@ -19,8 +19,8 @@ const SECTIONS = [
   ['8. Content you provide', 'You keep ownership of content you submit, such as project descriptions and bids. You give HexBridge permission to host and display that content as needed to operate the marketplace, including showing project requirements to designers and bids to the relevant homeowner.'],
   ['9. Availability and changes', 'HexBridge is available across India, and features, packages and availability may change as the marketplace grows. We may update these terms and will post the revised version on this page with a new date. Continued use after an update means you accept the revised terms.'],
   ['10. Liability', 'To the extent permitted by applicable Indian law, HexBridge is not liable for the quality, safety, legality, pricing or completion of work agreed between users, or for losses arising from reliance on another user’s content. Nothing in these terms limits liability that cannot be limited by law.'],
-  ['11. Governing law', 'These terms are governed by the laws of India. Disputes should first be raised through in-app Help & Support so we can try to resolve them.'],
-  ['12. Contact', 'Questions about these terms can be sent through Help & Support inside your HexBridge account or via Instagram at @hexbridge.in.'],
+  ['11. Governing law', 'These terms are governed by the laws of India. Disputes should first be raised through Help & Support after login so we can try to resolve them.'],
+  ['12. Contact', 'Questions about these terms can be sent through Help & Support after login or via Instagram at @hexbridge.in.'],
 ]
 
 export default function TermsPage() {

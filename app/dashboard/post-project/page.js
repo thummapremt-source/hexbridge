@@ -208,7 +208,7 @@ export default function PostProjectPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#101820] flex items-center justify-center">
-        <div className="text-[#d4a843] text-xl font-semibold">Checking your account...</div>
+        <div className="text-[#d4a843] text-xl font-semibold">Checking your account…</div>
       </div>
     )
   }
@@ -442,7 +442,7 @@ export default function PostProjectPage() {
                   disabled={saving}
                   className="rounded-xl bg-[#d4a843] px-6 py-3 text-sm font-bold text-[#101820] shadow-lg shadow-[#d4a843]/20 transition hover:bg-[#c49a3a] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {saving ? 'Posting your project...' : 'Post project'}
+                  {saving ? 'Posting your project…' : 'Post project'}
                 </button>
 
                 <button

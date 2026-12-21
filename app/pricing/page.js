@@ -15,13 +15,13 @@ export default function PricingPage() {
       <PageHero
         eyebrow="Pricing"
         title="Homeowners post free. Designers pay per bid."
-        intro="We are just starting, so for the first 3 months HexBridge bids cost far less than buying leads outside. Homeowners post free. You pay only when you quote."
+        intro="As a new platform, HexBridge is offering launch pricing for the first 3 months, so bids cost far less than buying leads elsewhere. Homeowners post for free. Designers pay only when they quote."
       />
       <Section title="Founding Designer pricing — first 3 months" tone="white">
         <p className="max-w-3xl leading-relaxed text-slate-600">
           Designers who join during the first 3 months keep this launch pricing for 6 months. New designers also
-          receive <strong className="text-[#1a2a3a]">2 free credits</strong> after completing their profile and
-          verification.
+          receive <strong className="text-[#1a2a3a]">2 free credits</strong> once their profile is complete and
+          verified.
         </p>
         <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {BID_PACKAGES.map((pack) => (
@@ -49,7 +49,7 @@ export default function PricingPage() {
                 <p className="mt-2 text-2xl font-semibold">
                   {tier.credits} {tier.credits === 1 ? 'credit' : 'credits'}
                 </p>
-                <p className="mt-1 text-sm text-slate-600">About {tier.launchRange} per bid at launch, depending on pack</p>
+                <p className="mt-1 text-sm text-slate-600">About {tier.launchRange} per bid at launch, depending on the pack</p>
               </article>
             ))}
           </div>
@@ -57,15 +57,15 @@ export default function PricingPage() {
 
         <div className="mt-10 max-w-3xl space-y-4 leading-relaxed text-slate-600">
           <p>
-            There is no monthly designer subscription. Buy credits and spend them only on projects you choose to
-            quote on. Package prices and terms can change after the launch offer; the price and terms shown on the website after login at the time you buy are the ones that apply to that purchase. Please review any expiry, refund and
-            tax terms shown during checkout before paying.
+            There is no monthly subscription for designers. Buy credits and use them only on the projects you choose to
+            quote on. Pack prices and terms may change after the launch offer. The price and terms shown after login at the time of purchase apply to that purchase. Please review any expiry, refund and
+            tax terms shown at checkout before paying.
           </p>
           <p>
-            Buying credits does not guarantee projects, accepted bids or income — homeowners choose the designer
-            whose quote and approach fit them best. Project tier is suggested from scope and finish
-            level (a single wardrobe is Essentials, not Luxury), designers see the full brief before any
-            deduction, and if HexBridge corrects a tier downwards after bids, the credit difference is refunded.
+            Buying credits does not guarantee projects, accepted bids or income. Homeowners choose the designer
+            whose quote and approach suit them best. The project tier is set from the scope and finish
+            level (a single wardrobe is Essentials, not Luxury). Designers see the full brief before any credits
+            are deducted, and if HexBridge corrects a tier downwards after bids are placed, the credit difference is refunded.
           </p>
           <Link
             href="/login?mode=signup&role=designer"
@@ -77,7 +77,7 @@ export default function PricingPage() {
       </Section>
       <Section title="What homeowners pay">
         <p className="max-w-3xl text-lg leading-relaxed text-slate-600">
-          Nothing to post a project and receive bids on HexBridge. If you hire a designer, you agree and pay for
+          Nothing. Posting a project and receiving bids on HexBridge is free. If you hire a designer, you agree the terms and pay for
           the design and execution work directly with them under your own agreement.
         </p>
         <Link

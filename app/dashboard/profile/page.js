@@ -114,8 +114,8 @@ export default function ProfilePage() {
         setVerificationStatus(result?.verification_status || 'pending')
         setVerificationNote('')
         setSuccess(result?.verification_status === 'verified'
-          ? 'Profile updated. Your verified badge stays active.'
-          : 'Profile submitted for verification. We review your profile and portfolio; 2 free credits unlock after approval.')
+          ? 'Your profile has been updated. Your verified badge remains active.'
+          : 'Your profile has been submitted for verification. We will review your profile and portfolio, and your 2 free credits will be added once you are approved.')
       } else {
         const { error: updateError } = await supabase
           .from('profiles')
@@ -128,7 +128,7 @@ export default function ProfilePage() {
           })
           .eq('id', userId)
         if (updateError) throw updateError
-        setSuccess('Profile updated successfully!')
+        setSuccess('Your profile has been updated.')
       }
     } catch (updateError) {
       console.error('Error updating profile:', updateError)
@@ -141,7 +141,7 @@ export default function ProfilePage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#101820] flex items-center justify-center">
-        <div className="text-[#d4a843] text-xl font-semibold">Loading profile...</div>
+        <div className="text-[#d4a843] text-xl font-semibold">Loading your profile…</div>
       </div>
     )
   }
@@ -158,7 +158,7 @@ export default function ProfilePage() {
               onClick={() => router.push('/dashboard')}
               className="font-semibold text-gray-300 transition hover:text-[#d4a843]"
             >
-              Back to Dashboard
+              Back to dashboard
             </button>
           </div>
 
@@ -168,14 +168,14 @@ export default function ProfilePage() {
           {role === 'designer' && (
             <div className="mb-6 rounded-xl border border-[#d4a843]/40 bg-[#101820] p-4 text-sm text-gray-200">
               <p><span className="font-bold text-[#d4a843]">Verification:</span> {verificationStatus === 'verified' ? 'Verified designer' : verificationStatus === 'pending' ? 'Under review' : verificationStatus === 'rejected' ? 'Changes requested' : 'Not submitted'}</p>
-              <p className="mt-1 text-gray-400">Complete your profile and add a portfolio or Instagram link. No ID upload. After approval, homeowners see your verified badge and you receive 2 free Bid Credits once.</p>
+              <p className="mt-1 text-gray-400">Complete your profile and add a portfolio or Instagram link. No ID documents are required. Once approved, homeowners will see your verified badge and you will receive 2 free Bid Credits (one time only).</p>
               {verificationNote && <p className="mt-2 text-amber-200">Review note: {verificationNote}</p>}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="full_name" className="mb-1 block font-semibold text-gray-200">Full Name</label>
+              <label htmlFor="full_name" className="mb-1 block font-semibold text-gray-200">Full name</label>
               <input
                 id="full_name"
                 name="full_name"
@@ -188,7 +188,7 @@ export default function ProfilePage() {
             </div>
 
             <div>
-              <label htmlFor="phone" className="mb-1 block font-semibold text-gray-200">Phone</label>
+              <label htmlFor="phone" className="mb-1 block font-semibold text-gray-200">Mobile number</label>
               <input
                 id="phone"
                 name="phone"
@@ -201,7 +201,7 @@ export default function ProfilePage() {
             </div>
 
             <div>
-              <label htmlFor="company_name" className="mb-1 block font-semibold text-gray-200">Company Name (Optional)</label>
+              <label htmlFor="company_name" className="mb-1 block font-semibold text-gray-200">Company or studio name (optional)</label>
               <input
                 id="company_name"
                 name="company_name"
@@ -246,7 +246,7 @@ export default function ProfilePage() {
               <>
                 <div>
                   <label htmlFor="bio" className="mb-1 block font-semibold text-gray-200">About you / studio</label>
-                  <textarea id="bio" name="bio" rows="4" value={formData.bio} onChange={handleChange} placeholder="Example: Interior designer specialising in practical 2BHK and 3BHK homes, modular kitchens and wardrobes." className="w-full rounded-lg border border-white/15 bg-[#101820] p-3 text-white outline-none focus:border-[#d4a843]" required />
+                  <textarea id="bio" name="bio" rows="4" value={formData.bio} onChange={handleChange} placeholder="For example: Interior designer specialising in practical 2 BHK and 3 BHK homes, modular kitchens and wardrobes." className="w-full rounded-lg border border-white/15 bg-[#101820] p-3 text-white outline-none focus:border-[#d4a843]" required />
                 </div>
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
@@ -255,7 +255,7 @@ export default function ProfilePage() {
                   </div>
                   <div>
                     <label htmlFor="service_areas" className="mb-1 block font-semibold text-gray-200">Service areas</label>
-                    <input id="service_areas" name="service_areas" type="text" value={formData.service_areas} onChange={handleChange} placeholder="e.g. Pune, Nashik, nearby towns" className="w-full rounded-lg border border-white/15 bg-[#101820] p-3 text-white outline-none focus:border-[#d4a843]" required />
+                    <input id="service_areas" name="service_areas" type="text" value={formData.service_areas} onChange={handleChange} placeholder="For example: Pune, Nashik and nearby towns" className="w-full rounded-lg border border-white/15 bg-[#101820] p-3 text-white outline-none focus:border-[#d4a843]" required />
                   </div>
                 </div>
                 <div>
@@ -279,7 +279,7 @@ export default function ProfilePage() {
               disabled={saving}
               className="w-full rounded-lg bg-[#d4a843] py-3 font-bold text-[#101820] transition hover:bg-[#c49a3a] disabled:opacity-50"
             >
-              {saving ? 'Saving...' : role === 'designer' ? 'Save & Submit for Verification' : 'Save Profile'}
+              {saving ? 'Saving…' : role === 'designer' ? 'Save and submit for verification' : 'Save profile'}
             </button>
           </form>
         </div>

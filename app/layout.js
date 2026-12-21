@@ -8,11 +8,11 @@ export const metadata = {
     template: '%s | HexBridge',
   },
   description:
-    'HexBridge is the pay-per-bid interior design marketplace in India, for homeowners and designers across India. Homeowners post free; designers pay only when they bid.',
+    'HexBridge is the pay-per-bid interior design marketplace for homeowners and designers across India. Homeowners post for free; designers pay only when they bid.',
   openGraph: {
     title: 'HexBridge - Connecting Homes & Designers',
     description:
-      'Homeowners post interior design projects free. Designers pay Bid Credits only when they quote.',
+      'Homeowners post interior design projects for free. Designers use Bid Credits only when they quote.',
     url: '/',
     siteName: 'HexBridge',
     locale: 'en_IN',
@@ -22,7 +22,7 @@ export const metadata = {
     card: 'summary',
     title: 'HexBridge - Connecting Homes & Designers',
     description:
-      'Homeowners post interior design projects free. Designers pay Bid Credits only when they quote.',
+      'Homeowners post interior design projects for free. Designers use Bid Credits only when they quote.',
   },
   robots: { index: true, follow: true },
 }

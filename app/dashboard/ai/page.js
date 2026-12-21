@@ -58,12 +58,12 @@ export default function AIAssistantPage() {
       const data = await res.json()
 
       if (!res.ok) {
-        throw new Error(data?.error || 'Failed to get a response from DeepSeek.')
+        throw new Error(data?.error || 'We could not get a response. Please try again.')
       }
 
-      setResponse(data.content || 'No answer returned from DeepSeek.')
+      setResponse(data.content || 'No answer was returned. Please try rephrasing your request.')
     } catch (submitError) {
-      setError(submitError.message || 'Something went wrong while contacting DeepSeek.')
+      setError(submitError.message || 'Something went wrong. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -72,7 +72,7 @@ export default function AIAssistantPage() {
   if (!authChecked) {
     return (
       <div className="min-h-screen bg-[#f3f4f6] flex items-center justify-center text-[#1a2a3a]">
-        Checking session...
+        Checking your session…
       </div>
     )
   }
@@ -92,7 +92,7 @@ export default function AIAssistantPage() {
             onClick={() => router.push('/dashboard')}
             className="rounded-full border border-[#d8d8dc] bg-white px-4 py-2 text-sm font-medium text-[#1a2a3a] hover:bg-[#f8f8f9]"
           >
-            Back to Dashboard
+            Back to dashboard
           </button>
         </div>
 
@@ -103,7 +103,7 @@ export default function AIAssistantPage() {
               value={prompt}
               onChange={(event) => setPrompt(event.target.value)}
               rows={7}
-              placeholder="Example: Suggest 3 affordable interior concepts for a 2BHK apartment in Bangalore with minimal budget and warm lighting."
+              placeholder="For example: Suggest 3 affordable interior concepts for a 2 BHK apartment in Bengaluru with warm lighting."
               className="w-full rounded-2xl border border-[#dfe2e6] bg-[#f9f9fb] p-4 text-base text-[#1a2a3a] outline-none focus:border-[#d4a843] focus:ring-2 focus:ring-[#d4a843]/25"
             />
 
@@ -114,7 +114,7 @@ export default function AIAssistantPage() {
                 disabled={loading}
                 className="rounded-full bg-[#d4a843] px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(212,168,67,0.25)] transition hover:bg-[#c49a3a] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {loading ? 'Thinking...' : 'Generate'}
+                {loading ? 'Thinking…' : 'Generate'}
               </button>
             </div>
           </form>

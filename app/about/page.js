@@ -27,16 +27,16 @@ export default function AboutPage() {
       <Section>
         <div className="mx-auto max-w-3xl space-y-5 text-lg leading-relaxed text-slate-600">
           <p>
-            Our answer is a transparent bidding marketplace. A homeowner posts a detailed requirement free.
-            Designers who want that project spend Bid Credits to quote. The homeowner compares bids and accepts
-            the right one — and only then does messaging open.
+            Our answer is a transparent bidding marketplace. A homeowner posts a detailed requirement for free.
+            Designers who want the project use Bid Credits to quote. The homeowner compares the bids and accepts
+            the right one, and only then does messaging open.
           </p>
           <p>
-            That model aligns both sides. Homeowners are not paying to ask for quotes. Designers are not paying a
-            monthly fee to sit in a directory; they pay for project-specific opportunities they chose themselves.
+            This model works for both sides. Homeowners do not pay to request quotes. Designers do not pay a
+            monthly fee to sit in a directory; they pay only for the specific projects they choose to bid on.
           </p>
           <p>
-            HexBridge is for homeowners and designers all over India. Homeowners select their state and town or city, and designers choose projects that fit their service areas.
+            HexBridge serves homeowners and designers across India. Homeowners select their state and town or city, and designers choose projects within their service areas.
           </p>
           <p className="font-bold text-[#1a2a3a]">
             Homeowners never pay to post. Designers pay only when they bid.

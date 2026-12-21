@@ -17,11 +17,11 @@ const STEPS = [
   },
   {
     title: '2. Designers bid with credits',
-    body: 'Interior designers and contractors browse open projects and spend Bid Credits to submit a quote. They pay only for projects they choose to bid on.',
+    body: 'Interior designers and contractors browse open projects and use Bid Credits to submit a quote. They pay only for the projects they choose to bid on.',
   },
   {
     title: '3. Compare and connect',
-    body: 'The homeowner compares the bids received and accepts the one that fits. Messaging unlocks after a bid is accepted, so your inbox is not open to everyone.',
+    body: 'The homeowner compares the bids and accepts the one that fits best. Messaging opens only after a bid is accepted, so your inbox is not open to everyone.',
   },
 ]
 
@@ -31,7 +31,7 @@ export default function Home() {
       <section className="bg-[#1a2a3a] px-4 py-16 text-white sm:px-8 sm:py-24">
         <div className="mx-auto max-w-6xl">
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#d4a843]">
-            All over India
+            Across India
           </p>
           <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
             Get interior design quotes without the spam calls.
@@ -94,9 +94,9 @@ export default function Home() {
 
       <Section title="Founding Designer launch pricing" tone="white">
         <p className="max-w-3xl leading-relaxed text-slate-600">
-          We are just starting, so for the first 3 months HexBridge bids cost far less than buying leads outside.
+          As a new platform, HexBridge is offering launch pricing for the first 3 months, so bids cost far less than buying leads elsewhere.
           Designers who join in that window keep launch pricing for 6 months, and new designers receive {FREE_CREDITS_ON_VERIFICATION} free
-          credits after completing their profile and verification. Homeowner posting stays free.
+          credits once their profile is complete and verified. Posting a project remains free for homeowners.
         </p>
         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {BID_PACKAGES.map((pack) => (
@@ -111,8 +111,8 @@ export default function Home() {
           ))}
         </div>
         <p className="mt-5 max-w-3xl text-sm leading-relaxed text-slate-600">
-          Bid costs: {BID_TIERS.map((t) => `${t.name} ${t.credits} credit${t.credits === 1 ? '' : 's'} (about ${t.launchRange} at launch)`).join(', ')},
-          depending on pack.
+          Cost per bid: {BID_TIERS.map((t) => `${t.name} ${t.credits} credit${t.credits === 1 ? '' : 's'} (about ${t.launchRange} at launch)`).join(', ')}.
+          The exact rupee value depends on the pack you buy.
         </p>
         <Link href="/pricing" className="mt-6 inline-block font-bold text-[#8c6a22] underline underline-offset-4">
           View pricing details
@@ -135,8 +135,8 @@ export default function Home() {
             For homeowners and designers across India.
           </h2>
           <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[#243447]">
-            Select your state and town or city when you post a project. Designers can browse projects and bid on work that fits their service areas.
-            Create your account to post a project or start bidding.
+            Select your state and town or city when you post a project. Designers browse open projects and bid on work within their service areas.
+            Create an account to post a project or start bidding.
           </p>
           <CtaButtons className="mt-8" />
         </div>

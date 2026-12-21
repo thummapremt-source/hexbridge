@@ -95,7 +95,7 @@ export default function AdminPanel() {
         })))
       } catch (error) {
         console.error('Error:', error)
-        setProjectsError(error?.message || 'Unable to load projects and bids.')
+        setProjectsError(error?.message || 'We could not load projects and bids.')
       } finally {
         setLoading(false)
         setProjectsLoading(false)
@@ -173,7 +173,7 @@ export default function AdminPanel() {
           p_project_id: editingProjectId,
         })
         setProjectActionNotice(refundError
-          ? 'Project tier corrected. Credit-difference refunds could not run automatically yet (Phase 2 DB migration pending) — please refund bidding designers manually.'
+          ? 'Project tier corrected, but the credit-difference refunds could not be processed automatically. Please refund the bidding designers manually.'
           : 'Project tier corrected and credit differences refunded to bidding designers.')
       } else {
         setProjectActionNotice('Project updated successfully.')
@@ -220,7 +220,7 @@ export default function AdminPanel() {
 
   if (loading) {
     return <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-      <div className="text-[#1a2a3a] text-xl font-semibold">Loading...</div>
+      <div className="text-[#1a2a3a] text-xl font-semibold">Loading…</div>
     </div>
   }
 
@@ -228,13 +228,13 @@ export default function AdminPanel() {
     return (
       <div className="min-h-screen bg-gray-100 p-6 flex items-center justify-center">
         <div className="bg-white rounded-2xl shadow-xl p-8 text-center max-w-lg">
-          <h2 className="text-2xl font-bold text-red-500">⚠️ Access Denied</h2>
+          <h2 className="text-2xl font-bold text-red-500">⚠️ Access denied</h2>
           <p className="text-gray-600 mt-2">You need admin privileges to access this page.</p>
           <button
             onClick={() => router.push('/dashboard')}
             className="mt-4 bg-[#d4a843] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#c49a3a] transition"
           >
-            Go to Dashboard
+            Go to dashboard
           </button>
         </div>
       </div>
@@ -249,8 +249,8 @@ export default function AdminPanel() {
         <div className="rounded-2xl bg-white p-5 shadow-xl sm:p-8">
           <h1 className="text-3xl font-bold text-[#1a2a3a] mb-2">Admin Panel</h1>
           <p className="text-gray-600 mb-6">
-            Pricing is controlled in one place (lib/pricing.js) so the public site, Buy Bids and payments
-            always match. It is shown here read-only.
+            Pricing is managed in one place (lib/pricing.js), so the public site, the Buy Bid Credits page and payments
+            always match. It is shown here for reference only.
           </p>
 
           <section className="space-y-6">
@@ -260,7 +260,7 @@ export default function AdminPanel() {
                 Launch window: {new Date(LAUNCH_START_DATE).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 {' '}to {launchWindowEnd().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}.
                 Designers who join in the window keep launch pricing for 6 months.
-                New designers receive {FREE_CREDITS_ON_VERIFICATION} free credits after profile completion and verification.
+                New designers receive {FREE_CREDITS_ON_VERIFICATION} free credits once their profile is complete and verified.
               </p>
               <div className="mt-4 grid gap-4 sm:grid-cols-3">
                 {CREDIT_PACKAGES.map((pack) => (
@@ -291,8 +291,8 @@ export default function AdminPanel() {
           </section>
 
           <section className="mt-10 border-t pt-8">
-            <h2 className="text-2xl font-bold text-[#1a2a3a]">All Projects and Bids</h2>
-            <p className="mt-1 text-gray-600">Review project details, client mobile numbers, and designer bids.</p>
+            <h2 className="text-2xl font-bold text-[#1a2a3a]">All projects and bids</h2>
+            <p className="mt-1 text-gray-600">Review project details, client mobile numbers and designer bids.</p>
 
             {projectActionError && (
               <p role="alert" className="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -304,7 +304,7 @@ export default function AdminPanel() {
                 {projectActionNotice}
               </p>
             )}
-            {projectsLoading && <p className="mt-5 text-gray-600">Loading project data...</p>}
+            {projectsLoading && <p className="mt-5 text-gray-600">Loading project data…</p>}
             {projectsError && <p className="mt-5 rounded-lg bg-red-50 p-4 text-sm text-red-700">{projectsError}</p>}
             {!projectsLoading && !projectsError && projects.length === 0 && (
               <p className="mt-5 text-gray-600">No projects have been posted yet.</p>
@@ -337,7 +337,7 @@ export default function AdminPanel() {
                         disabled={deletingProjectId === project.id}
                         className="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
                       >
-                        {deletingProjectId === project.id ? 'Deleting...' : 'Delete'}
+                        {deletingProjectId === project.id ? 'Deleting…' : 'Delete'}
                       </button>
                     </div>
                   </div>
@@ -395,7 +395,7 @@ export default function AdminPanel() {
                           />
                         </div>
                         <div>
-                          <label htmlFor={`project-mandal-${project.id}`} className="mb-1 block text-sm font-semibold text-[#1a2a3a]">Town / City</label>
+                          <label htmlFor={`project-mandal-${project.id}`} className="mb-1 block text-sm font-semibold text-[#1a2a3a]">Town or city</label>
                           <input
                             id={`project-mandal-${project.id}`}
                             name="mandal"
@@ -460,7 +460,7 @@ export default function AdminPanel() {
                           disabled={projectSaving}
                           className="rounded-lg bg-[#d4a843] px-5 py-3 font-bold text-white hover:bg-[#c49a3a] disabled:opacity-60"
                         >
-                          {projectSaving ? 'Saving...' : 'Save changes'}
+                          {projectSaving ? 'Saving…' : 'Save changes'}
                         </button>
                         <button
                           type="button"
@@ -479,7 +479,7 @@ export default function AdminPanel() {
                     <p><strong className="text-[#1a2a3a]">Mobile:</strong> {project.homeowner?.phone || 'Not available'}</p>
                     <p><strong className="text-[#1a2a3a]">Type:</strong> {formatProjectType(project.project_type)}</p>
                     <p><strong className="text-[#1a2a3a]">Location:</strong> {project.location || 'Not specified'}</p>
-                    <p><strong className="text-[#1a2a3a]">Project Tier:</strong> {tierLabel(project.project_tier)}</p>
+                    <p><strong className="text-[#1a2a3a]">Project tier:</strong> {tierLabel(project.project_tier)}</p>
                     <p><strong className="text-[#1a2a3a]">Timeline:</strong> {project.timeline_days ? `${project.timeline_days} days` : 'Not specified'}</p>
                     {scopeLabel(project.scope_type) && <p><strong className="text-[#1a2a3a]">Scope:</strong> {scopeLabel(project.scope_type)}</p>}
                     {finishLabel(project.finish_level) && <p><strong className="text-[#1a2a3a]">Finish:</strong> {finishLabel(project.finish_level)}</p>}
@@ -534,7 +534,7 @@ export default function AdminPanel() {
             onClick={() => router.push('/dashboard')}
             className="mt-4 text-[#1a2a3a] hover:underline"
           >
-            ← Back to Dashboard
+            ← Back to dashboard
           </button>
         </div>
       </div>

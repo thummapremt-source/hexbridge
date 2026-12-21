@@ -29,8 +29,8 @@ export default function ForDesignersPage() {
         <div className="grid gap-5 md:grid-cols-3">
           {[
             ['No monthly subscription', 'You are not paying to sit in a directory whether or not suitable projects appear.'],
-            ['Choose your projects', 'Read the requirement first, then decide if the home, location and scope fit your team.'],
-            ['Direct connection after acceptance', 'When a homeowner accepts your bid, messaging unlocks so you can discuss the project directly.'],
+            ['Choose your projects', 'Read the full requirement first, then decide whether the home, location and scope suit your team.'],
+            ['Direct connection after acceptance', 'When a homeowner accepts your bid, messaging opens so you can discuss the project directly.'],
           ].map(([title, body]) => (
             <article key={title} className="rounded-2xl border border-slate-200 p-6">
               <h2 className="text-xl font-semibold">{title}</h2>
@@ -46,13 +46,13 @@ export default function ForDesignersPage() {
         <div className="mt-10 max-w-3xl space-y-4 leading-relaxed text-slate-600">
           <h2 className="text-2xl font-semibold text-[#1a2a3a]">Founding Designer launch offer</h2>
           <p>
-            We are just starting, so for the first 3 months HexBridge bids cost far less than buying leads outside.
-{CREDIT_PACKAGES.map((pack) => `${pack.name} is ${pack.credits} credits for ${formatRupees(pack.launchPrice)}`).join(', ')}.
+            As a new platform, HexBridge is offering launch pricing for the first 3 months, so bids cost far less than buying leads elsewhere.
+            Packs: {CREDIT_PACKAGES.map((pack) => `${pack.name}, ${pack.credits} credits for ${formatRupees(pack.launchPrice)}`).join('; ')}.
             Designers who join during the first 3 months keep launch pricing for 6 months, and new designers
-            receive {FREE_CREDITS_ON_VERIFICATION} free credits after completing their profile and verification.
+            receive {FREE_CREDITS_ON_VERIFICATION} free credits once their profile is complete and verified.
           </p>
           <p>
-            Bid costs are simple: {BID_TIER_COSTS.map((t) => `${t.name} ${t.credits} credit${t.credits === 1 ? '' : 's'}`).join(', ')}. Buying credits
+            Cost per bid: {BID_TIER_COSTS.map((t) => `${t.name} ${t.credits} credit${t.credits === 1 ? '' : 's'}`).join(', ')}. Buying credits
             does not guarantee projects or accepted bids.
           </p>
           <h2 className="pt-4 text-2xl font-semibold text-[#1a2a3a]">Bid with your eyes open</h2>
@@ -61,7 +61,7 @@ export default function ForDesignersPage() {
             explains your approach, inclusions and next step gives the homeowner more to compare than a price alone.
           </p>
           <p>
-            HexBridge is open to designers across India. Project availability can vary by state, town and city, so check the location before bidding. See current Bid Credit packages on the{' '}
+            HexBridge is open to designers across India. Project availability varies by state, town and city, so check the location before bidding. See the current Bid Credit packs on the{' '}
             <Link href="/pricing" className="font-bold text-[#8c6a22] underline underline-offset-4">
               pricing page
             </Link>

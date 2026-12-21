@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import { AUTH_UNAVAILABLE, PROFILE_SETUP_FAILED, authErrorMessage } from '../../lib/authMessages'
 
 function LoginForm() {
   const router = useRouter()
@@ -33,7 +34,7 @@ function LoginForm() {
     setSuccess('')
 
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-      setError('Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local and restart the app.')
+      setError(AUTH_UNAVAILABLE)
       setLoading(false)
       return
     }
@@ -58,7 +59,7 @@ function LoginForm() {
           if (data.session) {
             router.push('/dashboard')
           } else {
-            setSuccess('Account created. Check your email to confirm your account.')
+            setSuccess('Your account has been created. Please check your email and confirm your address to continue.')
           }
           return
         }
@@ -83,10 +84,7 @@ function LoginForm() {
             }, { onConflict: 'id' })
 
           if (profileInsertError) {
-            const message = profileInsertError.code === '42501'
-              ? 'Profile setup is blocked by Supabase RLS. Run the SQL in supabase/profiles-disable-rls.sql in your Supabase SQL editor, then refresh.'
-              : profileInsertError.message || 'Profile setup failed.'
-            throw new Error(message)
+            throw Object.assign(new Error('profile_setup_failed'), { customerMessage: PROFILE_SETUP_FAILED })
           }
         }
 
@@ -124,7 +122,7 @@ function LoginForm() {
 
       router.push('/dashboard')
     } catch (submitError) {
-      setError(submitError.message)
+      setError(authErrorMessage(submitError))
     } finally {
       setLoading(false)
     }
@@ -137,7 +135,7 @@ function LoginForm() {
     setSuccess('')
 
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-      setError('Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local and restart the app.')
+      setError(AUTH_UNAVAILABLE)
       setLoading(false)
       return
     }
@@ -150,7 +148,7 @@ function LoginForm() {
 
       setResetSent(true)
     } catch (resetError) {
-      setError(resetError.message)
+      setError(authErrorMessage(resetError))
     } finally {
       setLoading(false)
     }
@@ -161,15 +159,15 @@ function LoginForm() {
       <div className="mx-auto w-full max-w-md">
         <section>
           <Link href="/" className="text-sm font-semibold uppercase tracking-[0.2em] text-[#d4a843]">
-            Connecting Homes &amp; Designers
+            Connecting homes &amp; designers
           </Link>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[#1a2a3a] sm:text-5xl">HexBridge</h1>
           <p className="mt-4 text-lg text-[#86868b]">
             {forgotPassword
               ? 'Reset your password.'
               : isSignup
-                ? 'Create an account with email or Mobile OTP.'
-                : 'Sign in with email or Mobile OTP.'}
+                ? 'Create an account with your email or mobile number.'
+                : 'Sign in with your email or mobile number.'}
           </p>
 
           <div className="mt-8">
@@ -180,7 +178,7 @@ function LoginForm() {
                   onClick={() => { setLoginMethod('email'); setOtpSent(false); setError('') }}
                   className={`rounded-xl py-3 text-sm font-semibold transition ${loginMethod === 'email' ? 'bg-[#1a2a3a] text-white' : 'text-[#6e6e73] hover:bg-[#f3f4f6]'}`}
                 >
-                  Email Login
+                  Email
                 </button>
                 <button
                   type="button"
@@ -197,13 +195,13 @@ function LoginForm() {
             <form onSubmit={handlePasswordReset} className="mt-8 space-y-4">
               {resetSent ? (
                 <>
-                  <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">Password reset instructions have been sent to your email.</p>
+                  <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">We have sent password reset instructions to your email.</p>
                   <button
                     type="button"
                     onClick={() => { setForgotPassword(false); setResetSent(false); setError('') }}
                     className="w-full rounded-xl px-4 py-3 text-sm font-semibold text-[#8c6a22] transition hover:bg-amber-50"
                   >
-                    Back to Sign In
+                    Back to sign in
                   </button>
                 </>
               ) : (
@@ -224,14 +222,14 @@ function LoginForm() {
                     disabled={loading}
                     className="w-full rounded-xl bg-[#d4a843] px-6 py-4 text-base font-bold text-[#1a2a3a] shadow-lg shadow-[#d4a843]/25 transition duration-200 hover:-translate-y-0.5 hover:bg-[#e1b951] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {loading ? 'Sending...' : 'Send Reset Link'}
+                    {loading ? 'Sending…' : 'Send reset link'}
                   </button>
                   <button
                     type="button"
                     onClick={() => { setForgotPassword(false); setError('') }}
                     className="w-full rounded-xl px-4 py-3 text-sm font-semibold text-[#8c6a22] transition hover:bg-amber-50"
                   >
-                    Back to Sign In
+                    Back to sign in
                   </button>
                 </>
               )}
@@ -257,8 +255,8 @@ function LoginForm() {
                         type="tel"
                         value={phone}
                         onChange={(event) => setPhone(event.target.value)}
-                        placeholder="Phone number"
-                        aria-label="Phone number"
+                        placeholder="Mobile number (e.g. +91 98765 43210)"
+                        aria-label="Mobile number"
                         autoComplete="tel"
                         className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-[#1a2a3a] outline-none transition placeholder:text-slate-400 focus:border-[#d4a843] focus:ring-4 focus:ring-[#d4a843]/15"
                         required
@@ -315,8 +313,8 @@ function LoginForm() {
                       type="tel"
                       value={phone}
                       onChange={(event) => setPhone(event.target.value)}
-                      placeholder="Registered phone number"
-                      aria-label="Registered phone number"
+                      placeholder="Registered mobile number (e.g. +91 98765 43210)"
+                      aria-label="Registered mobile number"
                       autoComplete="tel"
                       className="min-w-0 flex-1 bg-transparent py-3.5 text-base text-[#1a2a3a] outline-none placeholder:text-slate-400"
                       required
@@ -342,7 +340,7 @@ function LoginForm() {
                       inputMode="numeric"
                       value={otp}
                       onChange={(event) => setOtp(event.target.value)}
-                      placeholder="Enter the OTP sent to your phone"
+                      placeholder="Enter the code sent to your mobile"
                       aria-label="One-time password"
                       autoComplete="one-time-code"
                       className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-[#1a2a3a] outline-none transition placeholder:text-slate-400 focus:border-[#d4a843] focus:ring-4 focus:ring-[#d4a843]/15"
@@ -361,8 +359,8 @@ function LoginForm() {
                 disabled={loading}
                 className="w-full rounded-xl bg-[#d4a843] px-6 py-4 text-base font-bold text-[#1a2a3a] shadow-lg shadow-[#d4a843]/30 transition duration-200 hover:-translate-y-0.5 hover:bg-[#e1b951] hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#d4a843]/30 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {loading ? 'Please wait...' : loginMethod === 'email'
-                  ? isSignup ? 'Create Account' : 'Sign In'
+                {loading ? 'Please wait…' : loginMethod === 'email'
+                  ? isSignup ? 'Create account' : 'Sign in'
                   : otpSent ? 'Verify OTP' : 'Send OTP'}
               </button>
             </form>
@@ -384,7 +382,7 @@ function LoginForm() {
               onClick={() => { setOtpSent(false); setOtp(''); setError('') }}
               className="mt-4 w-full rounded-xl px-3 py-2 text-sm font-semibold text-[#8c6a22] transition hover:bg-amber-50"
             >
-              Change phone number
+              Change mobile number
             </button>
           )}
 

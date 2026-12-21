@@ -15,10 +15,10 @@ const SECTIONS = [
   ['4. Service providers', 'We use service providers for hosting, authentication, database, payments, analytics and communications. They process information only as needed to provide those services to HexBridge. We do not sell your personal information.'],
   ['5. Cookies and local storage', 'HexBridge uses cookies or similar storage needed for sign-in, security and remembering preferences. Your browser controls may let you block or delete them, but parts of the service may not work correctly if you do.'],
   ['6. Data retention and security', 'We keep information for as long as needed to operate your account, meet legal and accounting obligations, resolve disputes and enforce our terms. We use reasonable technical and organisational measures to protect information, but no online service can guarantee absolute security. Keep your password and OTPs private.'],
-  ['7. Your choices', 'You can update profile information in your account. To ask about access, correction or deletion of your personal information, or to close your account, contact us through in-app Help & Support. We may need to verify your identity and may retain some records where required by law or for legitimate business purposes such as payment records.'],
+  ['7. Your choices', 'You can update profile information in your account. To ask about access, correction or deletion of your personal information, or to close your account, contact us through Help & Support after login. We may need to verify your identity and may retain some records where required by law or for legitimate business purposes such as payment records.'],
   ['8. Children', 'HexBridge is intended for adults entering into home design projects and business arrangements. It is not directed at children.'],
   ['9. Changes to this policy', 'We may update this policy as HexBridge grows and will post the revised version on this page with a new date. Material changes may also be communicated on the website after login or by email where appropriate.'],
-  ['10. Contact', 'Privacy questions can be sent through Help & Support inside your HexBridge account or via Instagram at @hexbridge.in. Please do not send passwords, OTPs or payment card details through social media.'],
+  ['10. Contact', 'Privacy questions can be sent through Help & Support after login or via Instagram at @hexbridge.in. Please do not send passwords, OTPs or payment card details through social media.'],
 ]
 
 export default function PrivacyPage() {

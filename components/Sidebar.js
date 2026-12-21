@@ -97,7 +97,7 @@ export default function Sidebar({ initialRole = null }) {
   if (loading) {
     return (
       <div className="fixed inset-y-0 left-0 hidden h-screen w-64 bg-[#1a2a3a] p-4 text-white lg:block">
-        <div className="text-center text-gray-400">Loading...</div>
+        <div className="text-center text-gray-400">Loading…</div>
       </div>
     )
   }
@@ -111,9 +111,9 @@ export default function Sidebar({ initialRole = null }) {
     ],
     homeowner: [
       { name: 'Home', path: '/dashboard' },
-      { name: 'Get a Quote', path: '/dashboard/post-project' },
-      { name: 'My Home', path: '/dashboard/my-projects' },
-      { name: 'My Profile', path: '/dashboard/profile' },
+      { name: 'Post a Project', path: '/dashboard/post-project' },
+      { name: 'My Projects', path: '/dashboard/my-projects' },
+      { name: 'Profile', path: '/dashboard/profile' },
       { name: 'Messages', path: '/dashboard/messages' },
       { name: 'Help & Support', path: '/dashboard/help-support' },
     ],
@@ -123,7 +123,7 @@ export default function Sidebar({ initialRole = null }) {
       { name: 'My Bids', path: '/dashboard/my-bids' },
       { name: 'Profile', path: '/dashboard/profile' },
       { name: 'Messages', path: '/dashboard/messages' },
-      { name: 'Buy Bids', path: '/dashboard/buy-bids' },
+      { name: 'Buy Bid Credits', path: '/dashboard/buy-bids' },
       { name: 'Help & Support', path: '/dashboard/help-support' },
     ],
   }
@@ -179,7 +179,7 @@ export default function Sidebar({ initialRole = null }) {
         <div className="flex flex-col h-full">
           <div className="text-center py-6 border-b border-gray-700">
             <h1 className="text-2xl font-bold text-[#d4a843]">HexBridge</h1>
-            <p className="text-xs text-gray-400">Connecting Homes &amp; Designers</p>
+            <p className="text-xs text-gray-400">Connecting homes &amp; designers</p>
           </div>
 
           <nav className="flex-1 mt-6 space-y-1">
