@@ -180,3 +180,4 @@ html{filter:hue-rotate(105deg) saturate(.85)}
 img{filter:hue-rotate(-105deg) saturate(1.18)}
 footer{background:#0b1226!important;color:white!important}
 footer *{color:white!important}
+body::before{content:"";position:fixed;right:-40px;top:180px;width:140px;height:260px;background:radial-gradient(ellipse at center,rgba(87,160,43,.55),transparent 70%);border-radius:100% 0 100% 0;transform:rotate(25deg);pointer-events:none;z-index:1}
