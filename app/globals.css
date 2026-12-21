@@ -141,3 +141,9 @@ video {
     transition-duration: 0.01ms !important;
   }
 }
+@layer utilities {
+ [class~="bg-[#1a2a3a]"]{background:linear-gradient(135deg,#f5f5f7,#eef2ff 55%,#fdf2f8)!important;color:#1d1d1f!important}
+ [class~="bg-[#101820]"]{background:#f5f5f7!important;color:#1d1d1f!important}
+ [class~="text-white"]{color:inherit}
+ section[class*="bg-[#1a2a3a]"] h1,section[class*="bg-[#1a2a3a]"] p{color:#1d1d1f!important}
+}
