@@ -178,3 +178,5 @@ header,footer{background:rgba(247,249,255,.88)!important;backdrop-filter:blur(16
 [class~="bg-[#12240a]"],[class~="bg-[#17351f]"]{background:#263a66!important}
 html{filter:hue-rotate(105deg) saturate(.85)}
 img{filter:hue-rotate(-105deg) saturate(1.18)}
+footer{background:#0b1226!important;color:white!important}
+footer *{color:white!important}
