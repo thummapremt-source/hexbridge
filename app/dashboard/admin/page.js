@@ -48,6 +48,7 @@ export default function AdminPanel() {
   const [projectsError, setProjectsError] = useState('')
   const [projectActionError, setProjectActionError] = useState('')
   const [projectActionNotice, setProjectActionNotice] = useState('')
+  const [paymentSetup, setPaymentSetup] = useState({ state: 'unknown', busy: false, text: '' })
   const [editingProjectId, setEditingProjectId] = useState(null)
   const [projectForm, setProjectForm] = useState(null)
 
@@ -224,6 +225,46 @@ export default function AdminPanel() {
     </div>
   }
 
+  // Payments setup: admin-only, runs as the signed-in admin. No secret is
+  // typed, shown or returned; the server derives and stores the key.
+  const callPaymentSetup = async (method) => {
+    const { data: { session } } = await supabase.auth.getSession()
+    const response = await fetch('/api/admin/payment-setup', {
+      method,
+      headers: { Authorization: `Bearer ${session?.access_token || ''}` },
+    })
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok) {
+      const reference = data.reference ? ` (Reference: ${data.reference})` : ''
+      throw new Error(`${data.error || 'Payments setup failed.'}${reference}`)
+    }
+    return data
+  }
+
+  const checkPaymentSetup = async () => {
+    setPaymentSetup((current) => ({ ...current, busy: true, text: '' }))
+    try {
+      const data = await callPaymentSetup('GET')
+      setPaymentSetup({ state: data.ready ? 'ready' : 'not_ready', busy: false, text: data.razorpayConfigured ? '' : 'Razorpay keys are not set for this deployment.' })
+    } catch (setupError) {
+      setPaymentSetup({ state: 'unknown', busy: false, text: setupError.message })
+    }
+  }
+
+  const connectPayments = async () => {
+    setPaymentSetup((current) => ({ ...current, busy: true, text: '' }))
+    try {
+      const data = await callPaymentSetup('POST')
+      setPaymentSetup({
+        state: data.ready ? 'ready' : 'not_ready',
+        busy: false,
+        text: data.ready ? '' : 'Connected, but the database and server still do not match. Please contact support.',
+      })
+    } catch (setupError) {
+      setPaymentSetup({ state: 'unknown', busy: false, text: setupError.message })
+    }
+  }
+
   if (!isAdmin) {
     return (
       <div className="min-h-screen bg-gray-100 p-6 flex items-center justify-center">
@@ -254,6 +295,22 @@ export default function AdminPanel() {
           </p>
 
           <section className="space-y-6">
+            <div className="rounded-xl border border-gray-200 p-4">
+              <h2 className="text-xl font-bold text-[#1a2a3a]">Payments setup</h2>
+              <p className="mt-1 text-sm text-gray-600">
+                Connects Bid Credit payments to the database. This one-time step uses your admin sign-in; no secret is typed, shown or stored in this page.
+                Until it shows Ready, buying Bid Credits stays switched off and nobody is charged.
+              </p>
+              <p className="mt-3 text-sm font-semibold text-[#1a2a3a]">
+                Status: {paymentSetup.state === 'ready' ? 'Ready' : paymentSetup.state === 'not_ready' ? 'Not connected' : 'Not checked'}
+              </p>
+              {paymentSetup.text && <p className="mt-2 text-sm text-red-700">{paymentSetup.text}</p>}
+              <div className="mt-3 flex flex-wrap gap-3">
+                <button onClick={checkPaymentSetup} disabled={paymentSetup.busy} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-bold text-[#1a2a3a] disabled:opacity-50">Check status</button>
+                <button onClick={connectPayments} disabled={paymentSetup.busy} className="rounded-lg bg-[#1a2a3a] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{paymentSetup.busy ? 'Working…' : 'Connect payments'}</button>
+              </div>
+            </div>
+
             <div>
               <h2 className="text-xl font-bold text-[#1a2a3a]">Founding Designer launch pricing</h2>
               <p className="mt-1 text-sm text-gray-600">

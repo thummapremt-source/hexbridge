@@ -10,6 +10,8 @@ import {
   PaymentError,
   allowedAmountsPaise,
   checkPaymentAgainstOrder,
+  connectGrantPath,
+  deriveGrantSecret,
   fetchVerifiedPayment,
   grantCredits,
   grantErrorCode,
@@ -30,7 +32,7 @@ const ok = (name) => { passed += 1; console.log(`ok - ${name}`) }
 const code = (fn) => { try { fn(); return 'no error' } catch (e) { return e instanceof PaymentError ? e.code : `other:${e.message}` } }
 const acode = async (fn) => { try { await fn(); return 'no error' } catch (e) { return e instanceof PaymentError ? e.code : `other:${e.message}` } }
 
-const SECRET = 'test-grant-secret-TESTONLY-0123456789abcdef'
+const SECRET = deriveGrantSecret('rzp-secret-TESTONLY')
 const RZP_SECRET = 'rzp-secret-TESTONLY'
 const DESIGNER = '11111111-1111-4111-8111-111111111111'
 const OTHER = '22222222-2222-4222-8222-222222222222'
@@ -147,6 +149,45 @@ const grant = { designerId: DESIGNER, paymentId: 'pay_TEST00000001', orderId: 'o
   assert.equal(await grantPathReady('t', { fetchImpl: async () => { throw new Error('down') }, secret: SECRET, now: 99 * 60_000 }), false)
   assert.equal(await grantPathReady('t', { fetchImpl: yes, secret: undefined }), false)
   ok('readiness check: true only when the database confirms the same secret; down or missing -> false')
+}
+
+// --- derived key and admin setup ---------------------------------------------
+{
+  assert.equal(SECRET, crypto.createHmac('sha256', 'rzp-secret-TESTONLY').update('hexbridge-payment-grant-key-v1').digest('hex'))
+  assert.equal(SECRET.length, 64)
+  assert.notEqual(deriveGrantSecret('other-secret'), SECRET)
+  assert.equal(deriveGrantSecret(''), undefined)
+  assert.ok(!SECRET.includes('rzp-secret-TESTONLY'), 'derived key does not contain the Razorpay secret')
+  const sent = []
+  const fake = async (name, args, token) => {
+    sent.push({ name, args, token })
+    if (name === 'set_payment_grant_secret') return { ok: true, json: async () => null }
+    return { ok: true, json: async () => true }
+  }
+  assert.equal(await connectGrantPath('admin-token-TESTONLY', { fetchImpl: fake, secret: SECRET }), true)
+  assert.equal(sent[0].name, 'set_payment_grant_secret')
+  assert.equal(sent[0].args.p_secret, SECRET)
+  assert.equal(sent[0].token, 'admin-token-TESTONLY')
+  assert.equal(sent[1].name, 'payment_grant_ready')
+  const denied = async () => ({ ok: false, json: async () => ({ message: 'grant_admin_only' }) })
+  assert.equal(await acode(() => connectGrantPath('t', { fetchImpl: denied, secret: SECRET })), 'not_admin')
+  assert.equal(await acode(() => connectGrantPath('t', { fetchImpl: fake, secret: undefined })), 'payments_not_configured')
+  const down = async () => { const e = new Error('x'); e.name = 'TimeoutError'; throw e }
+  assert.equal(await acode(() => connectGrantPath('t', { fetchImpl: down, secret: SECRET })), 'grant_timeout')
+  const mismatch = async (name) => ({ ok: true, json: async () => (name === 'set_payment_grant_secret' ? null : false) })
+  assert.equal(await connectGrantPath('t', { fetchImpl: mismatch, secret: SECRET }), false)
+  ok('admin setup: derived key (no new secret), sent only to the admin-only function with the admin token; not-admin, timeout and mismatch handled')
+}
+{
+  const route = read('app/api/admin/payment-setup/route.js')
+  assert.match(route, /isAdminUser\(user\)/)
+  assert.ok(!/NextResponse\.json\(\{[^}]*secret/i.test(route), 'route never returns the key')
+  assert.ok(!/console\./.test(route), 'route does not log')
+  const admin = read('app/dashboard/admin/page.js')
+  assert.match(admin, /Connect payments/)
+  assert.ok(!/HEXBRIDGE_PAYMENT_GRANT_SECRET/.test(read('lib/server/razorpayCredits.js') + route + admin + read('supabase/phase7-payment-grant-signed.sql')),
+    'no manual secret variable anywhere')
+  ok('admin route: admin only, returns status only, no logging; admin page has the button; no manual secret variable')
 }
 
 // --- Razorpay fetch, timeouts ----------------------------------------------

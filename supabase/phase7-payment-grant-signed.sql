@@ -11,11 +11,16 @@
 -- How:
 --   The server verifies the payment with Razorpay first (checkout signature,
 --   payment + order fetched from Razorpay, captured, INR, amount, pack,
---   designer). Only then does it sign a one-time grant voucher with
---   HEXBRIDGE_PAYMENT_GRANT_SECRET (Vercel env). The same secret is stored in
---   Supabase Vault as 'hexbridge_payment_grant_secret'. This function checks
---   the voucher signature before adding credits. The secret can do one thing
---   only: grant a standard pack (10, 25 or 50 credits), once per payment ID.
+--   designer). Only then does it sign a one-time grant voucher. The signing
+--   key is DERIVED on the server from the Razorpay key secret that is
+--   already in Vercel (HMAC of a fixed label), so nobody creates, sees or
+--   pastes a new secret. A signed-in HexBridge admin presses one button
+--   (Admin Panel -> Payments setup); the server sends the derived key
+--   straight to set_payment_grant_secret(), an admin-only function that
+--   stores it in Supabase Vault. The value never goes through chat, GitHub,
+--   logs or the browser. If the Razorpay secret is ever rotated, the key
+--   no longer matches and payments fail closed until an admin presses the
+--   button again.
 --
 -- What this adds, in one transaction:
 --   1. Preflight: tables, columns, unique ledger reference, Vault, pgcrypto.
@@ -30,25 +35,22 @@
 --      Callable by anon (webhook, no user) and authenticated (browser flow);
 --      a valid signature is required either way.
 --   3. public.payment_grant_ready(p_probe): lets the server confirm, before
---      creating a Razorpay order, that its secret matches the Vault secret,
+--      creating a Razorpay order, that its key matches the Vault secret,
 --      so no one is charged while the grant path is broken. Authenticated
 --      only. Returns true/false, never the secret.
+--   4. public.set_payment_grant_secret(p_secret): admin only (is_hexbridge_admin
+--      from the signed-in JWT). Creates or replaces the Vault secret. Not
+--      callable by anon, designers or homeowners. Returns nothing.
 --
 -- Not changed: grant_paid_credits (still service_role only; nothing in the
 -- app calls it after this PR), pricing, credit_transactions,
 -- payment_orders, profiles, place_bid_with_credits, free credits.
 --
--- Setup before applying (Prem, in dashboards; never paste the value in chat,
--- code or the SQL editor):
---   a. Create one random secret of at least 32 characters, for example in a
---      password manager's generator (64 hex characters recommended).
---   b. Supabase Dashboard -> Integrations -> Vault -> Add new secret:
---      name exactly  hexbridge_payment_grant_secret  , value = the secret.
---   c. Vercel -> hexbridge -> Settings -> Environment Variables:
---      HEXBRIDGE_PAYMENT_GRANT_SECRET = the same secret (Production; also
---      Preview only if Preview uses live Razorpay keys). Mark Sensitive.
---   d. Apply this file. Deploy the app PR. Then remove
---      SUPABASE_SERVICE_ROLE_KEY from Vercel (see PR for rotation notes).
+-- After applying (no secret handling by hand):
+--   1. Deploy the app PR.
+--   2. Sign in as the admin and open Admin Panel -> Payments setup ->
+--      "Connect payments". It shows "Ready" when the database and the
+--      server agree. Until then, orders are refused and nobody is charged.
 --
 -- Read-only checks after applying:
 --   select proname, prosecdef, proconfig from pg_proc
@@ -58,11 +60,13 @@
 --       and routine_name in ('grant_paid_credits_signed', 'payment_grant_ready')
 --     order by 1, 2;
 --   select count(*) from vault.secrets where name = 'hexbridge_payment_grant_secret';
---     -- expect 1 (shows a count only, never the value)
+--     -- expect 0 before "Connect payments", 1 after (a count only, never the value)
 --
 -- Rollback:
 --   drop function if exists public.grant_paid_credits_signed(uuid, text, text, text, integer, integer, bigint, text);
 --   drop function if exists public.payment_grant_ready(text);
+--   drop function if exists public.set_payment_grant_secret(text);
+--   (optional) delete the Vault secret named hexbridge_payment_grant_secret
 --   (and redeploy the previous app version, which uses the service key)
 
 begin;
@@ -117,6 +121,13 @@ begin
   end if;
   if to_regclass('vault.decrypted_secrets') is null then
     raise exception 'Phase 7: Supabase Vault (vault.decrypted_secrets) is not available.';
+  end if;
+  if to_regprocedure('vault.create_secret(text, text, text, uuid)') is null
+     or to_regprocedure('vault.update_secret(uuid, text, text, text, uuid)') is null then
+    raise exception 'Phase 7: Vault create_secret/update_secret not found.';
+  end if;
+  if to_regprocedure('public.is_hexbridge_admin()') is null then
+    raise exception 'Phase 7: public.is_hexbridge_admin() missing (apply security-phase1-fixes.sql first).';
   end if;
   if to_regprocedure('extensions.hmac(bytea, bytea, text)') is null then
     raise exception 'Phase 7: pgcrypto hmac() not found in schema extensions.';
@@ -291,6 +302,42 @@ $$;
 
 revoke all on function public.payment_grant_ready(text) from public, anon;
 grant execute on function public.payment_grant_ready(text) to authenticated;
+
+-- Admin-only: store or replace the signing key in Vault. The caller must
+-- hold an admin JWT (app_metadata.role = 'admin'). Never returns the value.
+create or replace function public.set_payment_grant_secret(p_secret text)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_id uuid;
+begin
+  if not public.is_hexbridge_admin() then
+    raise exception 'grant_admin_only';
+  end if;
+  if p_secret is null or length(p_secret) < 32 or length(p_secret) > 256 then
+    raise exception 'grant_secret_invalid';
+  end if;
+  select s.id into v_id
+  from vault.secrets s
+  where s.name = 'hexbridge_payment_grant_secret'
+  order by s.created_at desc
+  limit 1;
+  if v_id is null then
+    perform vault.create_secret(p_secret, 'hexbridge_payment_grant_secret',
+      'HexBridge paid-credit grant signing key (derived on the server, set by an admin)');
+  else
+    perform vault.update_secret(v_id, p_secret, 'hexbridge_payment_grant_secret',
+      'HexBridge paid-credit grant signing key (derived on the server, set by an admin)');
+  end if;
+end;
+$$;
+
+revoke all on function public.set_payment_grant_secret(text) from public, anon;
+grant execute on function public.set_payment_grant_secret(text) to authenticated;
 
 notify pgrst, 'reload schema';
 

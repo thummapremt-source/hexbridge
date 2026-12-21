@@ -17,8 +17,13 @@ create or replace function pg_temp.err(sql text) returns text language plpgsql a
 begin execute sql; return 'no error';
 exception when others then return sqlerrm; end $$;
 
-insert into vault.secrets(name, secret)
-values ('hexbridge_payment_grant_secret', 'local-test-secret-0123456789abcdef0123456789abcdef');
+-- Setup exactly as production does it: an admin calls the admin-only function.
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'e7000000-0000-4000-8000-000000000001', false);
+select set_config('request.jwt.claims', '{"app_metadata":{"role":"admin"}}', false);
+select public.set_payment_grant_secret('local-test-secret-0123456789abcdef0123456789abcdef');
+reset role;
+select set_config('request.jwt.claims', '{}', false);
 
 insert into auth.users(id) values
  ('d7000000-0000-4000-8000-00000000000a'), ('d7000000-0000-4000-8000-00000000000b'), ('a7000000-0000-4000-8000-000000000001');
@@ -40,7 +45,29 @@ declare
   r jsonb; e text; n int;
   call text;
 begin
+  -- Who may store the signing key: admin only.
+  execute 'set local role authenticated';
+  perform pg_temp.as_user(A);
+  perform pg_temp.ok(pg_temp.err('select public.set_payment_grant_secret(''designer-tries-0123456789abcdef0123456789abcdef'')') = 'grant_admin_only',
+                     'designer cannot set the signing key');
+  perform pg_temp.as_user(H);
+  perform pg_temp.ok(pg_temp.err('select public.set_payment_grant_secret(''homeowner-tries-0123456789abcdef0123456789abcdef'')') = 'grant_admin_only',
+                     'homeowner cannot set the signing key');
+  perform set_config('request.jwt.claims', '{"app_metadata":{"role":"admin"}}', false);
+  perform pg_temp.ok(pg_temp.err('select public.set_payment_grant_secret(''short'')') = 'grant_secret_invalid', 'admin: too-short key rejected');
+  perform set_config('request.jwt.claims', '{"user_metadata":{"role":"admin"}}', false);
+  perform pg_temp.ok(pg_temp.err('select public.set_payment_grant_secret(''self-made-admin-0123456789abcdef0123456789abcdef'')') = 'grant_admin_only',
+                     'user_metadata role "admin" is not enough (only app_metadata counts)');
+  perform set_config('request.jwt.claims', '{}', false);
+  execute 'set local role anon';
+  perform pg_temp.as_user(null);
+  perform pg_temp.ok(pg_temp.err('select public.set_payment_grant_secret(''anon-tries-0123456789abcdef0123456789abcdef'')') like 'permission denied%',
+                     'anon cannot call set_payment_grant_secret');
+  execute 'reset role';
+  perform pg_temp.ok((select count(*) from vault.secrets where name = 'hexbridge_payment_grant_secret') = 1, 'exactly one signing key stored, unchanged by the refused calls');
+
   -- Browser flow: signed-in designer A, valid voucher.
+  execute 'set local role authenticated';
   execute 'set local role authenticated';
   perform pg_temp.as_user(A);
   r := public.grant_paid_credits_signed(A, 'pay_TESTA0000000001', 'order_TESTA000000001', 'starter', 10, 49900, t,
@@ -126,6 +153,24 @@ begin
                      'signed-in user still cannot call the old service-only grant');
   perform pg_temp.ok(pg_temp.err(format('insert into public.credit_transactions(designer_id, delta, reason, reference) values (%L, 50, ''purchase'', ''razorpay:pay_fake'')', A)) <> 'no error',
                      'signed-in user cannot write the credit ledger directly');
+
+  -- Key replacement (e.g. after the Razorpay secret changes): admin re-runs setup.
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claims', '{"app_metadata":{"role":"admin"}}', false);
+  perform public.set_payment_grant_secret('rotated-secret-0123456789abcdef0123456789abcdef');
+  perform set_config('request.jwt.claims', '{}', false);
+  perform pg_temp.as_user(A);
+  perform pg_temp.ok(not public.payment_grant_ready(encode(extensions.hmac(convert_to('hexbridge-grant-ready-v1','UTF8'), convert_to(S,'UTF8'), 'sha256'), 'hex')),
+                     'after replacement the old key no longer matches (fails closed)');
+  call := format('select public.grant_paid_credits_signed(%L::uuid, %L, %L, %L, 10, 49900, %s, %L)',
+         A, 'pay_TESTA0000000006', 'order_TESTA000000006', 'starter', t,
+         pg_temp.sign(A, 'pay_TESTA0000000006', 'order_TESTA000000006', 'starter', 10, 49900, t, S));
+  perform pg_temp.ok(pg_temp.err(call) = 'grant_bad_signature', 'voucher signed with the old key is rejected after replacement');
+  perform pg_temp.ok(public.payment_grant_ready(encode(extensions.hmac(convert_to('hexbridge-grant-ready-v1','UTF8'), convert_to('rotated-secret-0123456789abcdef0123456789abcdef','UTF8'), 'sha256'), 'hex')),
+                     'readiness true again with the new key');
+  execute 'reset role';
+  perform pg_temp.ok((select count(*) from vault.secrets where name = 'hexbridge_payment_grant_secret') = 1, 'replacement updates the stored key, not a second copy');
+  delete from vault.secrets where name = 'hexbridge_payment_grant_secret';
 
   -- Secret missing: grants and readiness fail closed.
   execute 'reset role';
