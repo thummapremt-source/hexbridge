@@ -154,3 +154,7 @@ body{background:#f7f5e9!important;color:#17351f!important}
 [class~="bg-[#d4a843]"]{background:#17351f!important;color:#fff!important}
 [class~="text-[#d4a843]"],[class~="text-[#8c6a22]"]{color:#2f6b3a!important}
 [class~="bg-[#1a2a3a]"]{background:linear-gradient(135deg,#17351f,#2f6b3a)!important;color:#fff!important}
+body{background:#f4f8ef!important;color:#164a41!important}
+[class~="bg-[#d4a843]"]{background:#f1b24a!important;color:#164a41!important}
+[class~="text-[#d4a843]"]{color:#f1b24a!important}
+[class~="bg-[#1a2a3a]"]{background:linear-gradient(120deg,#164a41,#4d774e 60%,#9dc88d)!important;color:white!important}
