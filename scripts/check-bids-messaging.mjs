@@ -11,7 +11,7 @@ import {
   newBidRequestId,
   placeBid,
 } from '../lib/bidClient.js'
-import { buildConversations, messageSendError } from '../lib/conversations.js'
+import { buildConversations, messageLoadError, messageSendError } from '../lib/conversations.js'
 
 let passed = 0
 const ok = (name) => { passed += 1; console.log(`ok - ${name}`) }
@@ -171,6 +171,23 @@ const P3 = 'aaaaaaaa-0000-4000-8000-000000000003'
   assert.equal(messageSendError({ name: 'TimeoutError' }).code, 'client_timeout')
   assert.equal(messageSendError({ code: 'XX000', message: 'boom' }).code, 'db_XX000')
   ok('message send errors: not allowed / timeout / database code')
+}
+{
+  assert.equal(messageLoadError({ code: '42501', message: 'permission denied for table messages' }).code, 'load_not_allowed')
+  assert.equal(messageLoadError({ name: 'TimeoutError' }).code, 'load_timeout')
+  assert.equal(messageLoadError(new TypeError('Failed to fetch')).code, 'network_error')
+  assert.equal(messageLoadError({ code: 'XX000' }).code, 'db_XX000')
+  const list = buildConversations({
+    userId: ME,
+    messagesUnavailable: true,
+    acceptedBids: [{ designer_id: ME, projects: { id: P1, title: 'Kitchen', homeowner_id: OTHER } }],
+  })
+  assert.equal(list[0].messagesUnavailable, true, 'list knows previews are missing (no false "No messages yet")')
+  const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
+  assert.match(read('app/dashboard/messages/page.js'), /message_load\/\$\{info\.code\}/)
+  assert.match(read('app/dashboard/messages/[projectId]/page.js'), /message_load\/\$\{info\.code\}/)
+  assert.match(read('app/dashboard/messages/[projectId]/page.js'), /if \(!project\)/)
+  ok('message load errors: reference codes on list and chat; no crash without a project')
 }
 
 // Message buttons are present on every page that shows an accepted bid.
