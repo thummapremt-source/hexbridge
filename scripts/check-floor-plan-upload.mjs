@@ -1,7 +1,7 @@
 // Floor-plan checks with a mocked fetch: no network, no real keys.
 // Run: node scripts/check-floor-plan-upload.mjs
 import assert from 'node:assert/strict'
-import { classifyKey, serviceHeaders } from '../lib/server/auth.js'
+import * as authHelpers from '../lib/server/auth.js'
 import {
   createFloorPlanSignedUrl,
   detectType,
@@ -23,17 +23,11 @@ const config = { supabaseUrl: URL_BASE, anonKey: ANON }
 let passed = 0
 const ok = (name) => { passed += 1; console.log(`ok - ${name}`) }
 
-// --- key helpers (unchanged behaviour, still exported) -------------------
-const fakeJwt = (role) => [
-  Buffer.from('{"alg":"HS256"}').toString('base64url'),
-  Buffer.from(JSON.stringify({ role })).toString('base64url'),
-  'sig',
-].join('.')
-assert.equal(classifyKey(fakeJwt('service_role')).ok, true)
-assert.equal(classifyKey(fakeJwt('anon')).ok, false)
-assert.equal(classifyKey('sb_publishable_x').ok, false)
-assert.deepEqual(serviceHeaders({}, 'sb_secret_x'), { apikey: 'sb_secret_x' })
-ok('classifyKey / serviceHeaders still behave as before')
+// --- no service-key helpers left ----------------------------------------
+for (const name of ['serviceRoleKey', 'serviceHeaders', 'serviceRest', 'getProfile', 'classifyKey']) {
+  assert.equal(name in authHelpers, false, `lib/server/auth.js no longer exports ${name}`)
+}
+ok('auth helpers export no service-key functions')
 
 // --- magic bytes ----------------------------------------------------------
 const PDF = Buffer.from('%PDF-1.7\n%test\n')

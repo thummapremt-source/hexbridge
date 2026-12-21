@@ -110,6 +110,19 @@ export default function BuyBidsPage() {
       : { 'Content-Type': 'application/json' }
   }
 
+  // Server errors carry a reference such as payment_verify/bad_amount so
+  // Support can see exactly where a payment stopped.
+  const readPaymentResponse = async (response) => {
+    const data = await response.json().catch(() => ({}))
+    const reference = typeof data.reference === 'string' ? ` (Reference: ${data.reference})` : ''
+    return {
+      ...data,
+      pending: data.code === 'payment_pending',
+      failed: !response.ok || Boolean(data.error),
+      text: data.error ? `${data.error}${reference}` : '',
+    }
+  }
+
   const handleRecovery = async () => {
     const paymentId = recoveryPaymentId.trim()
     if (!paymentId) return
@@ -122,10 +135,16 @@ export default function BuyBidsPage() {
         headers: await authHeaders(),
         body: JSON.stringify({ razorpay_payment_id: paymentId, recover: true }),
       })
-      const recovered = await response.json()
-      if (!response.ok || recovered.error) throw new Error(recovered.error || 'We could not recover your credits.')
+      const recovered = await readPaymentResponse(response)
+      if (recovered.pending) {
+        setMessage(recovered.text)
+        return
+      }
+      if (recovered.failed) throw new Error(recovered.text || 'We could not recover your credits.')
       if (typeof recovered.newBalance === 'number') setBidCredits(recovered.newBalance)
-      setMessage(`${recovered.name} package recovered. ${recovered.credits} Bid Credits added.`)
+      setMessage(recovered.alreadyGranted
+        ? `These ${recovered.credits} Bid Credits were already added to your account for this payment.`
+        : `${recovered.name} pack recovered. ${recovered.credits} Bid Credits added.`)
       setRecoveryPaymentId('')
     } catch (recoveryError) {
       setError(recoveryError?.message || 'We could not recover your credits. Please contact Help & Support and include your payment ID.')
@@ -162,8 +181,8 @@ export default function BuyBidsPage() {
         headers: await authHeaders(),
         body: JSON.stringify({ packageId: pack.id }),
       })
-      const order = await orderResponse.json()
-      if (!orderResponse.ok || order.error) throw new Error(order.error || 'We could not start the payment. Please try again.')
+      const order = await readPaymentResponse(orderResponse)
+      if (order.failed) throw new Error(order.text || 'We could not start the payment. Please try again.')
 
       if (order.mock) {
         // Preview mock only: never mint credits from the browser.
@@ -195,16 +214,20 @@ export default function BuyBidsPage() {
                 razorpay_signature: response.razorpay_signature,
               }),
             })
-            const verified = await verifyResponse.json()
-            if (!verifyResponse.ok || verified.error) {
-              throw new Error(verified.error || 'We could not verify your payment.')
+            const verified = await readPaymentResponse(verifyResponse)
+            if (verified.pending) {
+              setMessage(`${verified.text} Payment ID: ${response.razorpay_payment_id}`)
+              return
+            }
+            if (verified.failed) {
+              throw new Error(verified.text || 'We could not verify your payment.')
             }
             if (typeof verified.newBalance === 'number') {
               setBidCredits(verified.newBalance)
             }
-            setMessage(`${verified.name} package purchased. ${verified.credits} Bid Credits added.`)
+            setMessage(`${verified.name} pack purchased. ${verified.credits} Bid Credits added.`)
           } catch (creditError) {
-            console.error('Unable to add purchased bid credits:', creditError)
+            console.error('Unable to add purchased bid credits:', creditError?.message)
             try {
               const recoveryResponse = await fetch('/api/razorpay', {
                 method: 'PUT',
@@ -215,13 +238,17 @@ export default function BuyBidsPage() {
                   recover: true,
                 }),
               })
-              const recovered = await recoveryResponse.json()
-              if (!recoveryResponse.ok || recovered.error) throw new Error(recovered.error || 'We could not recover your credits.')
+              const recovered = await readPaymentResponse(recoveryResponse)
+              if (recovered.pending) {
+                setMessage(`${recovered.text} Payment ID: ${response.razorpay_payment_id}`)
+                return
+              }
+              if (recovered.failed) throw new Error(recovered.text || 'We could not recover your credits.')
               if (typeof recovered.newBalance === 'number') setBidCredits(recovered.newBalance)
-              setMessage(`${recovered.name} package purchased. ${recovered.credits} Bid Credits added.`)
+              setMessage(`${recovered.name} pack purchased. ${recovered.credits} Bid Credits added.`)
             } catch (recoveryError) {
-              console.error('Unable to recover purchased bid credits:', recoveryError)
-              setError(`Your payment was successful, but we could not add the credits. Please contact Help & Support with payment ID ${response.razorpay_payment_id}.`)
+              console.error('Unable to recover purchased bid credits:', recoveryError?.message)
+              setError(`${recoveryError?.message || 'We could not add the credits.'} Payment ID: ${response.razorpay_payment_id}`)
             }
           } finally {
             setBuying(null)

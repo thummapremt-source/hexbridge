@@ -1,59 +1,60 @@
-import crypto from 'crypto'
 import { NextResponse } from 'next/server'
 import {
-  grantPaidCredits,
+  PaymentError,
+  fetchVerifiedPayment,
+  grantCredits,
   hasRazorpayKeys,
-  verifyCapturedPayment,
+  logPaymentIssue,
+  verifyWebhookSignature,
 } from '../../../../lib/server/razorpayCredits'
 
-// Razorpay webhook: configure RAZORPAY_WEBHOOK_SECRET in Vercel (value is
-// never in code) and point Razorpay to /api/razorpay/webhook for
-// payment.captured / order.paid. Grant is idempotent on payment id in
-// grant_paid_credits, so webhook + browser verify cannot double-grant.
+// Razorpay webhook: the safety net when the browser closes before the
+// checkout is verified. Set RAZORPAY_WEBHOOK_SECRET in Vercel (never in
+// code) and point Razorpay to /api/razorpay/webhook for payment.captured
+// and order.paid. The grant runs as anon with a signed voucher (no
+// service key) and is idempotent on payment ID, so the webhook and the
+// browser cannot both add credits.
 export async function POST(request) {
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim()
   if (!webhookSecret || !hasRazorpayKeys) {
-    return NextResponse.json({ error: 'Webhook is not configured.' }, { status: 503 })
+    return NextResponse.json({ error: 'Webhook is not configured.', reference: 'payment_webhook/not_configured' }, { status: 503 })
   }
   const rawBody = await request.text()
-  const signature = request.headers.get('x-razorpay-signature') || ''
-  const expected = crypto.createHmac('sha256', webhookSecret).update(rawBody).digest('hex')
-  const valid =
-    expected.length === signature.length &&
-    crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signature))
-  if (!valid) return NextResponse.json({ error: 'Invalid signature.' }, { status: 400 })
+  if (!verifyWebhookSignature(rawBody, request.headers.get('x-razorpay-signature') || '', webhookSecret)) {
+    return NextResponse.json({ error: 'Invalid signature.', reference: 'payment_webhook/bad_signature' }, { status: 400 })
+  }
 
   let event
   try {
     event = JSON.parse(rawBody)
   } catch {
-    return NextResponse.json({ error: 'Invalid payload.' }, { status: 400 })
+    return NextResponse.json({ error: 'Invalid payload.', reference: 'payment_webhook/bad_payload' }, { status: 400 })
   }
-
-  if (!['payment.captured', 'order.paid'].includes(event.event)) {
-    return NextResponse.json({ ok: true, ignored: event.event || null })
+  if (!['payment.captured', 'order.paid'].includes(event?.event)) {
+    return NextResponse.json({ ok: true, ignored: typeof event?.event === 'string' ? event.event : null })
   }
   const paymentId = event.payload?.payment?.entity?.id
   if (!paymentId) return NextResponse.json({ ok: true, ignored: 'missing-payment' })
 
   try {
-    // Do not trust webhook entity fields for the grant; refetch and bind
-    // designer/package/amount/currency from the Razorpay order notes.
-    const verified = await verifyCapturedPayment({ paymentId })
-    if (!verified) {
-      // Acknowledge to stop retries for payments that are not HexBridge
-      // credit orders; log for manual reconciliation.
-      console.error('Razorpay webhook payment did not verify as a credit order', paymentId)
-      return NextResponse.json({ ok: true, ignored: 'unverified-payment' })
-    }
-    const grant = await grantPaidCredits(verified)
-    if (!grant.ok) {
-      // Non-2xx asks Razorpay to retry; grant is idempotent.
-      return NextResponse.json({ error: 'Credit grant failed.' }, { status: 502 })
-    }
+    // Never trust webhook entity fields for the grant: refetch from
+    // Razorpay and bind designer/pack/amount/currency to the order notes.
+    const grant = await fetchVerifiedPayment({ paymentId })
+    await grantCredits(grant)
     return NextResponse.json({ ok: true })
   } catch (error) {
-    console.error('Razorpay webhook error:', error)
-    return NextResponse.json({ error: 'Webhook processing failed.' }, { status: 500 })
+    const code = error instanceof PaymentError ? error.code : 'server_error'
+    // Not a HexBridge credit order, not captured yet, or permanently
+    // mismatched: acknowledge so Razorpay stops retrying; logged for
+    // reconciliation. payment.captured arrives later for pending payments.
+    const acknowledge = [
+      'bad_payment_id', 'payment_not_found', 'not_credit_order', 'order_mismatch', 'wrong_package',
+      'bad_currency', 'bad_amount', 'bad_credits', 'payment_pending', 'payment_failed',
+      'order_already_paid', 'wrong_designer', 'not_designer',
+    ].includes(code)
+    if (code !== 'payment_pending') logPaymentIssue('webhook', code, { paymentId })
+    if (acknowledge) return NextResponse.json({ ok: true, ignored: code })
+    // Grant or Razorpay temporarily failing: non-2xx so Razorpay retries.
+    return NextResponse.json({ error: 'Credit grant failed.', reference: `payment_webhook/${code}` }, { status: 502 })
   }
 }
