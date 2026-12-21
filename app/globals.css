@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f3f4f6;
-  --foreground: #1a2a3a;
+  --background: #f5f5f7;
+  --foreground: #1d1d1f;
 }
 
 @theme inline {
-  --color-background: var(--background);
+  --color-background: radial-gradient(circle at 85% 0%, rgba(167,139,250,.28), transparent 34rem), radial-gradient(circle at 0% 18%, rgba(103,232,249,.24), transparent 30rem), #f5f5f7;
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background: var(--background);
+  background: radial-gradient(circle at 85% 0%, rgba(167,139,250,.28), transparent 34rem), radial-gradient(circle at 0% 18%, rgba(103,232,249,.24), transparent 30rem), #f5f5f7;
   color: var(--foreground);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
   letter-spacing: 0;
@@ -54,58 +54,58 @@ video {
     background-color: #f3f4f6 !important;
   }
 
-  [class~="text-[#1a2a3a]"] {
-    color: #1a2a3a !important;
+  [class~="text-[#1d1d1f]"] {
+    color: #1d1d1f !important;
   }
 
-  [class~="text-[#d4a843]"] {
-    color: #d4a843 !important;
+  [class~="text-[#0071e3]"] {
+    color: #0071e3 !important;
   }
 
-  [class~="bg-[#d4a843]"] {
-    background-color: #d4a843 !important;
+  [class~="bg-[#0071e3]"] {
+    background-color: #0071e3 !important;
   }
 
-  [class~="bg-[#1a2a3a]"] {
-    background-color: #1a2a3a !important;
+  [class~="bg-[#1d1d1f]"] {
+    background-color: #1d1d1f !important;
   }
 
-  [class~="hover:bg-[#c49a3a]"]:hover {
-    background-color: #c49a3a !important;
+  [class~="hover:bg-[#006edc]"]:hover {
+    background-color: #006edc !important;
   }
 
   [class~="hover:bg-[#2a3a4a]"]:hover {
-    background-color: #243447 !important;
+    background-color: #333336 !important;
   }
 
-  [class~="border-[#d4a843]"] {
-    border-color: #d4a843 !important;
+  [class~="border-[#0071e3]"] {
+    border-color: #0071e3 !important;
   }
 
   [class*="text-[#0071e3]"] {
-    color: #d4a843 !important;
+    color: #0071e3 !important;
   }
 
   [class*="bg-[#0071e3]"] {
-    background-color: #d4a843 !important;
+    background-color: #0071e3 !important;
   }
 
   [class*="hover:bg-[#006edc]"]:hover,
   [class*="hover:bg-[#0077ed]"]:hover {
-    background-color: #c49a3a !important;
+    background-color: #006edc !important;
   }
 
   [class*="focus:ring-[#0071e3]"] {
-    --tw-ring-color: #d4a843 !important;
-    box-shadow: 0 0 0 2px rgba(212, 168, 67, 0.2) !important;
+    --tw-ring-color: #0071e3 !important;
+    box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.2) !important;
   }
 
   [class*="focus:border-[#0071e3]"] {
-    border-color: #d4a843 !important;
+    border-color: #0071e3 !important;
   }
 
   [class*="focus-within:ring-[#0071e3]"] {
-    --tw-ring-color: #d4a843 !important;
+    --tw-ring-color: #0071e3 !important;
   }
 }
 
@@ -141,99 +141,35 @@ video {
     transition-duration: 0.01ms !important;
   }
 }
-
-/* HexBridge green palette (preview, PR #21).
-   Prem's final values from commits 70bb98d..8c1a93e, consolidated here.
-   These rules sit in the same layer as the gold/navy rules above and come
-   later, so they win. (Unlayered !important rules lose to layered
-   !important ones, which is why the earlier appended green rules did not
-   show.) To return to navy and gold, delete this block. */
-:root {
-  --hb-900: #12240a;
-  --hb-800: #234512;
-  --hb-700: #3b6e1d;
-  --hb-500: #57a02b;
-  --hb-300: #86c65c;
-  --hb-200: #bce29f;
-  --hb-50: #e8f6dc;
-  --hb-ink: #050805;
-}
-
-/* Soft green holographic glow (Prem's "Green holographic glow", in the green palette). */
-body {
-  background:
-    radial-gradient(circle at 85% 0%, rgba(134, 198, 92, 0.28), transparent 34rem),
-    radial-gradient(circle at 0% 18%, rgba(188, 226, 159, 0.45), transparent 30rem),
-    var(--hb-50);
-  color: var(--hb-900);
-}
-
 @layer utilities {
-  /* Primary buttons and gold fills: black */
-  [class~="bg-[#d4a843]"],
-  [class*="bg-[#0071e3]"] {
-    background: var(--hb-ink) !important;
-    color: #ffffff !important;
-    box-shadow: 0 10px 28px rgba(18, 36, 10, 0.28);
-  }
-
-  [class~="hover:bg-[#c49a3a]"]:hover, [class~="hover:bg-[#e1b951]"]:hover,
-  [class*="hover:bg-[#006edc]"]:hover,
-  [class*="hover:bg-[#0077ed]"]:hover {
-    background: var(--hb-800) !important;
-  }
-
-  /* Gold accents and links: green */
-  [class~="text-[#d4a843]"],
-  [class~="text-[#8c6a22]"],
-  [class*="text-[#0071e3]"] {
-    color: var(--hb-700) !important;
-  }
-
-  [class~="border-[#d4a843]"],
-  [class*="focus:border-[#0071e3]"] {
-    border-color: var(--hb-700) !important;
-  }
-
-  [class*="focus:ring-[#0071e3]"],
-  [class*="focus-within:ring-[#0071e3]"] {
-    --tw-ring-color: var(--hb-700) !important;
-  }
-
-  [class*="focus:ring-[#0071e3]"] {
-    box-shadow: 0 0 0 2px rgba(59, 110, 29, 0.25) !important;
-  }
-
-  /* Navy blocks (hero bands, footer, sidebar): deep green gradient */
-  [class~="bg-[#1a2a3a]"] {
-    background: linear-gradient(120deg, var(--hb-900), var(--hb-800) 55%, var(--hb-700)) !important;
-    color: #ffffff !important;
-  }
-
-  [class~="hover:bg-[#2a3a4a]"]:hover,
-  [class~="hover:bg-[#243447]"]:hover {
-    background: var(--hb-800) !important;
-  }
-
-  /* Gold text on a dark green block: light green so it stays readable */
-  [class~="bg-[#1a2a3a]"] [class~="text-[#d4a843]"],
-  [class~="bg-[#1a2a3a]"] [class~="text-[#8c6a22]"] {
-    color: var(--hb-300) !important;
-  }
-
-  /* Page and card surfaces */
-  [class~="bg-[#f3f4f6]"], [class~="bg-[#f5f5f7]"] {
-    background: var(--hb-50) !important;
-  }
-
-  [class~="bg-[#f8f7f3]"] {
-    background: #ffffff !important;
-  }
-
-  /* Gold call-to-action bands: light green, so the black buttons stand out */
-  section[class~="bg-[#d4a843]"] {
-    background: var(--hb-200) !important;
-    color: var(--hb-900) !important;
-    box-shadow: none;
-  }
+ [class~="bg-[#1a2a3a]"]{background:linear-gradient(135deg,#f5f5f7,#eef2ff 55%,#fdf2f8)!important;color:#1d1d1f!important}
+ [class~="bg-[#101820]"]{background:#f5f5f7!important;color:#1d1d1f!important}
+ [class~="text-white"]{color:inherit}
+ section[class*="bg-[#1a2a3a]"] h1,section[class*="bg-[#1a2a3a]"] p{color:#1d1d1f!important}
 }
+@layer utilities{[class~="bg-[#d4a843]"]{background:#0071e3!important;color:white!important}[class~="text-[#d4a843]"],[class~="text-[#8c6a22]"]{color:#0071e3!important}}
+body{background:radial-gradient(circle at 90% 0%,rgba(255,0,128,.35),transparent 28rem),radial-gradient(circle at 0% 10%,rgba(0,229,255,.4),transparent 30rem),radial-gradient(circle at 50% 45%,rgba(124,58,237,.28),transparent 34rem),linear-gradient(135deg,#fff,#eef2ff,#fdf2f8)!important}
+[class~="bg-[#1a2a3a]"]{background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(186,230,253,.65),rgba(221,214,254,.7),rgba(251,207,232,.65))!important;backdrop-filter:blur(18px)}
+body{background:#f7f5e9!important;color:#17351f!important}
+[class~="bg-[#d4a843]"]{background:#17351f!important;color:#fff!important}
+[class~="text-[#d4a843]"],[class~="text-[#8c6a22]"]{color:#2f6b3a!important}
+[class~="bg-[#1a2a3a]"]{background:linear-gradient(135deg,#17351f,#2f6b3a)!important;color:#fff!important}
+body{background:#f4f8ef!important;color:#164a41!important}
+[class~="bg-[#d4a843]"]{background:#f1b24a!important;color:#164a41!important}
+[class~="text-[#d4a843]"]{color:#f1b24a!important}
+[class~="bg-[#1a2a3a]"]{background:linear-gradient(120deg,#164a41,#4d774e 60%,#9dc88d)!important;color:white!important}
+:root{--hb-900:#12240a;--hb-800:#234512;--hb-700:#3b6e1d;--hb-500:#57a02b;--hb-300:#86c65c;--hb-200:#bce29f;--hb-50:#e8f6dc}
+body{background:var(--hb-50)!important;color:var(--hb-900)!important}
+[class~="bg-[#d4a843]"]{background:var(--hb-700)!important;color:white!important}
+[class~="hover:bg-[#c49a3a]"]:hover{background:var(--hb-800)!important}
+[class~="text-[#d4a843]"],[class~="text-[#8c6a22]"]{color:var(--hb-700)!important}
+[class~="bg-[#1a2a3a]"]{background:linear-gradient(120deg,var(--hb-900),var(--hb-800) 55%,var(--hb-700))!important;color:white!important}
+[class~="bg-[#f8f7f3]"]{background:white!important}
+[class~="bg-[#d4a843]"]{background:#050805!important;color:white!important;box-shadow:0 10px 28px rgba(18,36,10,.28)}
+[class~="hover:bg-[#c49a3a]"]:hover{background:#234512!important}
+body{background:radial-gradient(circle at 90% 0%,rgba(134,198,92,.55),transparent 28rem),radial-gradient(circle at 0% 12%,rgba(188,226,159,.7),transparent 30rem),radial-gradient(circle at 55% 45%,rgba(87,160,43,.22),transparent 34rem),linear-gradient(135deg,#e8f6dc,#f7fff0 55%,#dff2cf)!important}
+section:first-of-type{background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(188,226,159,.45),rgba(134,198,92,.28))!important;backdrop-filter:blur(14px)}
+body{background:#f4f6fb!important;color:#14213d!important}
+[class~="bg-[#d4a843]"]{background:#050914!important;color:white!important}
+[class~="text-[#d4a843]"],[class~="text-[#8c6a22]"]{color:#263a66!important}
+[class~="bg-[#1a2a3a]"]{background:linear-gradient(120deg,#0b1226,#263a66 65%,#3b5791)!important;color:white!important}
