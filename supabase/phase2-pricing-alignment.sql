@@ -1,3 +1,7 @@
+-- NOTE (21 Dec 2026): historical script. Do NOT re-run after Security
+-- Phase 1: it would recreate the old three-argument refund_tier_difference
+-- (client-supplied tiers, profiles.role admin check) and older bid logic.
+-- Current definitions live in supabase/security-phase1-fixes.sql.
 -- HexBridge Phase 2 pricing alignment — DO NOT APPLY without Prem's approval.
 -- Prepared 19 Dec 2026. Status: UNAPPLIED.
 --
