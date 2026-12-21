@@ -1,0 +1,321 @@
+/* HexBridge homepage design system: bold, calm, trustworthy. "Blueberry".
+   Only homepage markup uses these gh-* classes, so the dashboard, auth,
+   payments and other public pages are not affected.
+
+   Brand colour: Astronaut #263A66 (from Prem's reference). A small leaf
+   green, taken from the same blueberry photo, marks ticks and accents.
+     #263A66  Astronaut   brand anchor: logo, headings, primary buttons,
+                          hero hexagon, designer card, CTA and footer
+                          (11:1 on white)
+     #1B2A4D  Navy 900    primary hover
+     #3B5791  Navy 700    links, labels, icons, active states (7:1 on white)
+     #5B78B8  Navy 500    focus ring, hover borders
+     #9DB0DA  Navy 300    accent text on navy surfaces
+     #C9D4EE  Navy 200    tinted borders, badges
+     #EEF2FB  Navy 50     section backgrounds and icon tiles
+     #4F9A2A  Leaf        ticks, dots, quote rule (3.5:1, icons only)
+     #86C65C  Leaf light  ticks and accents on navy
+   Neutrals: cool off-white #F8F9FC page, white #FFFFFF cards.
+   Proportion: ~70% off-white/white, ~15% Navy 50, ~10% Astronaut,
+   ~5% mid navy and leaf. No gradients, no neon, no looping animation. */
+
+/* In the components layer so Tailwind utilities such as `hidden` still win. */
+@layer components {
+  :root {
+    --gh-950: #263a66;
+    --gh-900: #1b2a4d;
+    --gh-700: #3b5791;
+    --gh-500: #5b78b8;
+    --gh-300: #9db0da;
+    --gh-200: #c9d4ee;
+    --gh-50: #eef2fb;
+    --gh-leaf: #4f9a2a;
+    --gh-leaf-300: #86c65c;
+    --gh-paper: #f8f9fc;
+    --gh-text: #2a3247;
+    --gh-muted: #56607a;
+    --gh-line: #e2e6ef;
+    --gh-radius: 12px;
+    --gh-radius-sm: 10px;
+    --gh-shadow: 0 1px 2px rgba(20, 31, 58, 0.05), 0 8px 24px -16px rgba(20, 31, 58, 0.24);
+  }
+
+  /* Typography */
+  .gh-shell {
+    font-family: var(--gh-font-body), system-ui, sans-serif;
+    background: var(--gh-paper);
+    color: var(--gh-text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .gh-shell h1,
+  .gh-shell h2,
+  .gh-shell h3,
+  .gh-display {
+    font-family: var(--gh-font-display), var(--gh-font-body), system-ui, sans-serif;
+    color: var(--gh-950);
+    letter-spacing: -0.025em;
+  }
+
+  .gh-on-dark h1,
+  .gh-on-dark h2,
+  .gh-on-dark h3 { color: #ffffff; }
+
+  .gh-muted { color: var(--gh-muted); }
+
+  .gh-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gh-700);
+  }
+
+  .gh-on-dark .gh-eyebrow { color: var(--gh-300); }
+
+  /* Header and footer */
+  .gh-header {
+    background: rgba(248, 249, 252, 0.95);
+    border-bottom: 1px solid var(--gh-line);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .gh-nav-link { color: var(--gh-950); opacity: 0.78; transition: opacity 0.15s ease; }
+  .gh-nav-link:hover { opacity: 1; }
+
+  .gh-footer { background: var(--gh-950); color: var(--gh-200); }
+  .gh-footer a { transition: color 0.15s ease; }
+  .gh-footer a:hover { color: #ffffff; }
+
+  /* Buttons: one clear primary per view, always Forest 950 on light. */
+  .gh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--gh-radius-sm);
+    border: 1px solid transparent;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .gh-btn:focus-visible,
+  .gh-more:focus-visible,
+  .gh-space:focus-visible,
+  .gh-nav-link:focus-visible,
+  .gh-faq summary:focus-visible {
+    outline: 2px solid var(--gh-500);
+    outline-offset: 3px;
+    border-radius: var(--gh-radius-sm);
+  }
+
+  .gh-on-dark .gh-btn:focus-visible,
+  .gh-on-dark .gh-more:focus-visible { outline-color: var(--gh-300); }
+
+  .gh-btn-sm { min-height: 2.75rem; padding: 0.6rem 1.1rem; font-size: 0.9rem; }
+  .gh-btn-lg { min-height: 3.25rem; padding: 0.85rem 1.5rem; font-size: 1rem; }
+
+  .gh-btn-primary { background: var(--gh-950); color: #ffffff; }
+  .gh-btn-primary:hover { background: var(--gh-900); }
+
+  .gh-btn-secondary { background: #ffffff; color: var(--gh-950); border-color: #cdd4e3; }
+  .gh-btn-secondary:hover { border-color: var(--gh-700); }
+
+  /* On dark: light button so the action still stands out. */
+  .gh-btn-light { background: #ffffff; color: var(--gh-950); }
+  .gh-btn-light:hover { background: var(--gh-50); }
+
+  .gh-btn-ghost { background: transparent; color: #ffffff; border-color: rgba(201, 212, 238, 0.45); }
+  .gh-btn-ghost:hover { border-color: var(--gh-200); }
+
+  .gh-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    font-weight: 600;
+    color: var(--gh-700);
+    text-underline-offset: 4px;
+  }
+
+  .gh-more:hover { text-decoration: underline; }
+  .gh-on-dark .gh-more { color: var(--gh-200); }
+
+  /* Surfaces */
+  .gh-section-tint { background: var(--gh-50); }
+  .gh-section-white { background: #ffffff; border-block: 1px solid var(--gh-line); }
+
+  .gh-card {
+    background: #ffffff;
+    border: 1px solid var(--gh-line);
+    border-radius: var(--gh-radius);
+    box-shadow: var(--gh-shadow);
+  }
+
+  .gh-card-dark {
+    background: var(--gh-950);
+    color: var(--gh-200);
+    border-radius: var(--gh-radius);
+  }
+
+  .gh-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.35rem 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--gh-900);
+    background: var(--gh-50);
+    border: 1px solid var(--gh-200);
+  }
+
+  .gh-dot { height: 0.45rem; width: 0.45rem; border-radius: 999px; background: var(--gh-leaf); flex-shrink: 0; }
+
+  .gh-icon-tile {
+    display: inline-flex;
+    height: 2.75rem;
+    width: 2.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--gh-radius-sm);
+    color: var(--gh-700);
+    background: var(--gh-50);
+  }
+
+  .gh-on-dark .gh-icon-tile,
+  .gh-card-dark .gh-icon-tile { color: var(--gh-950); background: var(--gh-300); }
+
+  /* Hero diagram labels: white cards on the warm page (no panel behind). */
+  .gh-node {
+    position: absolute;
+    width: 13rem;
+    border-radius: var(--gh-radius-sm);
+    padding: 0.85rem 1rem;
+    background: #ffffff;
+    border: 1px solid var(--gh-line);
+    box-shadow: var(--gh-shadow);
+  }
+
+  @media (max-width: 639px) {
+    .gh-node { width: 11.25rem; padding: 0.75rem 0.85rem; }
+  }
+
+  .gh-node-title { display: flex; align-items: center; gap: 0.55rem; font-weight: 600; color: var(--gh-950); font-size: 0.95rem; }
+  .gh-node-body { margin-top: 0.35rem; font-size: 0.82rem; line-height: 1.45; color: var(--gh-muted); }
+
+  .gh-node-icon {
+    display: inline-flex;
+    height: 1.75rem;
+    width: 1.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    color: var(--gh-700);
+    background: var(--gh-50);
+  }
+
+  /* Steps */
+  .gh-step-number {
+    display: inline-flex;
+    height: 2.25rem;
+    width: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #ffffff;
+    background: var(--gh-950);
+  }
+
+  /* Spaces */
+  .gh-scroll { scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .gh-scroll::-webkit-scrollbar { display: none; }
+  .gh-scroll > li { scroll-snap-align: start; }
+
+  .gh-space {
+    background: #ffffff;
+    border: 1px solid var(--gh-line);
+    border-radius: var(--gh-radius);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .gh-space:hover { border-color: var(--gh-500); box-shadow: var(--gh-shadow); }
+
+  .gh-space-arrow { color: var(--gh-700); transition: transform 0.15s ease; }
+  .gh-space:hover .gh-space-arrow { transform: translateX(2px); }
+
+  /* Pricing */
+  .gh-pack-credits { color: var(--gh-700); }
+
+  /* Founder note */
+  .gh-quote { border-left: 3px solid var(--gh-leaf); }
+
+  /* FAQ accordion (native details/summary, no script) */
+  .gh-faq { border-bottom: 1px solid var(--gh-line); }
+  .gh-faq:first-child { border-top: 1px solid var(--gh-line); }
+  .gh-faq summary::-webkit-details-marker { display: none; }
+  .gh-faq summary { min-height: 3.75rem; }
+
+  .gh-faq-toggle {
+    position: relative;
+    height: 1.5rem;
+    width: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .gh-faq-toggle::before,
+  .gh-faq-toggle::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.8rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--gh-950);
+    transform: translate(-50%, -50%);
+  }
+
+  .gh-faq-toggle::after { transform: translate(-50%, -50%) rotate(90deg); }
+  .gh-faq[open] .gh-faq-toggle::after { display: none; }
+
+  /* Final call to action (joins the dark footer) */
+  .gh-cta { background: var(--gh-950); color: var(--gh-200); }
+  .gh-cta-rule { border-color: rgba(201, 212, 238, 0.16); }
+
+  /* Keep the homepage's own surfaces when sitewide preview colour rules in
+     globals.css target generic selectors (header, footer, the first section,
+     text-white). Important declarations in this earlier layer win over
+     later-layer and unlayered ones, so only these three surfaces are pinned. */
+  .gh-header {
+    background: rgba(248, 249, 252, 0.95) !important;
+  }
+
+  .gh-footer {
+    background: var(--gh-950) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .gh-hero {
+    background: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .gh-logo-on-dark { color: #ffffff; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gh-btn,
+    .gh-space,
+    .gh-space-arrow { transition: none; }
+  }
+}
