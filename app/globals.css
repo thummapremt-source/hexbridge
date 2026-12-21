@@ -147,3 +147,4 @@ video {
  [class~="text-white"]{color:inherit}
  section[class*="bg-[#1a2a3a]"] h1,section[class*="bg-[#1a2a3a]"] p{color:#1d1d1f!important}
 }
+@layer utilities{[class~="bg-[#d4a843]"]{background:#0071e3!important;color:white!important}[class~="text-[#d4a843]"],[class~="text-[#8c6a22]"]{color:#0071e3!important}}
