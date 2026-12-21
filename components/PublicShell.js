@@ -92,7 +92,7 @@ export default function PublicShell({ children }) {
           <div>
             <p className="text-xl font-bold text-white">HexBridge</p>
             <p className="mt-3 max-w-md leading-relaxed">
-              The pay-per-bid marketplace for interior design in India — for homeowners and designers across India.
+              The pay-per-bid interior design marketplace for homeowners and designers across India.
               Homeowners post free. Designers pay only when they bid.
             </p>
           </div>

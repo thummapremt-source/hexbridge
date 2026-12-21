@@ -161,7 +161,7 @@ export default function HelpSupportPage() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gray-100">
-        <p className="text-lg font-semibold text-[#1a2a3a]">Loading Help &amp; Support...</p>
+        <p className="text-lg font-semibold text-[#1a2a3a]">Loading Help &amp; Support…</p>
       </div>
     )
   }
@@ -176,7 +176,7 @@ export default function HelpSupportPage() {
             onClick={() => router.push('/dashboard')}
             className="mt-5 rounded-lg bg-[#d4a843] px-5 py-3 font-bold text-white"
           >
-            Back to Dashboard
+            Back to dashboard
           </button>
         </div>
       </div>
@@ -246,7 +246,7 @@ export default function HelpSupportPage() {
                   disabled={submitting}
                   className="w-full rounded-lg bg-[#d4a843] px-5 py-3 font-bold text-white transition hover:bg-[#c49a3a] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                 >
-                  {submitting ? 'Sending request...' : 'Send request'}
+                  {submitting ? 'Sending…' : 'Send request'}
                 </button>
               </form>
             </section>
@@ -338,7 +338,7 @@ export default function HelpSupportPage() {
                               disabled={savingTicketId === ticket.id}
                               className="w-full rounded-lg bg-[#d4a843] px-5 py-3 font-bold text-white transition hover:bg-[#c49a3a] disabled:opacity-60 sm:w-auto"
                             >
-                              {savingTicketId === ticket.id ? 'Saving...' : 'Save response'}
+                              {savingTicketId === ticket.id ? 'Saving…' : 'Save response'}
                             </button>
                           </div>
                         </div>

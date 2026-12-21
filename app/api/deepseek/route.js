@@ -27,14 +27,14 @@ export async function POST(request) {
 
     const apiKey = process.env.DEEPSEEK_API_KEY
     if (!apiKey) {
-      return NextResponse.json({ error: 'AI assistant is not configured yet.' }, { status: 503 })
+      return NextResponse.json({ error: 'The AI assistant is not available yet.' }, { status: 503 })
     }
 
     const body = await request.json().catch(() => ({}))
     const prompt = typeof body?.prompt === 'string' ? body.prompt.trim() : ''
     if (!prompt) return NextResponse.json({ error: 'Please enter a prompt.' }, { status: 400 })
     if (prompt.length > 4000) {
-      return NextResponse.json({ error: 'Prompt is too long. Please shorten it.' }, { status: 400 })
+      return NextResponse.json({ error: 'Your request is too long. Please shorten it.' }, { status: 400 })
     }
 
     // Model, messages shape, temperature and token cap are server-fixed;
@@ -62,13 +62,13 @@ export async function POST(request) {
 
     if (!response.ok) {
       console.error('DeepSeek API request failed', response.status)
-      return NextResponse.json({ error: 'AI assistant could not respond. Please try again.' }, { status: 502 })
+      return NextResponse.json({ error: 'The AI assistant could not respond. Please try again.' }, { status: 502 })
     }
     const data = await response.json().catch(() => null)
     const content = data?.choices?.[0]?.message?.content || ''
     return NextResponse.json({ content })
   } catch (error) {
     console.error('DeepSeek API error:', error)
-    return NextResponse.json({ error: 'Unable to reach the AI assistant at the moment.' }, { status: 500 })
+    return NextResponse.json({ error: 'We could not reach the AI assistant. Please try again shortly.' }, { status: 500 })
   }
 }

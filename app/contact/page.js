@@ -15,7 +15,7 @@ export default function ContactPage() {
       <PageHero
         eyebrow="Contact"
         title="Talk to HexBridge."
-        intro="For account, project, bid or payment questions, the fastest route is Help & Support inside your HexBridge account, where your request is linked to your profile."
+        intro="For questions about your account, projects, bids or payments, the fastest route is Help & Support after login, where your request is linked to your profile."
       />
       <Section tone="white">
         <div className="grid gap-5 md:grid-cols-2">
@@ -35,8 +35,8 @@ export default function ContactPage() {
           <article className="rounded-2xl border border-slate-200 p-6 sm:p-8">
             <h2 className="text-2xl font-semibold">Instagram</h2>
             <p className="mt-3 leading-relaxed text-slate-600">
-              Follow HexBridge and message us on Instagram. Please do not share passwords, OTPs or payment details
-              over social media.
+              Follow HexBridge and message us on Instagram. Please never share passwords, OTPs or payment details
+              on social media.
             </p>
             <a
               href="https://www.instagram.com/hexbridge.in/"
@@ -49,7 +49,7 @@ export default function ContactPage() {
           </article>
         </div>
         <p className="mt-8 max-w-3xl leading-relaxed text-slate-600">
-          HexBridge is for homeowners and designers across India. Create an account and select your state and town or city to get started.
+          HexBridge serves homeowners and designers across India. To get started, create an account and select your state and town or city.
         </p>
       </Section>
     </PublicShell>

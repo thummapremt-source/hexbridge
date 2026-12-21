@@ -90,9 +90,9 @@ export default function UsersPage() {
         verification_note: note || null,
         bid_credits: result?.bid_credits ?? item.bid_credits,
       } : item))
-      setNotice(decision === 'verified' ? 'Designer verified. Free credits granted if eligible.' : 'Designer sent back for changes.')
+      setNotice(decision === 'verified' ? 'Designer verified. Free credits have been granted if eligible.' : 'Designer sent back for changes.')
     } catch (reviewError) {
-      setError(reviewError?.message || 'Unable to review designer.')
+      setError(reviewError?.message || 'We could not save this review. Please try again.')
     } finally {
       setReviewingId(null)
     }
@@ -101,7 +101,7 @@ export default function UsersPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="text-[#1a2a3a] text-xl font-semibold">Loading users...</div>
+        <div className="text-[#1a2a3a] text-xl font-semibold">Loading users…</div>
       </div>
     )
   }
@@ -116,7 +116,7 @@ export default function UsersPage() {
             onClick={() => router.push('/dashboard')}
             className="mt-4 bg-[#d4a843] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#c49a3a] transition"
           >
-            Go to Dashboard
+            Go to dashboard
           </button>
         </div>
       </div>
@@ -144,7 +144,7 @@ export default function UsersPage() {
 
           <div className="bg-white rounded-2xl shadow-xl p-6 mb-6">
             <h2 className="text-2xl font-bold text-[#1a2a3a]">Designer verification</h2>
-            <p className="text-gray-600 mt-1">Review profile and portfolio. No ID upload at launch.</p>
+            <p className="text-gray-600 mt-1">Review each designer’s profile and portfolio. No ID documents are required at launch.</p>
             <div className="mt-5 space-y-4">
               {users.filter((item) => item.role === 'designer').length === 0 ? (
                 <p className="text-gray-600">No designers yet.</p>

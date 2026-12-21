@@ -55,7 +55,7 @@ export default function BrowseProjects() {
         }
       } catch (err) {
         console.error('Error loading projects:', err)
-        if (!cancelled) setError('Unable to load projects. Please try again.')
+        if (!cancelled) setError('We could not load projects. Please try again.')
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -81,7 +81,7 @@ export default function BrowseProjects() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#101820] flex items-center justify-center">
-        <div className="text-[#d4a843] text-xl font-semibold">Loading projects...</div>
+        <div className="text-[#d4a843] text-xl font-semibold">Loading projects…</div>
       </div>
     )
   }
@@ -91,7 +91,7 @@ export default function BrowseProjects() {
       <Sidebar />
       <div className="flex-1 p-6 lg:ml-64">
         <div className="max-w-6xl mx-auto">
-          <h1 className="text-3xl font-bold text-white mb-2">🛠️ Available Projects</h1>
+          <h1 className="text-3xl font-bold text-white mb-2">🛠️ Available projects</h1>
           <p className="mb-6 text-gray-400">Browse all open projects or narrow the list by location.</p>
 
           <form
@@ -107,7 +107,7 @@ export default function BrowseProjects() {
                 onChange={handleFilterChange}
                 className="w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-white outline-none focus:border-[#d4a843]"
               >
-                <option value="">All States</option>
+                <option value="">All states</option>
                 {INDIAN_STATES.map((state) => (
                   <option key={state} value={state}>{state}</option>
                 ))}
@@ -115,7 +115,7 @@ export default function BrowseProjects() {
             </div>
 
             <div>
-              <label htmlFor="city-filter" className="mb-2 block text-sm font-semibold text-white">Town / City</label>
+              <label htmlFor="city-filter" className="mb-2 block text-sm font-semibold text-white">Town or city</label>
               <input
                 id="city-filter"
                 type="text"
@@ -131,7 +131,7 @@ export default function BrowseProjects() {
               type="submit"
               className="rounded-xl bg-[#d4a843] px-6 py-3 font-bold text-[#101820] transition hover:bg-[#c49a3a]"
             >
-              Apply Filter
+              Apply filter
             </button>
           </form>
 
@@ -161,7 +161,7 @@ export default function BrowseProjects() {
                   </p>
                   {project.description?.length > 160 && (
                     <details className="mt-2 text-sm text-gray-300">
-                      <summary className="cursor-pointer font-semibold text-[#d4a843]">Read full brief before bidding</summary>
+                      <summary className="cursor-pointer font-semibold text-[#d4a843]">Read the full brief before bidding</summary>
                       <p className="mt-2 whitespace-pre-wrap">{project.description}</p>
                     </details>
                   )}
@@ -172,7 +172,7 @@ export default function BrowseProjects() {
                     <p>
                       <span className="font-semibold text-gray-200">Tier:</span> {tierForProject(project.project_tier).name}
                       {' '}· {tierForProject(project.project_tier).credits} credit{tierForProject(project.project_tier).credits === 1 ? '' : 's'} to bid
-                      {project.scope_type === 'single_item' && ' · Single-item / small work'}
+                      {project.scope_type === 'single_item' && ' · Single item or small work'}
                     </p>
                     {scopeLabel(project.scope_type) && (
                       <p><span className="font-semibold text-gray-200">Scope:</span> {scopeLabel(project.scope_type)}</p>
@@ -202,7 +202,7 @@ export default function BrowseProjects() {
                     onClick={() => router.push(`/dashboard/bid?projectId=${project.id}`)}
                     className="mt-4 w-full rounded-lg bg-[#d4a843] py-2 font-bold text-[#101820] transition hover:bg-[#c49a3a]"
                   >
-                    View Brief & Place a Bid
+                    View brief and place a bid
                   </button>
                 </div>
               ))}

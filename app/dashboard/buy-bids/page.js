@@ -85,7 +85,7 @@ export default function BuyBidsPage() {
         if (creditsError) {
           if (creditsError.code === '42703') {
             setCreditsReady(false)
-            setError('Bid credits are not set up yet. Please contact support.')
+            setError('Bid Credits are not available yet. Please contact Help & Support.')
             return
           }
           throw creditsError
@@ -94,7 +94,7 @@ export default function BuyBidsPage() {
         setBidCredits(creditsProfile?.bid_credits || 0)
       } catch (loadError) {
         console.error('Unable to load designer profile:', loadError)
-        setError('Unable to load your bid credits. Please try again.')
+        setError('We could not load your Bid Credits. Please try again.')
       } finally {
         setLoading(false)
       }
@@ -123,12 +123,12 @@ export default function BuyBidsPage() {
         body: JSON.stringify({ razorpay_payment_id: paymentId, recover: true }),
       })
       const recovered = await response.json()
-      if (!response.ok || recovered.error) throw new Error(recovered.error || 'Recovery failed.')
+      if (!response.ok || recovered.error) throw new Error(recovered.error || 'We could not recover your credits.')
       if (typeof recovered.newBalance === 'number') setBidCredits(recovered.newBalance)
       setMessage(`${recovered.name} package recovered. ${recovered.credits} Bid Credits added.`)
       setRecoveryPaymentId('')
     } catch (recoveryError) {
-      setError(recoveryError?.message || 'Credits could not be recovered. Please contact support with your payment ID.')
+      setError(recoveryError?.message || 'We could not recover your credits. Please contact Help & Support and include your payment ID.')
     } finally {
       setRecovering(false)
     }
@@ -163,7 +163,7 @@ export default function BuyBidsPage() {
         body: JSON.stringify({ packageId: pack.id }),
       })
       const order = await orderResponse.json()
-      if (!orderResponse.ok || order.error) throw new Error(order.error || 'Payment order could not be started.')
+      if (!orderResponse.ok || order.error) throw new Error(order.error || 'We could not start the payment. Please try again.')
 
       if (order.mock) {
         // Preview mock only: never mint credits from the browser.
@@ -173,7 +173,7 @@ export default function BuyBidsPage() {
       }
 
       if (!window.Razorpay || !order.orderId) {
-        throw new Error('Payment order could not be started.')
+        throw new Error('We could not start the payment. Please try again.')
       }
 
       const razorpay = new window.Razorpay({
@@ -197,7 +197,7 @@ export default function BuyBidsPage() {
             })
             const verified = await verifyResponse.json()
             if (!verifyResponse.ok || verified.error) {
-              throw new Error(verified.error || 'Payment verification failed.')
+              throw new Error(verified.error || 'We could not verify your payment.')
             }
             if (typeof verified.newBalance === 'number') {
               setBidCredits(verified.newBalance)
@@ -216,12 +216,12 @@ export default function BuyBidsPage() {
                 }),
               })
               const recovered = await recoveryResponse.json()
-              if (!recoveryResponse.ok || recovered.error) throw new Error(recovered.error || 'Recovery failed.')
+              if (!recoveryResponse.ok || recovered.error) throw new Error(recovered.error || 'We could not recover your credits.')
               if (typeof recovered.newBalance === 'number') setBidCredits(recovered.newBalance)
               setMessage(`${recovered.name} package purchased. ${recovered.credits} Bid Credits added.`)
             } catch (recoveryError) {
               console.error('Unable to recover purchased bid credits:', recoveryError)
-              setError(`Payment succeeded, but credits could not be added. Please contact support with payment ID ${response.razorpay_payment_id}.`)
+              setError(`Your payment was successful, but we could not add the credits. Please contact Help & Support with payment ID ${response.razorpay_payment_id}.`)
             }
           } finally {
             setBuying(null)
@@ -241,13 +241,13 @@ export default function BuyBidsPage() {
       razorpay.open()
     } catch (purchaseError) {
       console.error('Bid package purchase failed:', purchaseError)
-      setError(purchaseError?.message || 'Purchase failed. Please try again.')
+      setError(purchaseError?.message || 'The purchase could not be completed. Please try again.')
       setBuying(null)
     }
   }
 
   if (loading) {
-    return <div className="min-h-screen bg-gray-100 flex items-center justify-center"><p className="text-[#1a2a3a] text-xl font-semibold">Loading...</p></div>
+    return <div className="min-h-screen bg-gray-100 flex items-center justify-center"><p className="text-[#1a2a3a] text-xl font-semibold">Loading…</p></div>
   }
 
   if (!designer) {
@@ -255,8 +255,8 @@ export default function BuyBidsPage() {
       <div className="min-h-screen bg-gray-100 flex items-center justify-center p-6">
         <div className="bg-white rounded-2xl shadow-xl p-8 text-center max-w-lg">
           <h1 className="text-2xl font-bold text-[#1a2a3a]">Designer access only</h1>
-          <p className="mt-2 text-gray-600">Bid packages are available for designer accounts.</p>
-          <button onClick={() => router.push('/dashboard')} className="mt-5 rounded-lg bg-[#d4a843] px-6 py-3 font-bold text-white hover:bg-[#c49a3a]">Go to Dashboard</button>
+          <p className="mt-2 text-gray-600">Bid Credit packs are available to designer accounts only.</p>
+          <button onClick={() => router.push('/dashboard')} className="mt-5 rounded-lg bg-[#d4a843] px-6 py-3 font-bold text-white hover:bg-[#c49a3a]">Go to dashboard</button>
         </div>
       </div>
     )
@@ -275,7 +275,7 @@ export default function BuyBidsPage() {
             <p className="mt-2 text-gray-600">
               {launchEligible
                 ? 'Founding Designer launch pricing is applied to your account. Designers who joined in the first 3 months keep launch pricing for 6 months.'
-                : 'Choose a package and spend credits only on projects you choose to quote on.'}
+                : 'Choose a pack and use credits only on the projects you choose to quote on.'}
             </p>
           </div>
           <div className="rounded-xl bg-[#1a2a3a] px-5 py-3 text-white shadow-lg">
@@ -288,11 +288,11 @@ export default function BuyBidsPage() {
         {error && <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
         <div className="mb-6 rounded-2xl bg-white p-5 shadow ring-1 ring-gray-200">
-          <h2 className="font-bold text-[#1a2a3a]">Paid, but credits missing?</h2>
-          <p className="mt-1 text-sm text-gray-600">Enter your Razorpay payment ID. We verify it with Razorpay before adding credits.</p>
+          <h2 className="font-bold text-[#1a2a3a]">Paid, but no credits received?</h2>
+          <p className="mt-1 text-sm text-gray-600">Enter your Razorpay payment ID. We will verify it with Razorpay before adding the credits.</p>
           <div className="mt-3 flex flex-col gap-3 sm:flex-row">
             <input value={recoveryPaymentId} onChange={(event) => setRecoveryPaymentId(event.target.value)} placeholder="pay_..." className="flex-1 rounded-lg border border-gray-300 px-4 py-3" />
-            <button onClick={handleRecovery} disabled={recovering || !recoveryPaymentId.trim()} className="rounded-lg bg-[#1a2a3a] px-5 py-3 font-bold text-white disabled:opacity-50">{recovering ? 'Checking...' : 'Recover credits'}</button>
+            <button onClick={handleRecovery} disabled={recovering || !recoveryPaymentId.trim()} className="rounded-lg bg-[#1a2a3a] px-5 py-3 font-bold text-white disabled:opacity-50">{recovering ? 'Checking…' : 'Recover credits'}</button>
           </div>
         </div>
 
@@ -325,7 +325,7 @@ export default function BuyBidsPage() {
                   disabled={buying !== null || !creditsReady}
                   className="mt-6 w-full rounded-xl bg-[#d4a843] px-4 py-3 font-bold text-white transition hover:bg-[#c49a3a] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {buying === pack.id ? 'Processing...' : 'Buy Now'}
+                  {buying === pack.id ? 'Processing…' : 'Buy now'}
                 </button>
               </article>
             )
@@ -347,8 +347,8 @@ export default function BuyBidsPage() {
           </div>
           <div className="mt-5 space-y-2 text-sm leading-relaxed text-gray-600">
             <p>
-              New designers receive {FREE_CREDITS_ON_VERIFICATION} free credits after completing their profile
-              and verification.
+              New designers receive {FREE_CREDITS_ON_VERIFICATION} free credits once their profile is complete
+              and verified.
             </p>
             <p>
               Credits are for HexBridge bids only and cannot be transferred or resold. The price and terms shown

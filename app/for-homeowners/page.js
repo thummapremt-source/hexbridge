@@ -5,7 +5,7 @@ import { publicMetadata } from '../../lib/publicSite'
 export const metadata = publicMetadata({
   title: 'Post Your Interior Design Project Free Across India',
   description:
-    'Homeowners across India can post an interior design project free on HexBridge and compare quotes from designers who pay Bid Credits to bid.',
+    'Homeowners across India can post an interior design project on HexBridge for free and compare quotes from designers who use Bid Credits to bid.',
   path: '/for-homeowners',
 })
 
@@ -28,8 +28,8 @@ export default function ForHomeownersPage() {
         <div className="grid gap-5 md:grid-cols-3">
           {[
             ['Free to post', 'You do not pay HexBridge to post a project or receive bids.'],
-            ['Less spam', 'Messaging unlocks after you accept a bid, instead of every enquiry reaching your phone.'],
-            ['Quotes side by side', 'Compare the bids you receive in one place before you decide who to speak with.'],
+            ['Less spam', 'Messaging opens only after you accept a bid, so not every enquiry reaches your phone.'],
+            ['Quotes side by side', 'Compare all the bids you receive in one place before deciding whom to speak with.'],
           ].map(([title, body]) => (
             <article key={title} className="rounded-2xl border border-slate-200 p-6">
               <h2 className="text-xl font-semibold">{title}</h2>
@@ -45,7 +45,7 @@ export default function ForHomeownersPage() {
           </p>
           <p>
             HexBridge is available across India. Select your state and town or city when posting. The number and timing of
-            bids can vary by location and project, so treat the first bids as the start of a conversation — confirm
+            bids can vary by location and project, so treat the first bids as the start of a conversation. Confirm
             scope, materials, payment terms and timelines directly with the designer before you commit.
           </p>
         </div>
