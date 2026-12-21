@@ -67,16 +67,28 @@ export default function MyBids() {
         if (accepted.length > 0) {
           const { data: { session } } = await supabase.auth.getSession()
           const entries = await Promise.all(accepted.map(async (bid) => {
-            const response = await fetch('/api/project-contact', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${session?.access_token || ''}`,
-              },
-              body: JSON.stringify({ projectId: bid.project_id }),
-            })
-            const contact = await response.json().catch(() => null)
-            return [bid.project_id, response.ok ? contact : null]
+            try {
+              const response = await fetch('/api/project-contact', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${session?.access_token || ''}`,
+                },
+                body: JSON.stringify({ projectId: bid.project_id }),
+                signal: AbortSignal.timeout(15000),
+              })
+              const contact = await response.json().catch(() => null)
+              if (response.ok && contact?.phone) return [bid.project_id, contact]
+              const code = contact?.code || `http_${response.status}`
+              return [bid.project_id, {
+                error: `${contact?.error || 'Contact is not available.'} (Reference: project_contact/${code})`,
+              }]
+            } catch (contactError) {
+              const code = contactError?.name === 'TimeoutError' ? 'client_timeout' : 'network_error'
+              return [bid.project_id, {
+                error: `We could not load the contact right now. Please refresh. (Reference: project_contact/${code})`,
+              }]
+            }
           }))
           setContacts(Object.fromEntries(entries))
         }
@@ -163,6 +175,9 @@ export default function MyBids() {
                     <p className="break-words"><span className="font-semibold text-[#1a2a3a]">Location:</span> {project?.location || 'Not specified'}</p>
                   {bid.status === 'accepted' && contacts[bid.project_id]?.phone && (
                     <p><span className="font-semibold text-[#1a2a3a]">Homeowner phone:</span> {contacts[bid.project_id].phone}</p>
+                  )}
+                  {bid.status === 'accepted' && contacts[bid.project_id]?.error && (
+                    <p className="text-red-600">{contacts[bid.project_id].error}</p>
                   )}
                     <p><span className="font-semibold text-[#1a2a3a]">Created:</span> {formatDate(bid.created_at)}</p>
                   </div>
