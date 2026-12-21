@@ -128,6 +128,7 @@ export default function ProjectBidsPage() {
           .from('bids')
           .update({ status: 'rejected' })
           .eq('project_id', projectId)
+          .eq('status', 'pending')
           .neq('id', bidId)
 
         if (otherBidsError) throw otherBidsError
@@ -135,7 +136,7 @@ export default function ProjectBidsPage() {
         setProject((current) => ({ ...current, status: 'assigned' }))
         setBids((current) => current.map((bid) => ({
           ...bid,
-          status: bid.id === bidId ? 'accepted' : 'rejected',
+          status: bid.id === bidId ? 'accepted' : (bid.status === 'pending' ? 'rejected' : bid.status),
         })))
         showToast('Bid accepted successfully.', 'success')
       } else {

@@ -16,23 +16,125 @@
 -- No-backup risk: transaction rolls back on error, but a successful
 -- run cannot be point-in-time restored; export tables first or Prem
 -- must explicitly accept. Safe to run once; re-runnable by design.
+-- Revision (21 Dec 2026): preflight now checks every column/constraint
+-- the trigger and function bodies need; bid trigger tolerates no-op
+-- updates; projects<->bids RLS recursion fixed with definer helpers;
+-- refund_tier_difference takes only the project id and refunds
+-- from the stored tier + credit ledger.
 -- Rollback: policies/functions can be replaced from prior scripts; the
 -- bucket can be made public again only by explicit decision (not advised).
 
 begin;
 
 -- Preflight: fail closed (whole transaction rolls back) if live schema
--- or data does not match what this migration expects.
+-- or data does not match what this migration expects. Trigger and
+-- function bodies below are plpgsql, which Postgres does NOT validate at
+-- create time, so every column they touch is verified here instead of
+-- failing later on a live profile/project/bid write.
 do $$
+declare
+  v_missing text[] := '{}';
+  v_item text;
+  v_def text;
+  v_reason text;
 begin
+  -- 1a. Required tables (including Supabase storage schema).
   if to_regclass('public.profiles') is null
      or to_regclass('public.projects') is null
      or to_regclass('public.bids') is null
      or to_regclass('public.messages') is null
      or to_regclass('public.payment_orders') is null
-     or to_regclass('public.credit_transactions') is null then
-    raise exception 'HexBridge security migration: required table missing.';
+     or to_regclass('public.credit_transactions') is null
+     or to_regclass('public.tier_reports') is null then
+    raise exception 'HexBridge security migration: required public table missing (profiles, projects, bids, messages, payment_orders, credit_transactions, tier_reports).';
   end if;
+  if to_regclass('storage.buckets') is null
+     or to_regclass('storage.objects') is null
+     or to_regprocedure('storage.foldername(text)') is null then
+    raise exception 'HexBridge security migration: Supabase storage schema (buckets, objects, foldername) missing.';
+  end if;
+
+  -- 1b. Required columns that this migration does NOT create itself
+  --     (phase 2 / phase 3 / earlier scripts). "table.column".
+  foreach v_item in array array[
+    -- profiles: trigger protect_profile_privileges, RLS, RPCs
+    'profiles.id', 'profiles.role', 'profiles.full_name', 'profiles.phone',
+    'profiles.created_at', 'profiles.updated_at', 'profiles.bid_credits',
+    'profiles.verification_status', 'profiles.profile_completed_at',
+    'profiles.free_credits_granted_at', 'profiles.founding_designer_until',
+    'profiles.verification_requested_at', 'profiles.verified_at',
+    'profiles.verification_note',
+    -- projects: trigger protect_project_insert, RLS, bid RPC
+    'projects.id', 'projects.homeowner_id', 'projects.title',
+    'projects.description', 'projects.project_type', 'projects.status',
+    'projects.project_tier',
+    -- bids: place_bid_with_credits, protect_bid_update, RLS
+    'bids.id', 'bids.project_id', 'bids.designer_id', 'bids.bid_amount',
+    'bids.timeline_days', 'bids.message', 'bids.status',
+    'bids.razorpay_payment_id',
+    -- messages: insert/update policies and trigger
+    'messages.project_id', 'messages.sender_id', 'messages.receiver_id',
+    'messages.message', 'messages.created_at',
+    -- credit ledger and payments
+    'credit_transactions.designer_id', 'credit_transactions.delta',
+    'credit_transactions.reason', 'credit_transactions.reference',
+    'payment_orders.designer_id', 'payment_orders.user_id',
+    -- tier reports: policies and refund RPC
+    'tier_reports.project_id', 'tier_reports.reporter_id',
+    'tier_reports.status', 'tier_reports.resolved_at',
+    -- storage bucket limits
+    'buckets.id', 'buckets.name', 'buckets.public',
+    'buckets.file_size_limit', 'buckets.allowed_mime_types'
+  ]
+  loop
+    if not exists (
+      select 1 from information_schema.columns
+      where table_schema = case when split_part(v_item, '.', 1) = 'buckets'
+                                then 'storage' else 'public' end
+        and table_name = split_part(v_item, '.', 1)
+        and column_name = split_part(v_item, '.', 2)
+    ) then
+      v_missing := v_missing || v_item;
+    end if;
+  end loop;
+  if array_length(v_missing, 1) > 0 then
+    raise exception 'HexBridge security migration: required columns missing: %. Apply the earlier phase 2 / phase 3 scripts first.',
+      array_to_string(v_missing, ', ');
+  end if;
+
+  -- 1c. credit_transactions.reference must be unique: every
+  --     "on conflict (reference)" below depends on it for idempotency.
+  if not exists (
+    select 1
+    from pg_index i
+    where i.indrelid = 'public.credit_transactions'::regclass
+      and i.indisunique
+      and i.indnatts = 1
+      and i.indpred is null
+      and (select a.attname from pg_attribute a
+           where a.attrelid = i.indrelid and a.attnum = i.indkey[0]) = 'reference'
+  ) then
+    raise exception 'HexBridge security migration: credit_transactions.reference has no unique constraint/index.';
+  end if;
+
+  -- 1d. If credit_transactions.reason is restricted by a CHECK, it must
+  --     allow every reason this migration writes.
+  for v_def in
+    select pg_get_constraintdef(c.oid)
+    from pg_constraint c
+    where c.conrelid = 'public.credit_transactions'::regclass
+      and c.contype = 'c'
+      and pg_get_constraintdef(c.oid) ilike '%reason%'
+  loop
+    foreach v_reason in array array['bid_spend', 'free_grant', 'refund']
+    loop
+      if position(quote_literal(v_reason) in v_def) = 0 then
+        raise exception 'HexBridge security migration: credit_transactions reason check does not allow "%".', v_reason;
+      end if;
+    end loop;
+  end loop;
+
+  -- 1e. Existing data must satisfy the new unique bid index.
   if exists (
     select 1 from public.bids group by project_id, designer_id
     having count(*) > 1
@@ -55,6 +157,37 @@ returns boolean language sql stable security invoker set search_path = ''
 as $$ select public.is_hexbridge_admin() $$;
 revoke all on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated, service_role;
+
+-- RLS helpers. The projects and bids policies must look at each other
+-- (a designer sees a project they were accepted on; a homeowner sees the
+-- bids on their project). Written as plain subqueries, Postgres applies
+-- RLS to those subqueries too and fails every query with "infinite
+-- recursion detected in policy". These SECURITY DEFINER helpers read the
+-- other table without re-entering its policies. They return only a
+-- boolean about the caller's own relationship, never rows.
+create or replace function public.is_project_homeowner(p_project_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select 1 from public.projects
+    where id = p_project_id and homeowner_id = (select auth.uid())
+  )
+$$;
+revoke all on function public.is_project_homeowner(uuid) from public, anon;
+grant execute on function public.is_project_homeowner(uuid) to authenticated;
+
+create or replace function public.has_accepted_bid_on_project(p_project_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select 1 from public.bids
+    where project_id = p_project_id
+      and designer_id = (select auth.uid())
+      and status = 'accepted'
+  )
+$$;
+revoke all on function public.has_accepted_bid_on_project(uuid) from public, anon;
+grant execute on function public.has_accepted_bid_on_project(uuid) to authenticated;
 
 -- ---------------------------------------------------------------------
 -- 2. Profiles RLS + privileged-field trigger.
@@ -176,6 +309,10 @@ grant execute on function public.get_homeowner_contact_after_acceptance(uuid) to
 --    App uploads server-side and serves 5-minute signed URLs. Direct
 --    storage access is defence-in-depth, scoped the same way.
 -- ---------------------------------------------------------------------
+-- The scoped select policy below reads projects.floor_plan_url, so the
+-- column must exist before the policy is created (section 4 re-states it).
+alter table public.projects add column if not exists floor_plan_url text;
+
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'floor-plans', 'floor-plans', false, 10485760,
@@ -353,12 +490,7 @@ create policy "Projects: scoped select" on public.projects
         where id = (select auth.uid()) and role = 'designer'
       )
     )
-    or exists (
-      select 1 from public.bids b
-      where b.project_id = projects.id
-        and b.designer_id = (select auth.uid())
-        and b.status = 'accepted'
-    )
+    or public.has_accepted_bid_on_project(projects.id)
   );
 create policy "Projects: homeowner insert" on public.projects
   for insert to authenticated
@@ -484,6 +616,17 @@ begin
      or public.is_hexbridge_admin() then
     return new;
   end if;
+  -- A no-op update (nothing changes) is always harmless. This keeps the
+  -- accept flow safe when it re-sets already-rejected bids to 'rejected'.
+  if new.status is not distinct from old.status
+     and new.project_id is not distinct from old.project_id
+     and new.designer_id is not distinct from old.designer_id
+     and new.bid_amount is not distinct from old.bid_amount
+     and new.timeline_days is not distinct from old.timeline_days
+     and new.message is not distinct from old.message
+     and new.credits_spent is not distinct from old.credits_spent then
+    return new;
+  end if;
   -- Homeowner may only accept/reject a pending bid; nothing else changes.
   if old.status <> 'pending' or new.status not in ('accepted', 'rejected')
      or new.project_id is distinct from old.project_id
@@ -512,29 +655,17 @@ create policy "Bids: scoped select" on public.bids
   using (
     designer_id = (select auth.uid())
     or public.is_hexbridge_admin()
-    or exists (
-      select 1 from public.projects pr
-      where pr.id = bids.project_id
-        and pr.homeowner_id = (select auth.uid())
-    )
+    or public.is_project_homeowner(bids.project_id)
   );
 create policy "Bids: homeowner decision update" on public.bids
   for update to authenticated
   using (
     public.is_hexbridge_admin()
-    or exists (
-      select 1 from public.projects pr
-      where pr.id = bids.project_id
-        and pr.homeowner_id = (select auth.uid())
-    )
+    or public.is_project_homeowner(bids.project_id)
   )
   with check (
     public.is_hexbridge_admin()
-    or exists (
-      select 1 from public.projects pr
-      where pr.id = bids.project_id
-        and pr.homeowner_id = (select auth.uid())
-    )
+    or public.is_project_homeowner(bids.project_id)
   );
 
 -- ---------------------------------------------------------------------
@@ -663,54 +794,95 @@ $$;
 revoke all on function public.admin_list_users() from public, anon;
 grant execute on function public.admin_list_users() to authenticated;
 
-create or replace function public.refund_tier_difference(
-  p_project_id uuid, p_old_tier text, p_new_tier text
-)
+-- Tier-correction refund. The old (project, old_tier, new_tier) form let
+-- an admin pass arbitrary tiers and is removed. The new form takes only
+-- the project: the tier is the project's STORED tier (Admin corrects the
+-- project first), and each refund is capped by the credits the designer
+-- actually spent, as recorded in the credit ledger.
+drop function if exists public.refund_tier_difference(uuid, text, text);
+
+create or replace function public.refund_tier_difference(p_project_id uuid)
 returns integer language plpgsql security definer set search_path = ''
 as $$
 declare
-  v_old_cost integer;
-  v_new_cost integer;
-  v_refunded integer := 0;
+  v_project public.projects%rowtype;
+  v_cost integer;
   v_bid record;
+  v_spent integer;
+  v_refunded_before integer;
+  v_refund integer;
+  v_total integer := 0;
 begin
   if not public.is_hexbridge_admin() then
     raise exception 'Only admins can refund tier differences.';
   end if;
-  v_old_cost := case lower(coalesce(p_old_tier, 'essentials'))
-    when 'premium' then 2 when 'luxury' then 5 else 1 end;
-  v_new_cost := case lower(coalesce(p_new_tier, 'essentials'))
-    when 'premium' then 2 when 'luxury' then 5 else 1 end;
-  if v_old_cost <= v_new_cost then return 0; end if;
+
+  -- Lock the project so concurrent corrections serialise.
+  select * into v_project from public.projects
+  where id = p_project_id for update;
+  if not found then raise exception 'Project not found.'; end if;
+
+  v_cost := case lower(coalesce(v_project.project_tier, 'essentials'))
+    when 'premium' then 2
+    when 'luxury' then 5
+    else 1
+  end;
 
   for v_bid in
-    select id, designer_id, coalesce(credits_spent, v_old_cost) as spent
-    from public.bids where project_id = p_project_id
+    select id, designer_id, credits_spent
+    from public.bids
+    where project_id = p_project_id
+    order by id
+    for update
   loop
-    if v_bid.spent > v_new_cost then
-      insert into public.credit_transactions (designer_id, delta, reason, reference)
-      values (
-        v_bid.designer_id, v_bid.spent - v_new_cost, 'refund',
-        'tier_correction:' || p_project_id::text || ':' || v_bid.id::text
-      ) on conflict (reference) do nothing;
-      if found then
-        update public.profiles
-        set bid_credits = coalesce(bid_credits, 0) + (v_bid.spent - v_new_cost),
-            updated_at = now()
-        where id = v_bid.designer_id;
-        v_refunded := v_refunded + 1;
-      end if;
+    -- Credits actually spent = the ledger's bid_spend entry for this bid.
+    select coalesce(-sum(delta), 0) into v_spent
+    from public.credit_transactions
+    where designer_id = v_bid.designer_id
+      and reason = 'bid_spend'
+      and reference = 'bid:' || v_bid.id::text;
+
+    -- Skip any bid with no ledger spend, or whose bid record disagrees
+    -- with the ledger: nothing is refunded on unverifiable data.
+    continue when v_spent <= 0
+      or v_bid.credits_spent is distinct from v_spent;
+
+    -- Credits already returned for this bid by earlier corrections.
+    select coalesce(sum(delta), 0) into v_refunded_before
+    from public.credit_transactions
+    where designer_id = v_bid.designer_id
+      and reason = 'refund'
+      and reference like 'tier_correction:' || p_project_id::text || ':'
+                         || v_bid.id::text || ':%';
+
+    -- Designer should have paid v_cost; refund the excess not yet refunded.
+    v_refund := (v_spent - v_cost) - v_refunded_before;
+    continue when v_refund <= 0;
+
+    insert into public.credit_transactions (designer_id, delta, reason, reference)
+    values (
+      v_bid.designer_id, v_refund, 'refund',
+      'tier_correction:' || p_project_id::text || ':' || v_bid.id::text
+        || ':to' || v_cost::text
+    ) on conflict (reference) do nothing;
+    if found then
+      update public.profiles
+      set bid_credits = coalesce(bid_credits, 0) + v_refund,
+          updated_at = now()
+      where id = v_bid.designer_id;
+      v_total := v_total + v_refund;
     end if;
   end loop;
 
   update public.tier_reports
   set status = 'corrected', resolved_at = now()
   where project_id = p_project_id and status = 'open';
-  return v_refunded;
+
+  return v_total; -- total credits refunded in this call
 end;
 $$;
-revoke all on function public.refund_tier_difference(uuid, text, text) from public, anon;
-grant execute on function public.refund_tier_difference(uuid, text, text) to authenticated;
+revoke all on function public.refund_tier_difference(uuid) from public, anon;
+grant execute on function public.refund_tier_difference(uuid) to authenticated;
 
 -- Legacy mint/consume/refund RPCs must never be client-callable.
 do $$
@@ -806,3 +978,7 @@ commit;
 -- As designer without accepted bid: insert message -> must be denied.
 -- As homeowner: insert project with luxury tier + external floor-plan URL
 --   -> must be denied / tier derived from scope+finish.
+-- Tier refund check (test data only, as admin): correct a project's tier
+--   down via the Admin page, then select public.refund_tier_difference(
+--   '<project_id>'); -> returns credits refunded; calling it again must
+--   return 0 (idempotent). A non-admin call must raise.

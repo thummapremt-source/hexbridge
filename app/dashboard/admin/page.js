@@ -167,10 +167,10 @@ export default function AdminPanel() {
         // Tier corrected downwards: refund designers the credit difference.
         // RPC ships with the Phase 2 DB migration (pending approval); until
         // then, surface that refunds need manual handling.
+        // The server refunds from the project's stored (corrected) tier and
+        // the credit ledger; it accepts no tier inputs from the browser.
         const { error: refundError } = await supabase.rpc('refund_tier_difference', {
           p_project_id: editingProjectId,
-          p_old_tier: previousTier,
-          p_new_tier: nextTier,
         })
         setProjectActionNotice(refundError
           ? 'Project tier corrected. Credit-difference refunds could not run automatically yet (Phase 2 DB migration pending) — please refund bidding designers manually.'
