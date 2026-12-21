@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabaseClient'
 import { useRouter } from 'next/navigation'
 import Sidebar from '../../../components/Sidebar'
+import { buildConversations } from '../../../lib/conversations'
 
 const formatDate = (date) => new Date(date).toLocaleDateString('en-IN', {
   day: 'numeric',
@@ -27,99 +28,47 @@ export default function MessagesPage() {
           return
         }
 
+        // Every accepted bid is a conversation, even before the first
+        // message. RLS limits bids to the user's own (designer) or bids on
+        // their projects (homeowner); buildConversations keeps only
+        // projects where the user is one of the two participants.
         const { data: acceptedBids, error: acceptedBidsError } = await supabase
           .from('bids')
-          .select('project_id, designer_id, status')
+          .select('project_id, designer_id, created_at, projects!inner(id, title, homeowner_id)')
           .eq('status', 'accepted')
+          .order('created_at', { ascending: false })
+          .limit(200)
 
-        if (acceptedBidsError) {
-          console.warn('Accepted bids lookup failed:', acceptedBidsError?.message || acceptedBidsError)
-          setConversations([])
-          return
-        }
+        if (acceptedBidsError) throw acceptedBidsError
 
-        const projectIds = [...new Set((acceptedBids || []).map((bid) => bid.project_id).filter(Boolean))]
+        const mine = (acceptedBids || []).filter((bid) => (
+          bid.designer_id === user.id || bid.projects?.homeowner_id === user.id
+        ))
+        const projectIds = [...new Set(mine.map((bid) => bid.project_id))]
 
         if (projectIds.length === 0) {
           setConversations([])
           return
         }
 
-        let projectMap = new Map()
+        const [{ data: messages, error: messagesError }, { data: counterparts, error: counterpartsError }] = await Promise.all([
+          supabase
+            .from('messages')
+            .select('id, project_id, sender_id, receiver_id, message, is_read, created_at')
+            .in('project_id', projectIds)
+            .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
+            .order('created_at', { ascending: false }),
+          supabase.rpc('get_conversation_counterparts', { p_project_ids: projectIds }),
+        ])
 
-        try {
-          const { data: projectsData, error: projectsError } = await supabase
-            .from('projects')
-            .select('id, title, homeowner_id')
-            .in('id', projectIds)
+        if (messagesError) console.warn('[messages] list lookup failed', messagesError?.code || '')
+        if (counterpartsError) console.warn('[messages] names lookup failed', counterpartsError?.code || '')
 
-          if (projectsError) {
-            console.warn('Project lookup failed for conversations:', projectsError?.message || projectsError)
-          } else {
-            projectMap = new Map((projectsData || []).map((project) => [project.id, project]))
-          }
-        } catch (projectLookupError) {
-          console.warn('Project lookup failed for conversations:', projectLookupError?.message || projectLookupError)
-        }
-
-        const validProjectIds = Array.from(projectMap.keys())
-
-        if (validProjectIds.length === 0) {
-          setConversations([])
-          return
-        }
-
-        const { data: messages, error: messagesError } = await supabase
-          .from('messages')
-          .select('id, project_id, sender_id, receiver_id, message, is_read, created_at')
-          .in('project_id', validProjectIds)
-          .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
-          .order('created_at', { ascending: false })
-
-        if (messagesError) {
-          console.warn('Message lookup failed for conversations:', messagesError?.message || messagesError)
-          setConversations([])
-          return
-        }
-
-        const latestByProject = new Map()
-
-        ;(messages || []).forEach((message) => {
-          const currentLatest = latestByProject.get(message.project_id)
-          if (!currentLatest || new Date(message.created_at) > new Date(currentLatest.created_at)) {
-            latestByProject.set(message.project_id, message)
-          }
-        })
-
-        // Real names via a narrow RPC (accepted-bid participants only).
-        let namesByProject = {}
-        try {
-          const { data: counterparts, error: counterpartsError } = await supabase.rpc(
-            'get_conversation_counterparts',
-            { p_project_ids: validProjectIds },
-          )
-          if (!counterpartsError) {
-            namesByProject = Object.fromEntries(
-              (counterparts || []).map((row) => [row.project_id, row.display_name]),
-            )
-          }
-        } catch (counterpartLookupError) {
-          console.warn('Name lookup failed for conversations:', counterpartLookupError?.message || counterpartLookupError)
-        }
-
-        setConversations(Array.from(latestByProject.entries()).map(([projectId, latestMessage]) => {
-          const project = projectMap.get(projectId)
-          const otherUserId = latestMessage.sender_id === user.id
-            ? latestMessage.receiver_id
-            : latestMessage.sender_id
-
-          return {
-            projectId,
-            title: project?.title || 'Project conversation',
-            designerName: namesByProject[projectId] || 'User',
-            otherUserId,
-            latestMessage,
-          }
+        setConversations(buildConversations({
+          userId: user.id,
+          acceptedBids: mine,
+          messages: messages || [],
+          counterparts: counterparts || [],
         }))
       } catch (loadError) {
         console.error('Error loading conversations:', loadError)
@@ -166,13 +115,23 @@ export default function MessagesPage() {
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
                     <h2 className="break-words text-xl font-bold text-[#1a2a3a]">{conversation.title}</h2>
-                    <p className="mt-1 text-sm text-gray-500">Conversation with {conversation.designerName}</p>
+                    <p className="mt-1 text-sm text-gray-500">
+                      Conversation with {conversation.counterpartName} ({conversation.counterpartRole})
+                    </p>
                   </div>
-                  <span className="shrink-0 text-sm text-gray-500">{formatDate(conversation.latestMessage.created_at)}</span>
+                  {conversation.latestMessage && (
+                    <span className="shrink-0 text-sm text-gray-500">{formatDate(conversation.latestMessage.created_at)}</span>
+                  )}
                 </div>
-                <p className="mt-4 line-clamp-2 break-words text-gray-600">{conversation.latestMessage.message}</p>
-                {!conversation.latestMessage.is_read && (
-                  <span className="mt-3 inline-block text-sm font-bold text-[#d4a843]">Unread message</span>
+                <p className="mt-4 line-clamp-2 break-words text-gray-600">
+                  {conversation.latestMessage
+                    ? conversation.latestMessage.message
+                    : 'Bid accepted. No messages yet. Tap to start the conversation.'}
+                </p>
+                {conversation.unreadCount > 0 && (
+                  <span className="mt-3 inline-block text-sm font-bold text-[#d4a843]">
+                    {conversation.unreadCount} unread message{conversation.unreadCount === 1 ? '' : 's'}
+                  </span>
                 )}
               </button>
             ))}

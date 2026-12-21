@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Sidebar from '../../../components/Sidebar'
 import { finishLabel, scopeLabel, tierForProject } from '../../../lib/pricing'
 import { openFloorPlan } from '../../../lib/floorPlanClient'
+import { bidCostSummary, bidErrorInfo, bidSuccessMessage, creditsWord, newBidRequestId, placeBid } from '../../../lib/bidClient'
 
 function PlaceBidContent() {
   const router = useRouter()
@@ -22,7 +23,12 @@ function PlaceBidContent() {
   const [creditsReady, setCreditsReady] = useState(false)
   const [confirmed, setConfirmed] = useState(false)
   const [reportState, setReportState] = useState('')
+  const [existingBids, setExistingBids] = useState(0)
+  const [submitError, setSubmitError] = useState('')
   const submitGuard = useRef(false)
+  // One id per bid submission. Kept across retries so the database never
+  // charges the same submission twice; replaced only after a success.
+  const requestId = useRef(null)
 
   const tier = tierForProject(project?.project_tier)
   const creditCost = tier.credits
@@ -59,6 +65,13 @@ function PlaceBidContent() {
             setBidCredits(profile?.bid_credits || 0)
             setCreditsReady(true)
           }
+
+          const { count } = await supabase
+            .from('bids')
+            .select('id', { count: 'exact', head: true })
+            .eq('project_id', projectId)
+            .eq('designer_id', user.id)
+          setExistingBids(count || 0)
         }
       } catch (err) {
         console.error('Error:', err)
@@ -100,6 +113,7 @@ function PlaceBidContent() {
     if (submitGuard.current) return
     submitGuard.current = true
     setSubmitting(true)
+    setSubmitError('')
 
     try {
       const { data: { user } } = await supabase.auth.getUser()
@@ -111,53 +125,39 @@ function PlaceBidContent() {
 
       if (!hasEnoughCredits) {
         alert(
-          `This ${tier.name} project costs ${creditCost} credit${creditCost === 1 ? '' : 's'}. ` +
+          `This ${tier.name} project costs ${creditCost} ${creditsWord(creditCost)}. ` +
           `You have ${bidCredits}. Please buy Bid Credits first.`
         )
         router.push('/dashboard/buy-bids')
         return
       }
 
-      const { data: existingBid } = await supabase
-        .from('bids')
-        .select('id')
-        .eq('project_id', projectId)
-        .eq('designer_id', user.id)
-        .maybeSingle()
+      if (!requestId.current) requestId.current = newBidRequestId()
 
-      if (existingBid) {
-        alert('You have already placed a bid on this project.')
-        return
-      }
-
-      const bidPayload = {
-        project_id: projectId,
-        designer_id: user.id,
-        bid_amount: parseInt(bidAmount),
-        timeline_days: parseInt(timelineDays),
+      // Atomic RPC only: credits, bid row and ledger entry in one
+      // transaction. Repeat bids on the same project are allowed and each
+      // one is charged; a repeated request id is never charged twice.
+      const result = await placeBid(supabase, {
+        projectId,
+        bidAmount: parseInt(bidAmount, 10),
+        timelineDays: parseInt(timelineDays, 10),
         message,
-        status: 'pending',
-      }
-
-      // Atomic RPC only. No legacy consume/refund fallback: if the
-      // security migration is not applied, bidding fails closed instead
-      // of reopening non-atomic credit paths.
-      const { error: rpcError } = await supabase.rpc('place_bid_with_credits', {
-        p_project_id: projectId,
-        p_bid_amount: bidPayload.bid_amount,
-        p_timeline_days: bidPayload.timeline_days,
-        p_message: bidPayload.message,
-        p_credit_cost: creditCost,
+        creditCost,
+        requestId: requestId.current,
       })
-      if (rpcError) throw rpcError
 
-      setBidCredits((current) => current - creditCost)
-      alert(`Bid placed. ${creditCost} credit${creditCost === 1 ? '' : 's'} used.`)
-      router.push('/dashboard/browse')
+      requestId.current = null
+      setBidCredits(Number(result.balance) || 0)
+      setExistingBids(Number(result.bid_count) || existingBids + 1)
+      setConfirmed(false)
+      alert(bidSuccessMessage(result))
+      router.push('/dashboard/my-bids')
       return
     } catch (err) {
-      console.error('Error:', err)
-      alert('Could not place bid: ' + err.message)
+      const info = bidErrorInfo(err)
+      if (!info.retrySafe) requestId.current = null
+      console.error('[bid]', JSON.stringify({ code: info.code, db: err?.code || null }))
+      setSubmitError(`${info.message} (Reference: bid/${info.code})`)
     } finally {
       submitGuard.current = false
       setSubmitting(false)
@@ -254,12 +254,9 @@ function PlaceBidContent() {
             </div>
 
             <div className="bg-[#fef9e7] p-4 rounded-lg border border-[#d4a843]">
-              <p className="text-sm text-gray-700">
-                <span className="font-bold">
-                  {creditCost} credit{creditCost === 1 ? '' : 's'}
-                </span>{' '}
-                will be used to place this {tier.name} bid. Your balance is {bidCredits} credits.
-              </p>
+              {bidCostSummary({ cost: creditCost, balance: bidCredits, existingBids }).map((line) => (
+                <p key={line} className="text-sm text-gray-700 font-semibold">{line}</p>
+              ))}
               <label className="mt-3 flex items-start gap-2 text-sm text-gray-700">
                 <input
                   type="checkbox"
@@ -290,6 +287,10 @@ function PlaceBidContent() {
               )}
             </div>
 
+            {submitError && (
+              <p className="text-sm font-semibold text-red-700">{submitError}</p>
+            )}
+
             <button
               type="submit"
               disabled={submitting || !hasEnoughCredits || !confirmed}
@@ -301,6 +302,9 @@ function PlaceBidContent() {
                   ? `Use ${creditCost} Credit${creditCost === 1 ? '' : 's'} & Submit Bid`
                   : 'Buy Credits to Bid'}
             </button>
+            <p className="text-sm text-gray-600">
+              You may place another bid on this project with a different quotation. Offering multiple options may increase your chances of acceptance. Bid Credits will be deducted for each bid submitted.
+            </p>
           </form>
         </div>
       </div>

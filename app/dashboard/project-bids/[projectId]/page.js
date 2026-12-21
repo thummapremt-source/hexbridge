@@ -23,6 +23,17 @@ const formatDate = (date) => {
   })
 }
 
+// One entry per designer. A designer may have several bids on a project;
+// if the database ever returns more than one row for them, keep the row
+// that carries the phone (accepted bid) so the contact is not hidden.
+function profilesByDesigner(rows) {
+  const byId = {}
+  for (const row of rows || []) {
+    if (!byId[row.id] || (!byId[row.id].phone && row.phone)) byId[row.id] = row
+  }
+  return byId
+}
+
 export default function ProjectBidsPage() {
   const router = useRouter()
   const { projectId } = useParams()
@@ -75,7 +86,7 @@ export default function ProjectBidsPage() {
           if (profilesError) {
             console.warn('Profile lookup unavailable for this project:', profilesError?.message || profilesError)
           } else {
-            profilesById = Object.fromEntries((profilesData || []).map((profile) => [profile.id, profile]))
+            profilesById = profilesByDesigner(profilesData)
           }
         } catch (profileLookupError) {
           console.warn('Profile lookup unavailable for this project:', profileLookupError?.message || profileLookupError)
@@ -127,7 +138,7 @@ export default function ProjectBidsPage() {
     const { data: profilesData } = await supabase.rpc('get_bid_designer_profiles', {
       p_project_id: projectId,
     })
-    const profilesById = Object.fromEntries((profilesData || []).map((profile) => [profile.id, profile]))
+    const profilesById = profilesByDesigner(profilesData)
     if (projectData) setProject(projectData)
     setBids((bidsData || []).map((bid) => ({ ...bid, profiles: profilesById[bid.designer_id] || null })))
   }
@@ -154,7 +165,9 @@ export default function ProjectBidsPage() {
 
         await refreshBids()
         showToast(
-          result.code === 'already_accepted' ? 'This bid was already accepted.' : 'Bid accepted successfully.',
+          result.code === 'already_accepted'
+            ? 'This bid was already accepted.'
+            : 'Bid accepted. You can now message the designer.',
           'success',
         )
       } else {
@@ -286,6 +299,12 @@ export default function ProjectBidsPage() {
                       <div className="mt-4 border-t pt-4 text-sm text-gray-600">
                         <p className="font-bold text-[#d4a843]">Contact revealed</p>
                         <p><span className="font-semibold text-[#1a2a3a]">Phone:</span> {bid.profiles?.phone || 'Not available'}</p>
+                        <button
+                          onClick={() => router.push(`/dashboard/messages/${projectId}`)}
+                          className="mt-3 w-full rounded-lg bg-[#d4a843] py-2 font-bold text-white transition hover:bg-[#c49a3a]"
+                        >
+                          Message designer
+                        </button>
 
                       </div>
                     )}
