@@ -28,25 +28,20 @@ const STEPS = [
 export default function Home() {
   return (
     <PublicShell>
-      <section className="bg-[#1a2a3a] px-4 py-16 text-white sm:px-8 sm:py-24">
-        <div className="mx-auto max-w-6xl">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#d4a843]">
-            Across India
-          </p>
-          <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
-            Get interior design quotes without the spam calls.
-          </h1>
-          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-slate-200 sm:text-xl">
-            HexBridge is a pay-per-bid marketplace for interior design. Homeowners post a project free.
-            Designers pay Bid Credits only when they quote — so every bid comes from someone who chose your project.
-          </p>
-          <CtaButtons className="mt-9" />
-          <p className="mt-5 text-sm text-slate-300">
-            Already have an account?{' '}
-            <Link href="/login" className="font-bold text-[#d4a843] underline underline-offset-4">
-              Sign in
-            </Link>
-          </p>
+      <section className="relative overflow-hidden px-4 py-16 sm:px-8 sm:py-24">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
+          <div>
+            <p className="inline-flex rounded-full border border-white/70 bg-white/60 px-4 py-2 text-sm font-semibold backdrop-blur">India's designer marketplace</p>
+            <h1 className="mt-7 text-6xl font-semibold leading-none tracking-tight sm:text-8xl">Your home<br/><span className="bg-gradient-to-r from-slate-400 via-cyan-300 to-fuchsia-300 bg-clip-text text-transparent">reimagined.</span></h1>
+            <p className="mt-7 max-w-xl text-xl leading-relaxed text-slate-600">Post your home free. Designers quote only projects they choose. Compare styles, portfolios and prices in one place.</p>
+            <CtaButtons className="mt-9" />
+          </div>
+          <div className="relative">
+            <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-gradient-to-br from-cyan-200 via-violet-200 to-pink-200 opacity-80 blur-2xl" />
+            <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=85" alt="Modern Indian living room" className="relative aspect-[4/5] w-full rounded-t-[12rem] rounded-b-[2rem] object-cover shadow-2xl" />
+            <div className="absolute left-4 top-16 rounded-2xl border border-white/70 bg-white/70 p-4 shadow-xl backdrop-blur"><b>Post once</b><p className="text-sm text-slate-600">Designers quote your project</p></div>
+            <div className="absolute bottom-8 right-4 rounded-2xl border border-white/70 bg-white/70 p-4 shadow-xl backdrop-blur"><b>No spam calls</b><p className="text-sm text-slate-600">Messaging after acceptance</p></div>
+          </div>
         </div>
       </section>
 
