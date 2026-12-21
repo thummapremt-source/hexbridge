@@ -15,7 +15,7 @@ with need(tbl, col) as (values
   ('profiles','verification_status'),('profiles','profile_completed_at'),
   ('profiles','free_credits_granted_at'),('profiles','founding_designer_until'),
   ('profiles','verification_requested_at'),('profiles','verified_at'),
-  ('profiles','verification_note'),
+  ('profiles','verification_note'),('profiles','company_name'),
   ('projects','id'),('projects','homeowner_id'),('projects','title'),
   ('projects','description'),('projects','project_type'),('projects','status'),
   ('projects','project_tier'),
@@ -76,6 +76,20 @@ select id, homeowner_id, status, floor_plan_url
 from public.projects
 where floor_plan_url is null or floor_plan_url ~* '^https?://';
 
+-- I. Projects with more than one accepted bid (blocks the one-accepted-
+--    bid-per-project index; the migration preflight fails on this).
+--    Expect 0 rows.
+select project_id, count(*) as accepted_bids
+from public.bids where status = 'accepted'
+group by project_id having count(*) > 1;
+
+-- J. Accepted bids whose project is still 'open' (half-finished accepts from
+--    the old three-step flow; accept_bid() repairs these when called).
+--    Informational.
+select b.id as bid_id, b.project_id, p.status as project_status
+from public.bids b join public.projects p on p.id = b.project_id
+where b.status = 'accepted' and p.status = 'open';
+
 -- ---------------------------------------------------------------------
 -- ROLLBACK EXPORTS. Run and SAVE the full output to a file BEFORE applying.
 -- ---------------------------------------------------------------------
@@ -125,3 +139,18 @@ order by 1, 2, 3;
 
 -- R7. Buckets and their settings.
 select * from storage.buckets order by id;
+
+-- ---------------------------------------------------------------------
+-- ROLLBACK OF THE NEW OBJECTS (do not run unless rolling back; review first).
+-- Objects added after the R1-R7 export was taken that did not exist before:
+--   drop function if exists public.accept_bid(uuid, uuid);
+--   drop function if exists public.get_conversation_counterparts(uuid[]);
+--   drop function if exists public.refund_tier_difference(uuid);
+--   drop function if exists public.is_project_homeowner(uuid);
+--   drop function if exists public.has_accepted_bid_on_project(uuid);
+--   drop index if exists public.bids_one_accepted_per_project;
+--   drop index if exists public.bids_project_designer_unique;
+-- Then re-create the exported policies (R1), functions (R3), triggers (R4)
+-- and grants (R5, R6). Drop the new policies first by name or the
+-- re-created ones will clash. The app code of PR #9 calls accept_bid and
+-- get_conversation_counterparts, so revert the app deploy as well.

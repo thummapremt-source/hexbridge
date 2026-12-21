@@ -91,22 +91,20 @@ export default function MessagesPage() {
           }
         })
 
-        const otherUserIds = [...new Set((messages || []).flatMap((message) => [message.sender_id, message.receiver_id]).filter((id) => id && id !== user.id))]
-        let profilesById = {}
-
-        if (otherUserIds.length > 0) {
-          try {
-            const { data: profilesData, error: profilesError } = await supabase
-              .from('profiles')
-              .select('id, full_name')
-              .in('id', otherUserIds)
-
-            if (!profilesError) {
-              profilesById = Object.fromEntries((profilesData || []).map((profile) => [profile.id, profile]))
-            }
-          } catch (profileLookupError) {
-            console.warn('Profile lookup failed for conversations:', profileLookupError?.message || profileLookupError)
+        // Real names via a narrow RPC (accepted-bid participants only).
+        let namesByProject = {}
+        try {
+          const { data: counterparts, error: counterpartsError } = await supabase.rpc(
+            'get_conversation_counterparts',
+            { p_project_ids: validProjectIds },
+          )
+          if (!counterpartsError) {
+            namesByProject = Object.fromEntries(
+              (counterparts || []).map((row) => [row.project_id, row.display_name]),
+            )
           }
+        } catch (counterpartLookupError) {
+          console.warn('Name lookup failed for conversations:', counterpartLookupError?.message || counterpartLookupError)
         }
 
         setConversations(Array.from(latestByProject.entries()).map(([projectId, latestMessage]) => {
@@ -118,7 +116,7 @@ export default function MessagesPage() {
           return {
             projectId,
             title: project?.title || 'Project conversation',
-            designerName: profilesById[otherUserId]?.full_name || 'User',
+            designerName: namesByProject[projectId] || 'User',
             otherUserId,
             latestMessage,
           }

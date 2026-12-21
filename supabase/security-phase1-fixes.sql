@@ -21,6 +21,12 @@
 -- updates; projects<->bids RLS recursion fixed with definer helpers;
 -- refund_tier_difference takes only the project id and refunds
 -- from the stored tier + credit ledger.
+-- Revision 3 (21 Dec 2026): atomic accept_bid(); one accepted bid per
+-- project (partial unique index); homeowners can no longer accept a bid or
+-- assign a project by direct table update; get_conversation_counterparts()
+-- for real names in messages. Rollback additions: drop functions
+-- accept_bid(uuid,uuid), get_conversation_counterparts(uuid[]) and index
+-- bids_one_accepted_per_project, then restore R1-R6 exports.
 -- Rollback: policies/functions can be replaced from prior scripts; the
 -- bucket can be made public again only by explicit decision (not advised).
 
@@ -63,7 +69,7 @@ begin
     'profiles.verification_status', 'profiles.profile_completed_at',
     'profiles.free_credits_granted_at', 'profiles.founding_designer_until',
     'profiles.verification_requested_at', 'profiles.verified_at',
-    'profiles.verification_note',
+    'profiles.verification_note', 'profiles.company_name',
     -- projects: trigger protect_project_insert, RLS, bid RPC
     'projects.id', 'projects.homeowner_id', 'projects.title',
     'projects.description', 'projects.project_type', 'projects.status',
@@ -140,6 +146,12 @@ begin
     having count(*) > 1
   ) then
     raise exception 'HexBridge security migration: duplicate bids exist.';
+  end if;
+  if exists (
+    select 1 from public.bids where status = 'accepted'
+    group by project_id having count(*) > 1
+  ) then
+    raise exception 'HexBridge security migration: a project has more than one accepted bid. Resolve it before applying.';
   end if;
 end $$;
 
@@ -451,7 +463,8 @@ begin
     end if;
     if new.status is distinct from old.status
        and not (
-         (old.status = 'open' and new.status in ('assigned', 'cancelled'))
+         -- 'assigned' is set only by accept_bid(), together with the bid.
+         (old.status = 'open' and new.status = 'cancelled')
          or (old.status = 'assigned' and new.status in ('completed', 'cancelled'))
        ) then
       raise exception 'Invalid project status change.';
@@ -607,6 +620,99 @@ revoke all on function public.place_bid_with_credits(uuid, integer, integer, tex
 grant execute on function public.place_bid_with_credits(uuid, integer, integer, text, integer)
   to authenticated;
 
+-- At most one accepted bid per project, enforced by the database.
+create unique index if not exists bids_one_accepted_per_project
+  on public.bids (project_id) where status = 'accepted';
+
+-- Atomic accept: the ONLY way a homeowner accepts a bid. One transaction
+-- marks the chosen bid accepted, the project assigned, and every other
+-- PENDING bid rejected. Project and bid rows are locked first so two
+-- concurrent accepts serialise. Expected problems come back as a result
+-- object { ok, code, message, ... } so the UI can show a clear message;
+-- a repeat call for the already-accepted bid is a safe no-op.
+-- Codes: accepted | already_accepted | not_signed_in | project_not_found |
+--        not_homeowner | bid_not_found | project_not_open | bid_not_pending
+create or replace function public.accept_bid(p_project_id uuid, p_bid_id uuid)
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_project public.projects%rowtype;
+  v_bid public.bids%rowtype;
+  v_rejected integer := 0;
+  v_changed boolean := false;
+begin
+  if v_uid is null then
+    return jsonb_build_object('ok', false, 'code', 'not_signed_in',
+      'message', 'Please sign in again.');
+  end if;
+
+  select * into v_project from public.projects
+  where id = p_project_id for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'code', 'project_not_found',
+      'message', 'This project could not be found.');
+  end if;
+  if v_project.homeowner_id is distinct from v_uid then
+    return jsonb_build_object('ok', false, 'code', 'not_homeowner',
+      'message', 'Only the homeowner who posted this project can accept a bid.');
+  end if;
+
+  -- Lock every bid on the project in a fixed order.
+  perform 1 from public.bids where project_id = p_project_id order by id for update;
+
+  select * into v_bid from public.bids
+  where id = p_bid_id and project_id = p_project_id;
+  if not found then
+    return jsonb_build_object('ok', false, 'code', 'bid_not_found',
+      'message', 'This bid does not belong to this project.');
+  end if;
+
+  -- Repeat call (or repair of a half-finished earlier accept).
+  if v_bid.status = 'accepted' then
+    if v_project.status = 'open' then
+      update public.projects set status = 'assigned' where id = p_project_id;
+      v_changed := true;
+    elsif v_project.status not in ('assigned', 'completed') then
+      return jsonb_build_object('ok', false, 'code', 'project_not_open',
+        'message', 'This project is no longer open.');
+    end if;
+    update public.bids set status = 'rejected'
+    where project_id = p_project_id and id <> p_bid_id and status = 'pending';
+    get diagnostics v_rejected = row_count;
+    return jsonb_build_object('ok', true,
+      'code', case when v_changed or v_rejected > 0 then 'accepted' else 'already_accepted' end,
+      'message', 'This bid is accepted.',
+      'project_id', p_project_id, 'bid_id', p_bid_id,
+      'rejected_count', v_rejected);
+  end if;
+
+  if v_project.status <> 'open'
+     or exists (select 1 from public.bids
+                where project_id = p_project_id and status = 'accepted') then
+    return jsonb_build_object('ok', false, 'code', 'project_not_open',
+      'message', 'A bid has already been accepted for this project.');
+  end if;
+  if v_bid.status <> 'pending' then
+    return jsonb_build_object('ok', false, 'code', 'bid_not_pending',
+      'message', 'Only a pending bid can be accepted.');
+  end if;
+
+  update public.bids set status = 'accepted' where id = p_bid_id;
+  update public.projects set status = 'assigned' where id = p_project_id;
+  update public.bids set status = 'rejected'
+  where project_id = p_project_id and id <> p_bid_id and status = 'pending';
+  get diagnostics v_rejected = row_count;
+
+  return jsonb_build_object('ok', true, 'code', 'accepted',
+    'message', 'Bid accepted. You can now message the designer.',
+    'project_id', p_project_id, 'bid_id', p_bid_id,
+    'rejected_count', v_rejected);
+end;
+$$;
+revoke all on function public.accept_bid(uuid, uuid) from public, anon;
+grant execute on function public.accept_bid(uuid, uuid) to authenticated;
+
 create or replace function public.protect_bid_update()
 returns trigger language plpgsql security invoker set search_path = ''
 as $$
@@ -627,15 +733,17 @@ begin
      and new.credits_spent is not distinct from old.credits_spent then
     return new;
   end if;
-  -- Homeowner may only accept/reject a pending bid; nothing else changes.
-  if old.status <> 'pending' or new.status not in ('accepted', 'rejected')
+  -- A homeowner may only reject a pending bid directly; nothing else
+  -- changes. Accepting goes through accept_bid(), which runs as the
+  -- function owner and so bypasses this trigger after its own checks.
+  if old.status <> 'pending' or new.status <> 'rejected'
      or new.project_id is distinct from old.project_id
      or new.designer_id is distinct from old.designer_id
      or new.bid_amount is distinct from old.bid_amount
      or new.timeline_days is distinct from old.timeline_days
      or new.message is distinct from old.message
      or new.credits_spent is distinct from old.credits_spent then
-    raise exception 'Bids can only be accepted or rejected by the project homeowner.';
+    raise exception 'Bids can only be rejected directly by the project homeowner; use accept_bid() to accept.';
   end if;
   return new;
 end;
@@ -730,6 +838,49 @@ drop trigger if exists protect_message_update on public.messages;
 create trigger protect_message_update
 before update on public.messages
 for each row execute function public.protect_message_update();
+
+-- Counterpart display name for conversations, without reopening profiles.
+-- Returns only (project, other person's id, role, display name) and only
+-- for projects where the caller is the homeowner or the designer of the
+-- ACCEPTED bid. Homeowner sees the designer's studio name (else name);
+-- designer sees the homeowner's name. No phone, email or other fields.
+create or replace function public.get_conversation_counterparts(p_project_ids uuid[])
+returns table (
+  project_id uuid,
+  counterpart_id uuid,
+  counterpart_role text,
+  display_name text
+)
+language plpgsql stable security definer set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+begin
+  if v_uid is null then raise exception 'Please sign in.'; end if;
+  if p_project_ids is null or cardinality(p_project_ids) = 0 then return; end if;
+  if cardinality(p_project_ids) > 200 then
+    raise exception 'Too many projects requested.';
+  end if;
+  return query
+  select
+    pr.id,
+    case when pr.homeowner_id = v_uid then b.designer_id else pr.homeowner_id end,
+    case when pr.homeowner_id = v_uid then 'designer' else 'homeowner' end,
+    case when pr.homeowner_id = v_uid
+      then coalesce(nullif(trim(d.company_name), ''), nullif(trim(d.full_name), ''), 'Designer')
+      else coalesce(nullif(trim(h.full_name), ''), 'Homeowner')
+    end
+  from public.bids b
+  join public.projects pr on pr.id = b.project_id
+  join public.profiles d on d.id = b.designer_id
+  join public.profiles h on h.id = pr.homeowner_id
+  where b.status = 'accepted'
+    and pr.id = any (p_project_ids)
+    and (pr.homeowner_id = v_uid or b.designer_id = v_uid);
+end;
+$$;
+revoke all on function public.get_conversation_counterparts(uuid[]) from public, anon;
+grant execute on function public.get_conversation_counterparts(uuid[]) to authenticated;
 
 -- ---------------------------------------------------------------------
 -- 7. Admin RPCs use app_metadata; legacy credit-mint RPCs revoked.
@@ -982,3 +1133,9 @@ commit;
 --   down via the Admin page, then select public.refund_tier_difference(
 --   '<project_id>'); -> returns credits refunded; calling it again must
 --   return 0 (idempotent). A non-admin call must raise.
+-- Accept check (test data only, as the homeowner): select public.accept_bid(
+--   '<project_id>', '<bid_id>'); -> {"ok":true,"code":"accepted",...}; a
+--   second call -> code already_accepted; another bid -> project_not_open.
+-- Names check: select * from public.get_conversation_counterparts(
+--   array['<project_id>']::uuid[]); -> one row for each side of an
+--   accepted bid, nothing for anyone else or before acceptance.
