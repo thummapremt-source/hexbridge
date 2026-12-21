@@ -1,43 +1,44 @@
 import { NextResponse } from 'next/server'
+import {
+  clientIp,
+  getAuthenticatedUser,
+  rateLimit,
+} from '../../../lib/server/auth'
 
 const getModel = () => process.env.DEEPSEEK_MODEL || 'deepseek-chat'
 const getApiUrl = () =>
   process.env.DEEPSEEK_API_URL || 'https://api.deepseek.com/v1/chat/completions'
 
 export async function GET() {
-  const configured = Boolean(process.env.DEEPSEEK_API_KEY)
-
-  return NextResponse.json(
-    {
-      ok: configured,
-      model: getModel(),
-      apiUrl: getApiUrl(),
-      message: configured
-        ? 'DeepSeek is configured.'
-        : 'Missing DEEPSEEK_API_KEY. Add it to your environment and restart the app.',
-    },
-    { status: configured ? 200 : 503 }
-  )
+  // Do not disclose configuration, model or upstream URL.
+  return NextResponse.json({ error: 'Not found.' }, { status: 404 })
 }
 
 export async function POST(request) {
   try {
-    const apiKey = process.env.DEEPSEEK_API_KEY
-    if (!apiKey) {
-      return NextResponse.json(
-        {
-          error: 'Missing DEEPSEEK_API_KEY. Add it to your environment and restart the app.',
-        },
-        { status: 500 }
-      )
+    const user = await getAuthenticatedUser(request)
+    if (!user) return NextResponse.json({ error: 'Please sign in.' }, { status: 401 })
+    if (
+      !rateLimit(`deepseek-user:${user.id}`, { limit: 10, windowMs: 60_000 }) ||
+      !rateLimit(`deepseek-ip:${clientIp(request)}`, { limit: 20, windowMs: 60_000 })
+    ) {
+      return NextResponse.json({ error: 'Too many requests. Please wait a minute.' }, { status: 429 })
     }
 
-    const body = await request.json()
-    const inputPrompt = typeof body?.prompt === 'string' ? body.prompt : ''
-    const messages = Array.isArray(body?.messages)
-      ? body.messages
-      : [{ role: 'user', content: inputPrompt || 'Hello' }]
+    const apiKey = process.env.DEEPSEEK_API_KEY
+    if (!apiKey) {
+      return NextResponse.json({ error: 'AI assistant is not configured yet.' }, { status: 503 })
+    }
 
+    const body = await request.json().catch(() => ({}))
+    const prompt = typeof body?.prompt === 'string' ? body.prompt.trim() : ''
+    if (!prompt) return NextResponse.json({ error: 'Please enter a prompt.' }, { status: 400 })
+    if (prompt.length > 4000) {
+      return NextResponse.json({ error: 'Prompt is too long. Please shorten it.' }, { status: 400 })
+    }
+
+    // Model, messages shape, temperature and token cap are server-fixed;
+    // client-supplied values are ignored to prevent cost abuse.
     const response = await fetch(getApiUrl(), {
       method: 'POST',
       headers: {
@@ -45,49 +46,29 @@ export async function POST(request) {
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: body?.model || getModel(),
-        messages,
-        temperature: body?.temperature ?? 0.7,
-        max_tokens: body?.max_tokens ?? 800,
+        model: getModel(),
+        messages: [
+          {
+            role: 'system',
+            content: 'You are the HexBridge project assistant for interior design in India. Give practical, concise guidance. Do not ask for or reveal personal contact details.',
+          },
+          { role: 'user', content: prompt },
+        ],
+        temperature: 0.7,
+        max_tokens: 800,
         stream: false,
       }),
     })
 
-    const text = await response.text()
-
     if (!response.ok) {
-      let errorMessage = 'DeepSeek API request failed.'
-      try {
-        const parsed = JSON.parse(text)
-        errorMessage = parsed?.error?.message || parsed?.message || errorMessage
-      } catch {
-        errorMessage = text || errorMessage
-      }
-
-      return NextResponse.json({ error: errorMessage }, { status: response.status })
+      console.error('DeepSeek API request failed', response.status)
+      return NextResponse.json({ error: 'AI assistant could not respond. Please try again.' }, { status: 502 })
     }
-
-    let data
-    try {
-      data = JSON.parse(text)
-    } catch {
-      return NextResponse.json({ error: 'Invalid DeepSeek response.' }, { status: 500 })
-    }
-
+    const data = await response.json().catch(() => null)
     const content = data?.choices?.[0]?.message?.content || ''
-
-    return NextResponse.json({
-      content,
-      model: data?.model || body?.model || getModel(),
-      usage: data?.usage || null,
-    })
+    return NextResponse.json({ content })
   } catch (error) {
     console.error('DeepSeek API error:', error)
-    return NextResponse.json(
-      {
-        error: error?.message || 'Unable to reach DeepSeek at the moment.',
-      },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Unable to reach the AI assistant at the moment.' }, { status: 500 })
   }
 }

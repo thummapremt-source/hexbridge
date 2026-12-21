@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Sidebar from '../../../components/Sidebar'
 import { INDIAN_STATES } from '../../../lib/indianStates'
 import { finishLabel, scopeLabel, tierForProject } from '../../../lib/pricing'
+import { openFloorPlan } from '../../../lib/floorPlanClient'
 
 export default function BrowseProjects() {
   const router = useRouter()
@@ -30,7 +31,7 @@ export default function BrowseProjects() {
 
         let query = supabase
           .from('projects')
-          .select('*, profiles!homeowner_id(full_name, phone)')
+          .select('id, homeowner_id, title, description, project_type, location, state, mandal, timeline_days, project_tier, scope_type, finish_level, floor_plan_url, room_dimensions, plywood_brands, status, created_at')
           .eq('status', 'open')
 
         if (appliedFilters.state) {
@@ -44,7 +45,14 @@ export default function BrowseProjects() {
         const { data, error: queryError } = await query.order('created_at', { ascending: false })
 
         if (queryError) throw queryError
-        if (!cancelled) setProjects(data || [])
+        const { data: homeownerNames } = await supabase.rpc('get_open_project_homeowners')
+        const namesById = Object.fromEntries((homeownerNames || []).map((row) => [row.id, row.full_name]))
+        if (!cancelled) {
+          setProjects((data || []).map((project) => ({
+            ...project,
+            homeownerName: namesById[project.homeowner_id] || 'Anonymous',
+          })))
+        }
       } catch (err) {
         console.error('Error loading projects:', err)
         if (!cancelled) setError('Unable to load projects. Please try again.')
@@ -114,7 +122,7 @@ export default function BrowseProjects() {
                 name="city"
                 value={filters.city}
                 onChange={handleFilterChange}
-                placeholder="Enter a city or mandal"
+                placeholder="Enter a town or city"
                 className="w-full rounded-xl border border-white/15 bg-[#101820] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#d4a843]"
               />
             </div>
@@ -175,9 +183,9 @@ export default function BrowseProjects() {
                     {project.floor_plan_url && (
                       <p>
                         <span className="font-semibold text-gray-200">Floor plan:</span>{' '}
-                        <a href={project.floor_plan_url} target="_blank" rel="noreferrer" className="font-semibold text-[#d4a843] underline">
+                        <button type="button" onClick={() => openFloorPlan(project.id).catch((err) => alert(err.message))} className="font-semibold text-[#d4a843] underline">
                           View floor plan
-                        </a>
+                        </button>
                       </p>
                     )}
                     {project.room_dimensions && (
@@ -188,7 +196,7 @@ export default function BrowseProjects() {
                     {project.plywood_brands?.length > 0 && (
                       <p><span className="font-semibold text-gray-200">Plywood:</span> {project.plywood_brands.join(', ')}</p>
                     )}
-                    <p><span className="font-semibold text-gray-200">Posted by:</span> {project.profiles?.full_name || 'Anonymous'}</p>
+                    <p><span className="font-semibold text-gray-200">Posted by:</span> {project.homeownerName || 'Anonymous'}</p>
                   </div>
                   <button
                     onClick={() => router.push(`/dashboard/bid?projectId=${project.id}`)}

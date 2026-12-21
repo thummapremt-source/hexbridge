@@ -77,9 +77,9 @@ export default function PostProjectPage() {
       return
     }
 
-    const isSupportedType = file.type.startsWith('image/') || file.type === 'application/pdf'
-    if (!isSupportedType) {
-      setError('Please upload the floor plan as an image or PDF.')
+    const supportedTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp']
+    if (!supportedTypes.includes(file.type)) {
+      setError('Please upload the floor plan as a PDF, PNG, JPG or WebP file.')
       event.target.value = ''
       setFloorPlan(null)
       return
@@ -126,21 +126,21 @@ export default function PostProjectPage() {
         return
       }
 
-      let floorPlanUrl = null
-      if (floorPlan) {
-        const safeFileName = floorPlan.name.replace(/[^a-zA-Z0-9._-]/g, '-')
-        const filePath = `${user.id}/${crypto.randomUUID()}-${safeFileName}`
-        const { error: uploadError } = await supabase.storage
-          .from('floor-plans')
-          .upload(filePath, floorPlan, { contentType: floorPlan.type, upsert: false })
-
-        if (uploadError) throw uploadError
-
-        const { data: publicUrlData } = supabase.storage
-          .from('floor-plans')
-          .getPublicUrl(filePath)
-        floorPlanUrl = publicUrlData.publicUrl
+      // Server validates magic bytes/size (SVG rejected) and uploads to
+      // the private bucket. Only the private storage path is stored.
+      const { data: { session } } = await supabase.auth.getSession()
+      const uploadForm = new FormData()
+      uploadForm.append('file', floorPlan)
+      const uploadResponse = await fetch('/api/floor-plan/upload', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session?.access_token || ''}` },
+        body: uploadForm,
+      })
+      const uploadData = await uploadResponse.json().catch(() => ({}))
+      if (!uploadResponse.ok || !uploadData.path) {
+        throw new Error(uploadData.error || 'Floor plan upload failed.')
       }
+      const floorPlanUrl = uploadData.path
 
       const tier = suggestTier({
         scopeType: form.scope_type,

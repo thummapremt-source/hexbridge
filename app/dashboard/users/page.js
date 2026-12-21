@@ -41,20 +41,7 @@ export default function UsersPage() {
           return
         }
 
-        const { data: profileData, error: profileError } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', user.id)
-          .maybeSingle()
-
-        if (profileError) {
-          console.warn('Profile check failed for admin access:', profileError?.message || profileError)
-          setAccessDenied(true)
-          setLoading(false)
-          return
-        }
-
-        if (profileData?.role !== 'admin') {
+        if (user.app_metadata?.role !== 'admin') {
           setAccessDenied(true)
           setLoading(false)
           return

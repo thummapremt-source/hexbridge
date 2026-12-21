@@ -57,7 +57,7 @@ export default function Sidebar({ initialRole = null }) {
           .select('role')
           .eq('id', user.id)
           .single()
-        setRole(profile?.role || null)
+        setRole(user.app_metadata?.role === 'admin' ? 'admin' : (profile?.role || null))
       } catch (error) {
         console.error('Error fetching role:', error)
       } finally {

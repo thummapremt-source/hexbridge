@@ -18,6 +18,7 @@ export default function ChatPage() {
   const [user, setUser] = useState(null)
   const [project, setProject] = useState(null)
   const [receiverId, setReceiverId] = useState(null)
+  const [counterpartName, setCounterpartName] = useState('')
   const [messages, setMessages] = useState([])
   const [messageText, setMessageText] = useState('')
   const [loading, setLoading] = useState(true)
@@ -28,7 +29,7 @@ export default function ChatPage() {
   const loadMessages = useCallback(async (currentUserId, acceptedBid) => {
     const { data, error: messagesError } = await supabase
       .from('messages')
-      .select('id, sender_id, receiver_id, message, is_read, created_at, profiles!sender_id(full_name)')
+      .select('id, sender_id, receiver_id, message, is_read, created_at')
       .eq('project_id', projectId)
       .or(`sender_id.eq.${currentUserId},receiver_id.eq.${currentUserId}`)
       .order('created_at', { ascending: true })
@@ -84,6 +85,13 @@ export default function ChatPage() {
           return
         }
 
+        // Real counterpart name from a narrow RPC: only for the two people
+        // on an accepted bid, and only the display name.
+        const { data: counterparts } = await supabase.rpc('get_conversation_counterparts', {
+          p_project_ids: [projectId],
+        })
+        setCounterpartName(counterparts?.[0]?.display_name || '')
+
         setUser(currentUser)
         setProject(acceptedBid.projects)
         await loadMessages(currentUser.id, acceptedBid)
@@ -129,7 +137,7 @@ export default function ChatPage() {
           receiver_id: receiverId,
           message: trimmedMessage,
         })
-        .select('id, sender_id, receiver_id, message, is_read, created_at, profiles!sender_id(full_name)')
+        .select('id, sender_id, receiver_id, message, is_read, created_at')
         .single()
 
       if (sendError) throw sendError
@@ -183,7 +191,9 @@ export default function ChatPage() {
 
           <div className="rounded-2xl bg-white p-4 shadow-xl sm:p-6">
             <h1 className="break-words text-2xl font-bold text-[#1a2a3a]">{project.title}</h1>
-            <p className="mt-1 text-sm text-gray-500">Private project conversation</p>
+            <p className="mt-1 text-sm text-gray-500">
+              {counterpartName ? `Private conversation with ${counterpartName}` : 'Private project conversation'}
+            </p>
 
             <div className="mt-6 h-[min(28rem,55dvh)] min-h-64 space-y-4 overflow-y-auto rounded-lg border bg-gray-50 p-3 sm:p-4">
               {messages.length === 0 ? (
@@ -196,7 +206,7 @@ export default function ChatPage() {
                     <div className={`max-w-[90%] break-words rounded-lg px-4 py-3 sm:max-w-[80%] ${isMine ? 'bg-[#1a2a3a] text-white' : 'bg-white text-gray-700 shadow'}`}>
                       <p className="text-sm">{item.message}</p>
                       <p className={`mt-2 text-xs ${isMine ? 'text-gray-300' : 'text-gray-500'}`}>
-                        {isMine ? 'You' : (item.profiles?.full_name || 'Participant')} · {formatDateTime(item.created_at)}
+                        {isMine ? 'You' : (counterpartName || 'Participant')} · {formatDateTime(item.created_at)}
                       </p>
                     </div>
                   </div>

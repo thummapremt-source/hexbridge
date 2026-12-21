@@ -1,3 +1,5 @@
+-- Historical script. Floor plans are private since Security Phase 1;
+-- use supabase/security-phase1-fixes.sql for bucket limits/policies.
 alter table public.projects
 add column if not exists floor_plan_url text;
 
@@ -78,8 +80,8 @@ to authenticated
 using (public.is_admin());
 
 insert into storage.buckets (id, name, public)
-values ('floor-plans', 'floor-plans', true)
-on conflict (id) do update set public = true;
+values ('floor-plans', 'floor-plans', false)
+on conflict (id) do update set public = false;
 
 create policy "Authenticated users can upload floor plans"
 on storage.objects

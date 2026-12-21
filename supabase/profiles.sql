@@ -41,7 +41,8 @@ begin
 end;
 $$;
 
-grant execute on function public.add_bid_credits(integer) to authenticated;
+-- Legacy mint RPC: never grant to authenticated (Security Phase 1).
+revoke all on function public.add_bid_credits(integer) from public, anon, authenticated;
 
 create or replace function public.consume_bid_credit()
 returns integer
@@ -92,8 +93,9 @@ begin
 end;
 $$;
 
-grant execute on function public.consume_bid_credit() to authenticated;
-grant execute on function public.refund_bid_credit() to authenticated;
+-- Legacy credit RPCs: never grant to authenticated (Security Phase 1).
+revoke all on function public.consume_bid_credit() from public, anon, authenticated;
+revoke all on function public.refund_bid_credit() from public, anon, authenticated;
 
 create or replace function public.handle_new_user()
 returns trigger

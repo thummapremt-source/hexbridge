@@ -96,7 +96,7 @@ export default function Dashboard() {
 
   return (
     <div className="flex min-h-screen bg-gray-100">
-      <Sidebar initialRole={profile.role} />
+      <Sidebar initialRole={null} />
 
       <main className="flex-1 p-6 lg:ml-64">
         <div className="max-w-4xl mx-auto">

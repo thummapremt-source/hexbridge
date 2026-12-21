@@ -110,14 +110,6 @@ export default function BuyBidsPage() {
       : { 'Content-Type': 'application/json' }
   }
 
-  const addCreditsViaClient = async (quote) => {
-    const { data: updatedCredits, error: creditError } = await supabase.rpc('add_bid_credits', {
-      credits_to_add: quote.credits,
-    })
-    if (creditError) throw creditError
-    setBidCredits(updatedCredits)
-  }
-
   const handleRecovery = async () => {
     const paymentId = recoveryPaymentId.trim()
     if (!paymentId) return
@@ -174,8 +166,8 @@ export default function BuyBidsPage() {
       if (!orderResponse.ok || order.error) throw new Error(order.error || 'Payment order could not be started.')
 
       if (order.mock) {
-        await addCreditsViaClient(order)
-        setMessage(`${order.name} package added. ${order.credits} Bid Credits are now in your account.`)
+        // Preview mock only: never mint credits from the browser.
+        setMessage(`Preview only: ${order.name} package order created. No credits were added.`)
         setBuying(null)
         return
       }
@@ -207,9 +199,7 @@ export default function BuyBidsPage() {
             if (!verifyResponse.ok || verified.error) {
               throw new Error(verified.error || 'Payment verification failed.')
             }
-            if (verified.grantViaClient) {
-              await addCreditsViaClient(verified)
-            } else if (typeof verified.newBalance === 'number') {
+            if (typeof verified.newBalance === 'number') {
               setBidCredits(verified.newBalance)
             }
             setMessage(`${verified.name} package purchased. ${verified.credits} Bid Credits added.`)

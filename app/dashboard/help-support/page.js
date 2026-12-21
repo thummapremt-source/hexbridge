@@ -33,7 +33,7 @@ export default function HelpSupportPage() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
-  const isAdmin = profile?.role === 'admin'
+  const isAdmin = user?.app_metadata?.role === 'admin'
 
   useEffect(() => {
     let cancelled = false
