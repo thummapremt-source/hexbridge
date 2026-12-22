@@ -27,7 +27,7 @@ export default function ContactPage() {
             </p>
             <Link
               href="/login"
-              className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#1a2a3a] px-6 py-3 font-bold text-white transition hover:bg-[#243447]"
+              className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#06392f] px-6 py-3 font-bold text-white transition hover:bg-[#0b4f40]"
             >
               Sign in for support
             </Link>
@@ -42,7 +42,7 @@ export default function ContactPage() {
               href="https://www.instagram.com/hexbridge.in/"
               target="_blank"
               rel="noreferrer"
-              className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#d4a843] px-6 py-3 font-bold text-[#1a2a3a] transition hover:bg-[#e1b951]"
+              className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#06392f] px-6 py-3 font-bold text-white transition hover:bg-[#0b4f40]"
             >
               @hexbridge.in on Instagram
             </a>

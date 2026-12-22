@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f3f4f6;
-  --foreground: #1a2a3a;
+  --background: #ffffff;
+  --tiber: #06392f;
+  --mint-tint: #e6efea;
+  --foreground: #06392f;
 }
 
 @theme inline {
@@ -51,61 +53,57 @@ video {
 
 @layer utilities {
   [class~="bg-gray-100"] {
-    background-color: #f3f4f6 !important;
+    background-color: #e6efea !important;
   }
 
-  [class~="text-[#1a2a3a]"] {
-    color: #1a2a3a !important;
+  [class~="text-[#06392f]"] {
+    color: #06392f !important;
   }
 
-  [class~="text-[#d4a843]"] {
-    color: #d4a843 !important;
+  [class~="text-[#238763]"] {
+    color: #238763 !important;
   }
 
-  [class~="bg-[#d4a843]"] {
-    background-color: #d4a843 !important;
+  [class~="bg-[#06392f]"] {
+    background-color: #06392f !important;
   }
 
-  [class~="bg-[#1a2a3a]"] {
-    background-color: #1a2a3a !important;
+  [class~="bg-[#04261f]"] {
+    background-color: #04261f !important;
   }
 
-  [class~="hover:bg-[#c49a3a]"]:hover {
-    background-color: #c49a3a !important;
+  [class~="hover:bg-[#0b4f40]"]:hover {
+    background-color: #0b4f40 !important;
   }
 
-  [class~="hover:bg-[#2a3a4a]"]:hover {
-    background-color: #243447 !important;
-  }
-
-  [class~="border-[#d4a843]"] {
-    border-color: #d4a843 !important;
+  [class~="border-[#06392f]"] {
+    border-color: #06392f !important;
   }
 
   [class*="text-[#0071e3]"] {
-    color: #d4a843 !important;
+    color: #06392f !important;
   }
 
   [class*="bg-[#0071e3]"] {
-    background-color: #d4a843 !important;
+    background-color: #06392f !important;
   }
 
   [class*="hover:bg-[#006edc]"]:hover,
   [class*="hover:bg-[#0077ed]"]:hover {
-    background-color: #c49a3a !important;
+    background-color: #0b4f40 !important;
   }
 
   [class*="focus:ring-[#0071e3]"] {
-    --tw-ring-color: #d4a843 !important;
-    box-shadow: 0 0 0 2px rgba(212, 168, 67, 0.2) !important;
+    --tw-ring-color: #06392f !important;
+    box-shadow: 0 0 0 2px rgba(6, 57, 47, 0.2) !important;
   }
 
   [class*="focus:border-[#0071e3]"] {
-    border-color: #d4a843 !important;
+    border-color: #06392f !important;
   }
 
   [class*="focus-within:ring-[#0071e3]"] {
-    --tw-ring-color: #d4a843 !important;
+    --tw-ring-color: #06392f !important;
   }
 }
 

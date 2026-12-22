@@ -93,7 +93,7 @@ export default function MessagesPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="text-[#1a2a3a] text-xl font-semibold">Loading messages...</div>
+        <div className="text-[#06392f] text-xl font-semibold">Loading messages...</div>
       </div>
     )
   }
@@ -103,7 +103,7 @@ export default function MessagesPage() {
       <Sidebar />
       <main className="min-w-0 flex-1 p-4 sm:p-6 lg:ml-64">
         <div className="mx-auto max-w-4xl">
-          <h1 className="mb-6 text-3xl font-bold text-[#1a2a3a]">Messages</h1>
+          <h1 className="mb-6 text-3xl font-bold text-[#06392f]">Messages</h1>
 
           {error && <div className="rounded-2xl bg-white p-6 text-red-500 shadow-xl">{error}</div>}
           {notice && <div className="mb-5 rounded-2xl bg-white p-4 text-sm text-red-600 shadow">{notice}</div>}
@@ -124,7 +124,7 @@ export default function MessagesPage() {
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
-                    <h2 className="break-words text-xl font-bold text-[#1a2a3a]">{conversation.title}</h2>
+                    <h2 className="break-words text-xl font-bold text-[#06392f]">{conversation.title}</h2>
                     <p className="mt-1 text-sm text-gray-500">
                       Conversation with {conversation.counterpartName} ({conversation.counterpartRole})
                     </p>
@@ -141,7 +141,7 @@ export default function MessagesPage() {
                       : 'Bid accepted. No messages yet. Tap to start the conversation.'}
                 </p>
                 {conversation.unreadCount > 0 && (
-                  <span className="mt-3 inline-block text-sm font-bold text-[#d4a843]">
+                  <span className="mt-3 inline-block text-sm font-bold text-[#238763]">
                     {conversation.unreadCount} unread message{conversation.unreadCount === 1 ? '' : 's'}
                   </span>
                 )}

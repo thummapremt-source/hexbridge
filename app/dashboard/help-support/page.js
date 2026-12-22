@@ -161,7 +161,7 @@ export default function HelpSupportPage() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gray-100">
-        <p className="text-lg font-semibold text-[#1a2a3a]">Loading Help &amp; Support…</p>
+        <p className="text-lg font-semibold text-[#06392f]">Loading Help &amp; Support…</p>
       </div>
     )
   }
@@ -174,7 +174,7 @@ export default function HelpSupportPage() {
           <button
             type="button"
             onClick={() => router.push('/dashboard')}
-            className="mt-5 rounded-lg bg-[#d4a843] px-5 py-3 font-bold text-white"
+            className="mt-5 rounded-lg bg-[#06392f] px-5 py-3 font-bold text-white"
           >
             Back to dashboard
           </button>
@@ -189,8 +189,8 @@ export default function HelpSupportPage() {
       <main className="min-w-0 flex-1 p-4 sm:p-6 lg:ml-64">
         <div className="mx-auto max-w-5xl">
           <header className="mb-6">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#d4a843]">HexBridge</p>
-            <h1 className="mt-2 text-3xl font-bold text-[#1a2a3a]">Help &amp; Support</h1>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#238763]">HexBridge</p>
+            <h1 className="mt-2 text-3xl font-bold text-[#06392f]">Help &amp; Support</h1>
             <p className="mt-2 text-gray-600">
               {isAdmin
                 ? 'Review requests from homeowners and designers, reply, and update their status.'
@@ -211,10 +211,10 @@ export default function HelpSupportPage() {
 
           {!isAdmin && (
             <section className="mb-8 rounded-2xl bg-white p-5 shadow-xl sm:p-7">
-              <h2 className="text-xl font-bold text-[#1a2a3a]">Send a support request</h2>
+              <h2 className="text-xl font-bold text-[#06392f]">Send a support request</h2>
               <form onSubmit={handleSubmitRequest} className="mt-5 space-y-4">
                 <div>
-                  <label htmlFor="support-subject" className="mb-1 block text-sm font-semibold text-[#1a2a3a]">Subject</label>
+                  <label htmlFor="support-subject" className="mb-1 block text-sm font-semibold text-[#06392f]">Subject</label>
                   <input
                     id="support-subject"
                     value={subject}
@@ -222,12 +222,12 @@ export default function HelpSupportPage() {
                     maxLength={120}
                     minLength={3}
                     required
-                    className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#d4a843]"
+                    className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#06392f]"
                     placeholder="Briefly describe what you need help with"
                   />
                 </div>
                 <div>
-                  <label htmlFor="support-message" className="mb-1 block text-sm font-semibold text-[#1a2a3a]">Details</label>
+                  <label htmlFor="support-message" className="mb-1 block text-sm font-semibold text-[#06392f]">Details</label>
                   <textarea
                     id="support-message"
                     value={message}
@@ -236,7 +236,7 @@ export default function HelpSupportPage() {
                     minLength={10}
                     rows={5}
                     required
-                    className="w-full resize-y rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#d4a843]"
+                    className="w-full resize-y rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#06392f]"
                     placeholder="Include the details that will help us resolve your request."
                   />
                   <p className="mt-1 text-right text-xs text-gray-500">{message.length}/5000</p>
@@ -244,7 +244,7 @@ export default function HelpSupportPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full rounded-lg bg-[#d4a843] px-5 py-3 font-bold text-white transition hover:bg-[#c49a3a] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                  className="w-full rounded-lg bg-[#06392f] px-5 py-3 font-bold text-white transition hover:bg-[#0b4f40] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                 >
                   {submitting ? 'Sending…' : 'Send request'}
                 </button>
@@ -254,10 +254,10 @@ export default function HelpSupportPage() {
 
           <section>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-xl font-bold text-[#1a2a3a]">
+              <h2 className="text-xl font-bold text-[#06392f]">
                 {isAdmin ? 'Support inbox' : 'Your requests'}
               </h2>
-              <span className="rounded-full bg-[#1a2a3a] px-3 py-1 text-sm font-semibold text-white">
+              <span className="rounded-full bg-[#06392f] px-3 py-1 text-sm font-semibold text-white">
                 {tickets.length} {tickets.length === 1 ? 'request' : 'requests'}
               </span>
             </div>
@@ -275,7 +275,7 @@ export default function HelpSupportPage() {
                     <article key={ticket.id} className="rounded-2xl bg-white p-5 shadow-xl sm:p-6">
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0">
-                          <h3 className="break-words text-lg font-bold text-[#1a2a3a]">{ticket.subject}</h3>
+                          <h3 className="break-words text-lg font-bold text-[#06392f]">{ticket.subject}</h3>
                           {isAdmin && (
                             <p className="mt-1 break-words text-sm text-gray-500">
                               {ticket.requester_name || 'HexBridge user'}
@@ -301,7 +301,7 @@ export default function HelpSupportPage() {
                       {isAdmin ? (
                         <div className="mt-5 space-y-3 border-t border-gray-100 pt-5">
                           <div>
-                            <label htmlFor={`reply-${ticket.id}`} className="mb-1 block text-sm font-semibold text-[#1a2a3a]">Admin reply</label>
+                            <label htmlFor={`reply-${ticket.id}`} className="mb-1 block text-sm font-semibold text-[#06392f]">Admin reply</label>
                             <textarea
                               id={`reply-${ticket.id}`}
                               value={response.reply}
@@ -311,13 +311,13 @@ export default function HelpSupportPage() {
                               }))}
                               maxLength={5000}
                               rows={3}
-                              className="w-full resize-y rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#d4a843]"
+                              className="w-full resize-y rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#06392f]"
                               placeholder="Write a response for the requester"
                             />
                           </div>
                           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                             <div className="flex-1">
-                              <label htmlFor={`status-${ticket.id}`} className="mb-1 block text-sm font-semibold text-[#1a2a3a]">Status</label>
+                              <label htmlFor={`status-${ticket.id}`} className="mb-1 block text-sm font-semibold text-[#06392f]">Status</label>
                               <select
                                 id={`status-${ticket.id}`}
                                 value={response.status}
@@ -325,7 +325,7 @@ export default function HelpSupportPage() {
                                   ...current,
                                   [ticket.id]: { ...response, status: event.target.value },
                                 }))}
-                                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#d4a843]"
+                                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#06392f]"
                               >
                                 <option value="open">Open</option>
                                 <option value="in_progress">In progress</option>
@@ -336,7 +336,7 @@ export default function HelpSupportPage() {
                               type="button"
                               onClick={() => handleSaveResponse(ticket.id)}
                               disabled={savingTicketId === ticket.id}
-                              className="w-full rounded-lg bg-[#d4a843] px-5 py-3 font-bold text-white transition hover:bg-[#c49a3a] disabled:opacity-60 sm:w-auto"
+                              className="w-full rounded-lg bg-[#06392f] px-5 py-3 font-bold text-white transition hover:bg-[#0b4f40] disabled:opacity-60 sm:w-auto"
                             >
                               {savingTicketId === ticket.id ? 'Saving…' : 'Save response'}
                             </button>
@@ -345,8 +345,8 @@ export default function HelpSupportPage() {
                       ) : (
                         <>
                           {ticket.admin_reply && (
-                            <div className="mt-5 rounded-xl border border-[#d4a843]/30 bg-amber-50 p-4">
-                              <p className="text-sm font-bold text-[#1a2a3a]">Reply from HexBridge Support</p>
+                            <div className="mt-5 rounded-xl border border-[#06392f]/30 bg-amber-50 p-4">
+                              <p className="text-sm font-bold text-[#06392f]">Reply from HexBridge Support</p>
                               <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-gray-700">{ticket.admin_reply}</p>
                               {ticket.responded_at && (
                                 <p className="mt-2 text-xs text-gray-500">Replied {formatDateTime(ticket.responded_at)}</p>

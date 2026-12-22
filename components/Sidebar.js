@@ -96,7 +96,7 @@ export default function Sidebar({ initialRole = null }) {
 
   if (loading) {
     return (
-      <div className="fixed inset-y-0 left-0 hidden h-screen w-64 bg-[#1a2a3a] p-4 text-white lg:block">
+      <div className="fixed inset-y-0 left-0 hidden h-screen w-64 bg-[#06392f] p-4 text-white lg:block">
         <div className="text-center text-gray-400">Loading…</div>
       </div>
     )
@@ -137,7 +137,7 @@ export default function Sidebar({ initialRole = null }) {
           type="button"
           onClick={handleBack}
           aria-label="Go back to the previous page"
-          className="fixed right-4 top-[max(1rem,env(safe-area-inset-top))] z-20 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#d4a843]/60 bg-[#1a2a3a] px-4 text-sm font-semibold text-[#f3d477] shadow-lg transition hover:bg-[#263b50] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4a843] sm:right-6"
+          className="fixed right-4 top-[max(1rem,env(safe-area-inset-top))] z-20 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#a9d3c0]/60 bg-[#06392f] px-4 text-sm font-semibold text-[#a9d3c0] shadow-lg transition hover:bg-[#0b4f40] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a9d3c0] sm:right-6"
         >
           <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0 7-7m-7 7h18" />
@@ -148,7 +148,7 @@ export default function Sidebar({ initialRole = null }) {
 
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed left-[max(1rem,env(safe-area-inset-left))] top-[max(1rem,env(safe-area-inset-top))] z-50 rounded-lg bg-[#1a2a3a] p-2 text-white shadow-lg lg:hidden"
+        className="fixed left-[max(1rem,env(safe-area-inset-left))] top-[max(1rem,env(safe-area-inset-top))] z-50 rounded-lg bg-[#06392f] p-2 text-white shadow-lg lg:hidden"
         aria-label={isOpen ? 'Close menu' : 'Open menu'}
         aria-expanded={isOpen}
         aria-controls="hexbridge-sidebar"
@@ -172,13 +172,13 @@ export default function Sidebar({ initialRole = null }) {
       <aside
         id="hexbridge-sidebar"
         aria-label="Main navigation"
-        className={`fixed bottom-0 left-0 top-0 z-40 h-[100dvh] w-[min(18rem,85vw)] overflow-y-auto bg-[#1a2a3a] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-white transition-transform duration-300 ease-in-out ${
+        className={`fixed bottom-0 left-0 top-0 z-40 h-[100dvh] w-[min(18rem,85vw)] overflow-y-auto bg-[#06392f] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-white transition-transform duration-300 ease-in-out ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         } lg:translate-x-0`}
       >
         <div className="flex flex-col h-full">
           <div className="text-center py-6 border-b border-gray-700">
-            <h1 className="text-2xl font-bold text-[#d4a843]">HexBridge</h1>
+            <h1 className="text-2xl font-bold text-[#a9d3c0]">HexBridge</h1>
             <p className="text-xs text-gray-400">Connecting homes &amp; designers</p>
           </div>
 
@@ -189,7 +189,7 @@ export default function Sidebar({ initialRole = null }) {
                 href={item.path}
                 className={`block px-4 py-3 rounded-lg transition ${
                   isActive(item.path)
-                    ? 'bg-[#d4a843] text-[#1a2a3a] font-bold'
+                    ? 'bg-[#e6efea] text-[#06392f] font-bold'
                     : 'hover:bg-gray-700 hover:text-white'
                 }`}
                 onClick={() => setIsOpen(false)}

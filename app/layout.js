@@ -25,12 +25,14 @@ export const metadata = {
       'Homeowners post interior design projects for free. Designers use Bid Credits only when they quote.',
   },
   robots: { index: true, follow: true },
+  icons: { icon: '/icon.svg' },
 }
 
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
+  themeColor: '#06392f',
 }
 
 export default function RootLayout({ children }) {

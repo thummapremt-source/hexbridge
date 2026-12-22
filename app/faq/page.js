@@ -45,7 +45,7 @@ export default function FaqPage() {
         <div className="mx-auto mt-10 max-w-3xl">
           <p className="leading-relaxed text-slate-600">
             Still deciding? Read{' '}
-            <Link href="/how-it-works" className="font-bold text-[#8c6a22] underline underline-offset-4">
+            <Link href="/how-it-works" className="font-bold text-[#0b5c4a] underline underline-offset-4">
               how HexBridge works
             </Link>{' '}
             or start with a free account.
