@@ -28,22 +28,23 @@ const STEPS = [
 export default function Home() {
   return (
     <PublicShell>
-      <section className="bg-[#06392f] px-4 py-16 text-white sm:px-8 sm:py-24">
+      <section className="border-b-2 border-[#c9a86a]/60 bg-[#e6efea] px-4 py-16 text-[#06392f] sm:px-8 sm:py-24">
         <div className="mx-auto max-w-6xl">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#c9a86a]">
+          <p className="flex items-center gap-3 text-sm font-bold uppercase tracking-[0.2em] text-[#06392f]">
+            <span aria-hidden="true" className="inline-block h-0.5 w-10 bg-[#c9a86a]" />
             Across India
           </p>
-          <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
+          <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-tight tracking-tight text-[#06392f] sm:text-6xl">
             Get interior design quotes without the spam calls.
           </h1>
-          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-slate-200 sm:text-xl">
+          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-slate-700 sm:text-xl">
             HexBridge is a pay-per-bid marketplace for interior design. Homeowners post a project free.
             Designers pay Bid Credits only when they quote — so every bid comes from someone who chose your project.
           </p>
           <CtaButtons className="mt-9" />
-          <p className="mt-5 text-sm text-slate-300">
+          <p className="mt-5 text-sm text-slate-600">
             Already have an account?{' '}
-            <Link href="/login" className="font-bold text-[#c9a86a] underline underline-offset-4">
+            <Link href="/login" className="font-bold text-[#06392f] underline decoration-[#c9a86a] decoration-2 underline-offset-4">
               Sign in
             </Link>
           </p>
