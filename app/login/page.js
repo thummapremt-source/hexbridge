@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import Logo from '../../components/Logo'
 import { AUTH_UNAVAILABLE, PROFILE_SETUP_FAILED, authErrorMessage } from '../../lib/authMessages'
+import { authRedirectUrl } from '../../lib/authRedirect'
 
 function LoginForm() {
   const router = useRouter()
@@ -46,7 +47,10 @@ function LoginForm() {
           const { data, error: signupError } = await supabase.auth.signUp({
             email,
             password,
-            options: { data: { full_name: fullName, role } },
+            options: {
+              data: { full_name: fullName, role },
+              emailRedirectTo: authRedirectUrl('/login'),
+            },
           })
           if (signupError) throw signupError
 
@@ -143,7 +147,7 @@ function LoginForm() {
 
     try {
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password`,
+        redirectTo: authRedirectUrl('/reset-password'),
       })
       if (resetError) throw resetError
 
