@@ -221,7 +221,7 @@ export default function AdminPanel() {
 
   if (loading) {
     return <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-      <div className="text-[#1a2a3a] text-xl font-semibold">Loading…</div>
+      <div className="text-[#06392f] text-xl font-semibold">Loading…</div>
     </div>
   }
 
@@ -273,7 +273,7 @@ export default function AdminPanel() {
           <p className="text-gray-600 mt-2">You need admin privileges to access this page.</p>
           <button
             onClick={() => router.push('/dashboard')}
-            className="mt-4 bg-[#d4a843] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#c49a3a] transition"
+            className="mt-4 bg-[#06392f] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#0b4f40] transition"
           >
             Go to dashboard
           </button>
@@ -288,7 +288,7 @@ export default function AdminPanel() {
       <main className="min-w-0 flex-1 p-4 sm:p-6 lg:ml-64">
       <div className="mx-auto max-w-6xl">
         <div className="rounded-2xl bg-white p-5 shadow-xl sm:p-8">
-          <h1 className="text-3xl font-bold text-[#1a2a3a] mb-2">Admin Panel</h1>
+          <h1 className="text-3xl font-bold text-[#06392f] mb-2">Admin Panel</h1>
           <p className="text-gray-600 mb-6">
             Pricing is managed in one place (lib/pricing.js), so the public site, the Buy Bid Credits page and payments
             always match. It is shown here for reference only.
@@ -296,23 +296,23 @@ export default function AdminPanel() {
 
           <section className="space-y-6">
             <div className="rounded-xl border border-gray-200 p-4">
-              <h2 className="text-xl font-bold text-[#1a2a3a]">Payments setup</h2>
+              <h2 className="text-xl font-bold text-[#06392f]">Payments setup</h2>
               <p className="mt-1 text-sm text-gray-600">
                 Connects Bid Credit payments to the database. This one-time step uses your admin sign-in; no secret is typed, shown or stored in this page.
                 Until it shows Ready, buying Bid Credits stays switched off and nobody is charged.
               </p>
-              <p className="mt-3 text-sm font-semibold text-[#1a2a3a]">
+              <p className="mt-3 text-sm font-semibold text-[#06392f]">
                 Status: {paymentSetup.state === 'ready' ? 'Ready' : paymentSetup.state === 'not_ready' ? 'Not connected' : 'Not checked'}
               </p>
               {paymentSetup.text && <p className="mt-2 text-sm text-red-700">{paymentSetup.text}</p>}
               <div className="mt-3 flex flex-wrap gap-3">
-                <button onClick={checkPaymentSetup} disabled={paymentSetup.busy} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-bold text-[#1a2a3a] disabled:opacity-50">Check status</button>
-                <button onClick={connectPayments} disabled={paymentSetup.busy} className="rounded-lg bg-[#1a2a3a] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{paymentSetup.busy ? 'Working…' : 'Connect payments'}</button>
+                <button onClick={checkPaymentSetup} disabled={paymentSetup.busy} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-bold text-[#06392f] disabled:opacity-50">Check status</button>
+                <button onClick={connectPayments} disabled={paymentSetup.busy} className="rounded-lg bg-[#06392f] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{paymentSetup.busy ? 'Working…' : 'Connect payments'}</button>
               </div>
             </div>
 
             <div>
-              <h2 className="text-xl font-bold text-[#1a2a3a]">Founding Designer launch pricing</h2>
+              <h2 className="text-xl font-bold text-[#06392f]">Founding Designer launch pricing</h2>
               <p className="mt-1 text-sm text-gray-600">
                 Launch window: {new Date(LAUNCH_START_DATE).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 {' '}to {launchWindowEnd().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}.
@@ -322,22 +322,22 @@ export default function AdminPanel() {
               <div className="mt-4 grid gap-4 sm:grid-cols-3">
                 {CREDIT_PACKAGES.map((pack) => (
                   <article key={pack.id} className="rounded-xl border border-gray-200 p-4">
-                    <h3 className="font-bold text-[#1a2a3a]">{pack.name}</h3>
-                    <p className="mt-2 text-2xl font-bold text-[#d4a843]">{formatRupees(pack.launchPrice)}</p>
+                    <h3 className="font-bold text-[#06392f]">{pack.name}</h3>
+                    <p className="mt-2 text-2xl font-bold text-[#238763]">{formatRupees(pack.launchPrice)}</p>
                     <p className="text-sm text-gray-500">Regular <s>{formatRupees(pack.regularPrice)}</s></p>
-                    <p className="mt-2 text-sm font-semibold text-[#1a2a3a]">{pack.credits} Bid Credits</p>
+                    <p className="mt-2 text-sm font-semibold text-[#06392f]">{pack.credits} Bid Credits</p>
                   </article>
                 ))}
               </div>
             </div>
 
             <div>
-              <h2 className="text-xl font-bold text-[#1a2a3a]">Bid cost by project tier</h2>
+              <h2 className="text-xl font-bold text-[#06392f]">Bid cost by project tier</h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-3">
                 {BID_TIER_COSTS.map((tier) => (
                   <article key={tier.id} className="rounded-xl bg-gray-50 p-4">
-                    <h3 className="font-bold text-[#1a2a3a]">{tier.name}</h3>
-                    <p className="mt-1 text-2xl font-semibold text-[#1a2a3a]">
+                    <h3 className="font-bold text-[#06392f]">{tier.name}</h3>
+                    <p className="mt-1 text-2xl font-semibold text-[#06392f]">
                       {tier.credits} {tier.credits === 1 ? 'credit' : 'credits'}
                     </p>
                     <p className="mt-1 text-sm text-gray-600">About {tier.launchRange} per bid at launch</p>
@@ -348,7 +348,7 @@ export default function AdminPanel() {
           </section>
 
           <section className="mt-10 border-t pt-8">
-            <h2 className="text-2xl font-bold text-[#1a2a3a]">All projects and bids</h2>
+            <h2 className="text-2xl font-bold text-[#06392f]">All projects and bids</h2>
             <p className="mt-1 text-gray-600">Review project details, client mobile numbers and designer bids.</p>
 
             {projectActionError && (
@@ -372,11 +372,11 @@ export default function AdminPanel() {
                 <article key={project.id} className="rounded-xl border border-gray-200 p-5">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
-                      <h3 className="break-words text-xl font-bold text-[#1a2a3a]">{project.title}</h3>
+                      <h3 className="break-words text-xl font-bold text-[#06392f]">{project.title}</h3>
                       <p className="mt-1 text-sm text-gray-500">Posted {formatDate(project.created_at)}</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-gray-100 px-3 py-1 text-sm font-semibold capitalize text-[#1a2a3a]">
+                      <span className="rounded-full bg-gray-100 px-3 py-1 text-sm font-semibold capitalize text-[#06392f]">
                         {project.status || 'open'}
                       </span>
                       <button
@@ -384,7 +384,7 @@ export default function AdminPanel() {
                         onClick={() => editingProjectId === project.id
                           ? (setEditingProjectId(null), setProjectForm(null))
                           : startEditingProject(project)}
-                        className="rounded-lg border border-[#1a2a3a] px-4 py-2 text-sm font-semibold text-[#1a2a3a] hover:bg-gray-50"
+                        className="rounded-lg border border-[#06392f] px-4 py-2 text-sm font-semibold text-[#06392f] hover:bg-gray-50"
                       >
                         {editingProjectId === project.id ? 'Cancel edit' : 'Edit project'}
                       </button>
@@ -400,11 +400,11 @@ export default function AdminPanel() {
                   </div>
 
                   {editingProjectId === project.id && projectForm && (
-                    <form onSubmit={handleSaveProject} className="mt-5 space-y-4 rounded-xl border border-[#d4a843]/40 bg-amber-50/40 p-4 sm:p-5">
-                      <h4 className="font-bold text-[#1a2a3a]">Edit project details</h4>
+                    <form onSubmit={handleSaveProject} className="mt-5 space-y-4 rounded-xl border border-[#06392f]/40 bg-amber-50/40 p-4 sm:p-5">
+                      <h4 className="font-bold text-[#06392f]">Edit project details</h4>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <div className="sm:col-span-2">
-                          <label htmlFor={`project-title-${project.id}`} className="mb-1 block text-sm font-semibold text-[#1a2a3a]">Title</label>
+                          <label htmlFor={`project-title-${project.id}`} className="mb-1 block text-sm font-semibold text-[#06392f]">Title</label>
                           <input
                             id={`project-title-${project.id}`}
                             name="title"
@@ -416,7 +416,7 @@ export default function AdminPanel() {
                           />
                         </div>
                         <div>
-                          <label htmlFor={`project-type-${project.id}`} className="mb-1 block text-sm font-semibold text-[#1a2a3a]">Project type</label>
+                          <label htmlFor={`project-type-${project.id}`} className="mb-1 block text-sm font-semibold text-[#06392f]">Project type</label>
                           <select
                             id={`project-type-${project.id}`}
                             name="project_type"
@@ -431,7 +431,7 @@ export default function AdminPanel() {
                           </select>
                         </div>
                         <div>
-                          <label htmlFor={`project-status-${project.id}`} className="mb-1 block text-sm font-semibold text-[#1a2a3a]">Status</label>
+                          <label htmlFor={`project-status-${project.id}`} className="mb-1 block text-sm font-semibold text-[#06392f]">Status</label>
                           <input
                             id={`project-status-${project.id}`}
                             name="status"
@@ -442,7 +442,7 @@ export default function AdminPanel() {
                           />
                         </div>
                         <div>
-                          <label htmlFor={`project-state-${project.id}`} className="mb-1 block text-sm font-semibold text-[#1a2a3a]">State</label>
+                          <label htmlFor={`project-state-${project.id}`} className="mb-1 block text-sm font-semibold text-[#06392f]">State</label>
                           <input
                             id={`project-state-${project.id}`}
                             name="state"
@@ -452,7 +452,7 @@ export default function AdminPanel() {
                           />
                         </div>
                         <div>
-                          <label htmlFor={`project-mandal-${project.id}`} className="mb-1 block text-sm font-semibold text-[#1a2a3a]">Town or city</label>
+                          <label htmlFor={`project-mandal-${project.id}`} className="mb-1 block text-sm font-semibold text-[#06392f]">Town or city</label>
                           <input
                             id={`project-mandal-${project.id}`}
                             name="mandal"
@@ -462,7 +462,7 @@ export default function AdminPanel() {
                           />
                         </div>
                         <div className="sm:col-span-2">
-                          <label htmlFor={`project-location-${project.id}`} className="mb-1 block text-sm font-semibold text-[#1a2a3a]">Location</label>
+                          <label htmlFor={`project-location-${project.id}`} className="mb-1 block text-sm font-semibold text-[#06392f]">Location</label>
                           <input
                             id={`project-location-${project.id}`}
                             name="location"
@@ -472,7 +472,7 @@ export default function AdminPanel() {
                           />
                         </div>
                         <div>
-                          <label htmlFor={`project-tier-${project.id}`} className="mb-1 block text-sm font-semibold text-[#1a2a3a]">Project tier</label>
+                          <label htmlFor={`project-tier-${project.id}`} className="mb-1 block text-sm font-semibold text-[#06392f]">Project tier</label>
                           <select
                             id={`project-tier-${project.id}`}
                             name="project_tier"
@@ -486,7 +486,7 @@ export default function AdminPanel() {
                           </select>
                         </div>
                         <div>
-                          <label htmlFor={`project-timeline-${project.id}`} className="mb-1 block text-sm font-semibold text-[#1a2a3a]">Timeline (days)</label>
+                          <label htmlFor={`project-timeline-${project.id}`} className="mb-1 block text-sm font-semibold text-[#06392f]">Timeline (days)</label>
                           <input
                             id={`project-timeline-${project.id}`}
                             name="timeline_days"
@@ -499,7 +499,7 @@ export default function AdminPanel() {
                           />
                         </div>
                         <div className="sm:col-span-2">
-                          <label htmlFor={`project-description-${project.id}`} className="mb-1 block text-sm font-semibold text-[#1a2a3a]">Description</label>
+                          <label htmlFor={`project-description-${project.id}`} className="mb-1 block text-sm font-semibold text-[#06392f]">Description</label>
                           <textarea
                             id={`project-description-${project.id}`}
                             name="description"
@@ -515,7 +515,7 @@ export default function AdminPanel() {
                         <button
                           type="submit"
                           disabled={projectSaving}
-                          className="rounded-lg bg-[#d4a843] px-5 py-3 font-bold text-white hover:bg-[#c49a3a] disabled:opacity-60"
+                          className="rounded-lg bg-[#06392f] px-5 py-3 font-bold text-white hover:bg-[#0b4f40] disabled:opacity-60"
                         >
                           {projectSaving ? 'Saving…' : 'Save changes'}
                         </button>
@@ -523,7 +523,7 @@ export default function AdminPanel() {
                           type="button"
                           onClick={() => { setEditingProjectId(null); setProjectForm(null) }}
                           disabled={projectSaving}
-                          className="rounded-lg border border-gray-300 px-5 py-3 font-semibold text-[#1a2a3a]"
+                          className="rounded-lg border border-gray-300 px-5 py-3 font-semibold text-[#06392f]"
                         >
                           Cancel
                         </button>
@@ -532,34 +532,34 @@ export default function AdminPanel() {
                   )}
 
                   <div className="mt-4 grid gap-3 text-sm text-gray-600 sm:grid-cols-2">
-                    <p><strong className="text-[#1a2a3a]">Client:</strong> {project.homeowner?.full_name || 'Not available'}</p>
-                    <p><strong className="text-[#1a2a3a]">Mobile:</strong> {project.homeowner?.phone || 'Not available'}</p>
-                    <p><strong className="text-[#1a2a3a]">Type:</strong> {formatProjectType(project.project_type)}</p>
-                    <p><strong className="text-[#1a2a3a]">Location:</strong> {project.location || 'Not specified'}</p>
-                    <p><strong className="text-[#1a2a3a]">Project tier:</strong> {tierLabel(project.project_tier)}</p>
-                    <p><strong className="text-[#1a2a3a]">Timeline:</strong> {project.timeline_days ? `${project.timeline_days} days` : 'Not specified'}</p>
-                    {scopeLabel(project.scope_type) && <p><strong className="text-[#1a2a3a]">Scope:</strong> {scopeLabel(project.scope_type)}</p>}
-                    {finishLabel(project.finish_level) && <p><strong className="text-[#1a2a3a]">Finish:</strong> {finishLabel(project.finish_level)}</p>}
+                    <p><strong className="text-[#06392f]">Client:</strong> {project.homeowner?.full_name || 'Not available'}</p>
+                    <p><strong className="text-[#06392f]">Mobile:</strong> {project.homeowner?.phone || 'Not available'}</p>
+                    <p><strong className="text-[#06392f]">Type:</strong> {formatProjectType(project.project_type)}</p>
+                    <p><strong className="text-[#06392f]">Location:</strong> {project.location || 'Not specified'}</p>
+                    <p><strong className="text-[#06392f]">Project tier:</strong> {tierLabel(project.project_tier)}</p>
+                    <p><strong className="text-[#06392f]">Timeline:</strong> {project.timeline_days ? `${project.timeline_days} days` : 'Not specified'}</p>
+                    {scopeLabel(project.scope_type) && <p><strong className="text-[#06392f]">Scope:</strong> {scopeLabel(project.scope_type)}</p>}
+                    {finishLabel(project.finish_level) && <p><strong className="text-[#06392f]">Finish:</strong> {finishLabel(project.finish_level)}</p>}
                   </div>
 
                   <p className="mt-4 whitespace-pre-wrap text-sm text-gray-700">{project.description || 'No project details provided.'}</p>
                   {project.room_dimensions && (
                     <p className="mt-4 whitespace-pre-wrap text-sm text-gray-700">
-                      <strong className="text-[#1a2a3a]">Site measurements:</strong> {project.room_dimensions}
+                      <strong className="text-[#06392f]">Site measurements:</strong> {project.room_dimensions}
                     </p>
                   )}
                   {project.floor_plan_url && (
                     <button
                       type="button"
                       onClick={() => openFloorPlan(project.id).catch((err) => alert(err.message))}
-                      className="mt-4 inline-block font-semibold text-[#1a2a3a] underline"
+                      className="mt-4 inline-block font-semibold text-[#06392f] underline"
                     >
                       View floor plan
                     </button>
                   )}
 
                   <div className="mt-5 border-t pt-4">
-                    <h4 className="font-bold text-[#1a2a3a]">Bids ({project.bids.length})</h4>
+                    <h4 className="font-bold text-[#06392f]">Bids ({project.bids.length})</h4>
                     {project.bids.length === 0 ? (
                       <p className="mt-2 text-sm text-gray-600">No bids received.</p>
                     ) : (
@@ -567,16 +567,16 @@ export default function AdminPanel() {
                         {project.bids.map((bid) => (
                           <div key={bid.id} className="rounded-lg bg-gray-50 p-4 text-sm text-gray-600">
                             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                              <p className="font-semibold text-[#1a2a3a]">{bid.designer?.full_name || 'Designer'}</p>
+                              <p className="font-semibold text-[#06392f]">{bid.designer?.full_name || 'Designer'}</p>
                               <p className="capitalize">{bid.status || 'pending'}</p>
                             </div>
                             <div className="mt-2 grid gap-1 sm:grid-cols-2">
-                              <p><strong className="text-[#1a2a3a]">Mobile:</strong> {bid.designer?.phone || 'Not available'}</p>
-                              <p><strong className="text-[#1a2a3a]">Amount:</strong> ₹{bid.bid_amount ?? 'Not specified'}</p>
-                              <p><strong className="text-[#1a2a3a]">Timeline:</strong> {bid.timeline_days ? `${bid.timeline_days} days` : 'Not specified'}</p>
-                              <p><strong className="text-[#1a2a3a]">Submitted:</strong> {formatDate(bid.created_at)}</p>
+                              <p><strong className="text-[#06392f]">Mobile:</strong> {bid.designer?.phone || 'Not available'}</p>
+                              <p><strong className="text-[#06392f]">Amount:</strong> ₹{bid.bid_amount ?? 'Not specified'}</p>
+                              <p><strong className="text-[#06392f]">Timeline:</strong> {bid.timeline_days ? `${bid.timeline_days} days` : 'Not specified'}</p>
+                              <p><strong className="text-[#06392f]">Submitted:</strong> {formatDate(bid.created_at)}</p>
                             </div>
-                            <p className="mt-2"><strong className="text-[#1a2a3a]">Message:</strong> {bid.message || 'No message provided'}</p>
+                            <p className="mt-2"><strong className="text-[#06392f]">Message:</strong> {bid.message || 'No message provided'}</p>
                           </div>
                         ))}
                       </div>
@@ -589,7 +589,7 @@ export default function AdminPanel() {
 
           <button
             onClick={() => router.push('/dashboard')}
-            className="mt-4 text-[#1a2a3a] hover:underline"
+            className="mt-4 text-[#06392f] hover:underline"
           >
             ← Back to dashboard
           </button>

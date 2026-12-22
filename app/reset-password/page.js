@@ -107,40 +107,40 @@ export default function ResetPasswordPage() {
 
   if (checkingSession) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f5f5f7] p-4">
+      <div className="min-h-screen flex items-center justify-center bg-[#e6efea] p-4">
         <div className="text-[#1d1d1f] text-xl">Checking your reset link…</div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f5f5f7] p-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#e6efea] p-4">
       <div className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md">
         <div className="text-center mb-6">
-          <h1 className="text-4xl font-bold text-[#d4a843]">HexBridge</h1>
+          <h1 className="text-4xl font-bold text-[#238763]">HexBridge</h1>
           <p className="text-gray-600 text-sm">Connecting homes &amp; designers</p>
         </div>
 
         {success ? (
           <div className="text-center">
-            <h2 className="text-xl font-semibold text-[#1a2a3a]">Password updated</h2>
+            <h2 className="text-xl font-semibold text-[#06392f]">Password updated</h2>
             <p className="text-gray-600 mt-2">Your password has been changed. You can now sign in with your new password.</p>
             <button
               type="button"
               onClick={() => router.push('/login')}
-              className="mt-5 w-full bg-[#d4a843] text-white py-3 rounded-lg font-bold hover:bg-[#c49a3a] transition"
+              className="mt-5 w-full bg-[#06392f] text-white py-3 rounded-lg font-bold hover:bg-[#0b4f40] transition"
             >
               Go to sign in
             </button>
           </div>
         ) : !hasSession ? (
           <div className="text-center">
-            <h2 className="text-xl font-semibold text-[#1a2a3a]">Invalid or expired link</h2>
+            <h2 className="text-xl font-semibold text-[#06392f]">Invalid or expired link</h2>
             <p className="text-gray-600 mt-2">Please request a new password reset link to continue.</p>
             <button
               type="button"
               onClick={() => router.push('/login')}
-              className="mt-5 w-full bg-[#d4a843] text-white py-3 rounded-lg font-bold hover:bg-[#c49a3a] transition"
+              className="mt-5 w-full bg-[#06392f] text-white py-3 rounded-lg font-bold hover:bg-[#0b4f40] transition"
             >
               Back to sign in
             </button>
@@ -156,14 +156,14 @@ export default function ResetPasswordPage() {
                   placeholder="New password (at least 6 characters)"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  className="w-full bg-white text-gray-900 placeholder:text-gray-500 p-3 pr-16 border border-gray-400 rounded-lg shadow-sm focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/40 outline-none"
+                  className="w-full bg-white text-gray-900 placeholder:text-gray-500 p-3 pr-16 border border-gray-400 rounded-lg shadow-sm focus:border-[#06392f] focus:ring-2 focus:ring-[#06392f]/40 outline-none"
                   minLength="6"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((visible) => !visible)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#0071e3] hover:underline"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#06392f] hover:underline"
                 >
                   {showPassword ? 'Hide' : 'Show'}
                 </button>
@@ -174,14 +174,14 @@ export default function ResetPasswordPage() {
                   placeholder="Confirm new password"
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
-                  className="w-full bg-white text-gray-900 placeholder:text-gray-500 p-3 pr-16 border border-gray-400 rounded-lg shadow-sm focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/40 outline-none"
+                  className="w-full bg-white text-gray-900 placeholder:text-gray-500 p-3 pr-16 border border-gray-400 rounded-lg shadow-sm focus:border-[#06392f] focus:ring-2 focus:ring-[#06392f]/40 outline-none"
                   minLength="6"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((visible) => !visible)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#0071e3] hover:underline"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#06392f] hover:underline"
                 >
                   {showConfirmPassword ? 'Hide' : 'Show'}
                 </button>
@@ -189,7 +189,7 @@ export default function ResetPasswordPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full bg-[#d4a843] text-white py-3 rounded-lg font-bold hover:bg-[#c49a3a] transition disabled:opacity-50"
+                className="w-full bg-[#06392f] text-white py-3 rounded-lg font-bold hover:bg-[#0b4f40] transition disabled:opacity-50"
               >
                 {saving ? 'Updating…' : 'Update password'}
               </button>

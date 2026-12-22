@@ -20,19 +20,19 @@ export default function PricingPage() {
       <Section title="Founding Designer pricing — first 3 months" tone="white">
         <p className="max-w-3xl leading-relaxed text-slate-600">
           Designers who join during the first 3 months keep this launch pricing for 6 months. New designers also
-          receive <strong className="text-[#1a2a3a]">2 free credits</strong> once their profile is complete and
+          receive <strong className="text-[#06392f]">2 free credits</strong> once their profile is complete and
           verified.
         </p>
         <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {BID_PACKAGES.map((pack) => (
             <article key={pack.name} className="rounded-2xl border border-slate-200 p-6">
-              <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#8c6a22]">Launch price</p>
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#0b5c4a]">Launch price</p>
               <h2 className="mt-2 text-lg font-bold">{pack.name}</h2>
               <p className="mt-4 text-4xl font-semibold">{formatRupees(pack.launchPrice)}</p>
               <p className="mt-1 text-slate-600">
                 Regular price <s>{formatRupees(pack.regularPrice)}</s>
               </p>
-              <p className="mt-3 font-semibold text-[#1a2a3a]">{pack.credits} Bid Credits</p>
+              <p className="mt-3 font-semibold text-[#06392f]">{pack.credits} Bid Credits</p>
               <p className="mt-1 text-sm text-slate-600">
                 About {formatRupees(Math.round(pack.launchPrice / pack.credits))} per credit at launch
               </p>
@@ -44,7 +44,7 @@ export default function PricingPage() {
           <h2 className="text-2xl font-semibold">What one bid costs</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {BID_TIERS.map((tier) => (
-              <article key={tier.name} className="rounded-2xl bg-[#f8f7f3] p-5">
+              <article key={tier.name} className="rounded-2xl bg-[#e6efea] p-5">
                 <h3 className="font-bold">{tier.name}</h3>
                 <p className="mt-2 text-2xl font-semibold">
                   {tier.credits} {tier.credits === 1 ? 'credit' : 'credits'}
@@ -69,7 +69,7 @@ export default function PricingPage() {
           </p>
           <Link
             href="/login?mode=signup&role=designer"
-            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#1a2a3a] px-6 py-3 font-bold text-white transition hover:bg-[#243447]"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#06392f] px-6 py-3 font-bold text-white transition hover:bg-[#0b4f40]"
           >
             Join as a designer
           </Link>
@@ -82,7 +82,7 @@ export default function PricingPage() {
         </p>
         <Link
           href="/login?mode=signup&role=homeowner"
-          className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#d4a843] px-6 py-3 font-bold text-[#1a2a3a] transition hover:bg-[#e1b951]"
+          className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#06392f] px-6 py-3 font-bold text-white transition hover:bg-[#0b4f40]"
         >
           Post a project — free
         </Link>

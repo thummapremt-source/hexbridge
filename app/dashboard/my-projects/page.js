@@ -96,7 +96,7 @@ export default function MyProjectsPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="text-[#1a2a3a] text-xl font-semibold">Loading...</div>
+        <div className="text-[#06392f] text-xl font-semibold">Loading...</div>
       </div>
     )
   }
@@ -109,7 +109,7 @@ export default function MyProjectsPage() {
         <main className="flex-1 p-6 md:p-8 lg:ml-64">
           <div className="max-w-4xl mx-auto">
             <div className="bg-white rounded-2xl shadow-xl p-8 text-center">
-              <h1 className="text-2xl font-bold text-[#1a2a3a]">Access Denied</h1>
+              <h1 className="text-2xl font-bold text-[#06392f]">Access Denied</h1>
             </div>
           </div>
         </main>
@@ -125,13 +125,13 @@ export default function MyProjectsPage() {
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
             <div>
-              <p className="text-sm uppercase tracking-[0.22em] text-[#d4a843] font-semibold">HexBridge</p>
-              <h1 className="text-3xl font-bold text-[#1a2a3a] mt-1">My Projects</h1>
+              <p className="text-sm uppercase tracking-[0.22em] text-[#238763] font-semibold">HexBridge</p>
+              <h1 className="text-3xl font-bold text-[#06392f] mt-1">My Projects</h1>
             </div>
 
             <Link
               href="/dashboard/post-project"
-              className="inline-flex items-center justify-center rounded-xl bg-[#d4a843] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#d4a843]/20 transition hover:opacity-95"
+              className="inline-flex items-center justify-center rounded-xl bg-[#06392f] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#06392f]/20 transition hover:opacity-95"
             >
               Post New Project
             </Link>
@@ -143,7 +143,7 @@ export default function MyProjectsPage() {
 
           {!error && projects.length === 0 && (
             <div className="bg-white rounded-2xl shadow-xl p-6 text-center">
-              <p className="text-[#1a2a3a]">You haven&apos;t posted any projects yet.</p>
+              <p className="text-[#06392f]">You haven&apos;t posted any projects yet.</p>
             </div>
           )}
 
@@ -151,11 +151,11 @@ export default function MyProjectsPage() {
             {projects.map((project) => (
               <div key={project.id} className="bg-white rounded-2xl shadow-xl p-6">
                 <div className="flex items-start justify-between gap-3 mb-4">
-                  <h2 className="text-xl font-bold text-[#1a2a3a] leading-tight">{project.title}</h2>
+                  <h2 className="text-xl font-bold text-[#06392f] leading-tight">{project.title}</h2>
                   <span
                     className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${
                       project.status === 'open'
-                        ? 'bg-[#d4a843]/15 text-[#8a6a20]'
+                        ? 'bg-[#e6efea] text-[#0b5c4a]'
                         : project.status === 'in_progress'
                           ? 'bg-blue-100 text-blue-700'
                           : project.status === 'completed'
@@ -175,7 +175,7 @@ export default function MyProjectsPage() {
                     : project.description || 'No description provided.'}
                 </p>
 
-                <div className="space-y-2 text-sm text-[#1a2a3a]">
+                <div className="space-y-2 text-sm text-[#06392f]">
                   <div className="flex justify-between gap-4">
                     <span className="text-gray-500">Type</span>
                     <span className="font-medium">{formatProjectType(project.project_type)}</span>
@@ -201,14 +201,14 @@ export default function MyProjectsPage() {
                 <div className="mt-6">
                   <Link
                     href={`/dashboard/project-bids/${project.id}`}
-                    className="inline-flex w-full items-center justify-center rounded-xl bg-[#1a2a3a] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#243447]"
+                    className="inline-flex w-full items-center justify-center rounded-xl bg-[#06392f] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0b4f40]"
                   >
                     View Bids
                   </Link>
                   {['assigned', 'in_progress', 'completed'].includes(project.status) && (
                     <Link
                       href={`/dashboard/messages/${project.id}`}
-                      className="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-[#d4a843] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#c49a3a]"
+                      className="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-[#06392f] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0b4f40]"
                     >
                       Message designer
                     </Link>

@@ -166,7 +166,7 @@ function PlaceBidContent() {
 
   if (loading) {
     return <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-      <div className="text-[#1a2a3a] text-xl font-semibold">Loading project...</div>
+      <div className="text-[#06392f] text-xl font-semibold">Loading project...</div>
     </div>
   }
 
@@ -182,7 +182,7 @@ function PlaceBidContent() {
       <div className="flex-1 p-6 lg:ml-64">
       <div className="max-w-2xl mx-auto">
         <div className="bg-white rounded-2xl shadow-xl p-8 mb-6">
-          <h1 className="text-2xl font-bold text-[#1a2a3a]">Place a Bid</h1>
+          <h1 className="text-2xl font-bold text-[#06392f]">Place a Bid</h1>
           <div className="mt-4 p-4 bg-gray-50 rounded-lg">
             <h2 className="font-bold">{project.title}</h2>
             <p className="text-gray-600 text-sm whitespace-pre-wrap">{project.description}</p>
@@ -197,7 +197,7 @@ function PlaceBidContent() {
               {project.floor_plan_url && (
                 <p>
                   <span className="font-semibold">Floor plan:</span>{' '}
-                  <button type="button" onClick={() => openFloorPlan(project.id).catch((err) => alert(err.message))} className="font-semibold text-[#8c6a22] underline">
+                  <button type="button" onClick={() => openFloorPlan(project.id).catch((err) => alert(err.message))} className="font-semibold text-[#0b5c4a] underline">
                     View floor plan
                   </button>
                 </p>
@@ -207,7 +207,7 @@ function PlaceBidContent() {
                   <span className="font-semibold">Site measurements:</span> {project.room_dimensions}
                 </p>
               )}
-              <p className="text-[#d4a843] font-bold">
+              <p className="text-[#238763] font-bold">
                 Bid cost: {creditCost} credit{creditCost === 1 ? '' : 's'} · Your balance: {bidCredits} credits
               </p>
             </div>
@@ -253,7 +253,7 @@ function PlaceBidContent() {
               />
             </div>
 
-            <div className="bg-[#fef9e7] p-4 rounded-lg border border-[#d4a843]">
+            <div className="bg-[#e6efea] p-4 rounded-lg border border-[#06392f]">
               {bidCostSummary({ cost: creditCost, balance: bidCredits, existingBids }).map((line) => (
                 <p key={line} className="text-sm text-gray-700 font-semibold">{line}</p>
               ))}
@@ -272,7 +272,7 @@ function PlaceBidContent() {
               </label>
               <p className="mt-3 text-sm text-gray-600">
                 Does this tier look wrong for the scope and finish?{' '}
-                <button type="button" onClick={handleReportTier} disabled={reportState === 'sending' || reportState === 'sent'} className="font-semibold text-[#8c6a22] underline disabled:opacity-60">
+                <button type="button" onClick={handleReportTier} disabled={reportState === 'sending' || reportState === 'sent'} className="font-semibold text-[#0b5c4a] underline disabled:opacity-60">
                   {reportState === 'sent' ? 'Tier report sent' : 'Report tier mismatch'}
                 </button>
                 {reportState === 'fallback' && (
@@ -294,7 +294,7 @@ function PlaceBidContent() {
             <button
               type="submit"
               disabled={submitting || !hasEnoughCredits || !confirmed}
-              className="w-full bg-[#d4a843] text-white py-3 rounded-lg font-bold hover:bg-[#c49a3a] transition disabled:opacity-50"
+              className="w-full bg-[#06392f] text-white py-3 rounded-lg font-bold hover:bg-[#0b4f40] transition disabled:opacity-50"
             >
               {submitting
                 ? 'Processing...'
