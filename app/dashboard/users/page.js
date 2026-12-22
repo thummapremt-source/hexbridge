@@ -109,7 +109,7 @@ export default function UsersPage() {
   if (accessDenied) {
     return (
       <div className="min-h-screen bg-gray-100 p-6 flex items-center justify-center">
-        <div className="bg-white rounded-2xl shadow-xl p-8 text-center max-w-lg">
+        <div className="bg-[#e6efea] rounded-2xl shadow-xl p-8 text-center max-w-lg">
           <h1 className="text-2xl font-bold text-[#06392f]">Access denied</h1>
           <p className="text-gray-600 mt-2">Only admins can view this page.</p>
           <button
@@ -134,7 +134,7 @@ export default function UsersPage() {
 
       <main className="flex-1 p-6 lg:ml-64 lg:p-8">
         <div className="max-w-6xl mx-auto">
-          <div className="bg-white rounded-2xl shadow-xl p-6 mb-6">
+          <div className="bg-[#e6efea] rounded-2xl shadow-xl p-6 mb-6">
             <h1 className="text-3xl font-bold text-[#06392f]">Users</h1>
             <p className="text-gray-600 mt-2">Manage all registered HexBridge users.</p>
           </div>
@@ -142,7 +142,7 @@ export default function UsersPage() {
           {notice && <div className="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{notice}</div>}
           {error && <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
-          <div className="bg-white rounded-2xl shadow-xl p-6 mb-6">
+          <div className="bg-[#e6efea] rounded-2xl shadow-xl p-6 mb-6">
             <h2 className="text-2xl font-bold text-[#06392f]">Designer verification</h2>
             <p className="text-gray-600 mt-1">Review each designer’s profile and portfolio. No ID documents are required at launch.</p>
             <div className="mt-5 space-y-4">
@@ -179,11 +179,11 @@ export default function UsersPage() {
           </div>
 
           {users.length === 0 ? (
-            <div className="bg-white rounded-2xl shadow-xl p-6 text-center text-gray-600">
+            <div className="bg-[#e6efea] rounded-2xl shadow-xl p-6 text-center text-gray-600">
               No users found.
             </div>
           ) : (
-            <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div className="bg-[#e6efea] rounded-2xl shadow-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">

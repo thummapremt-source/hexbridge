@@ -108,7 +108,7 @@ export default function MyProjectsPage() {
 
         <main className="flex-1 p-6 md:p-8 lg:ml-64">
           <div className="max-w-4xl mx-auto">
-            <div className="bg-white rounded-2xl shadow-xl p-8 text-center">
+            <div className="bg-[#e6efea] rounded-2xl shadow-xl p-8 text-center">
               <h1 className="text-2xl font-bold text-[#06392f]">Access Denied</h1>
             </div>
           </div>
@@ -138,18 +138,18 @@ export default function MyProjectsPage() {
           </div>
 
           {error && (
-            <div className="bg-white rounded-2xl shadow-xl p-6 text-red-500 mb-6">{error}</div>
+            <div className="bg-[#e6efea] rounded-2xl shadow-xl p-6 text-red-500 mb-6">{error}</div>
           )}
 
           {!error && projects.length === 0 && (
-            <div className="bg-white rounded-2xl shadow-xl p-6 text-center">
+            <div className="bg-[#e6efea] rounded-2xl shadow-xl p-6 text-center">
               <p className="text-[#06392f]">You haven&apos;t posted any projects yet.</p>
             </div>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {projects.map((project) => (
-              <div key={project.id} className="bg-white rounded-2xl shadow-xl p-6">
+              <div key={project.id} className="bg-[#e6efea] rounded-2xl shadow-xl p-6">
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <h2 className="text-xl font-bold text-[#06392f] leading-tight">{project.title}</h2>
                   <span

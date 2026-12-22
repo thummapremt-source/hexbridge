@@ -280,7 +280,7 @@ export default function BuyBidsPage() {
   if (!designer) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center p-6">
-        <div className="bg-white rounded-2xl shadow-xl p-8 text-center max-w-lg">
+        <div className="bg-[#e6efea] rounded-2xl shadow-xl p-8 text-center max-w-lg">
           <h1 className="text-2xl font-bold text-[#06392f]">Designer access only</h1>
           <p className="mt-2 text-gray-600">Bid Credit packs are available to designer accounts only.</p>
           <button onClick={() => router.push('/dashboard')} className="mt-5 rounded-lg bg-[#06392f] px-6 py-3 font-bold text-white hover:bg-[#0b4f40]">Go to dashboard</button>
@@ -314,7 +314,7 @@ export default function BuyBidsPage() {
         {message && <div className="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{message}</div>}
         {error && <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
-        <div className="mb-6 rounded-2xl bg-white p-5 shadow ring-1 ring-gray-200">
+        <div className="mb-6 rounded-2xl bg-[#e6efea] p-5 shadow ring-1 ring-gray-200">
           <h2 className="font-bold text-[#06392f]">Paid, but no credits received?</h2>
           <p className="mt-1 text-sm text-gray-600">Enter your Razorpay payment ID. We will verify it with Razorpay before adding the credits.</p>
           <div className="mt-3 flex flex-col gap-3 sm:flex-row">
@@ -327,7 +327,7 @@ export default function BuyBidsPage() {
           {CREDIT_PACKAGES.map((pack) => {
             const quote = packageQuote(pack.id, { profileCreatedAt })
             return (
-              <article key={pack.id} className="flex flex-col rounded-2xl bg-white p-6 shadow-xl ring-1 ring-gray-200">
+              <article key={pack.id} className="flex flex-col rounded-2xl bg-[#e6efea] p-6 shadow-xl ring-1 ring-gray-200">
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0b5c4a]">
                   {quote.isLaunchPrice ? 'Launch price' : 'Regular price'}
                 </p>
@@ -359,7 +359,7 @@ export default function BuyBidsPage() {
           })}
         </div>
 
-        <section className="mt-8 rounded-2xl bg-white p-6 shadow-xl ring-1 ring-gray-200">
+        <section className="mt-8 rounded-2xl bg-[#e6efea] p-6 shadow-xl ring-1 ring-gray-200">
           <h2 className="text-xl font-bold text-[#06392f]">What one bid costs</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {BID_TIER_COSTS.map((tier) => (

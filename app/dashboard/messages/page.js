@@ -105,11 +105,11 @@ export default function MessagesPage() {
         <div className="mx-auto max-w-4xl">
           <h1 className="mb-6 text-3xl font-bold text-[#06392f]">Messages</h1>
 
-          {error && <div className="rounded-2xl bg-white p-6 text-red-500 shadow-xl">{error}</div>}
-          {notice && <div className="mb-5 rounded-2xl bg-white p-4 text-sm text-red-600 shadow">{notice}</div>}
+          {error && <div className="rounded-2xl bg-[#e6efea] p-6 text-red-500 shadow-xl">{error}</div>}
+          {notice && <div className="mb-5 rounded-2xl bg-[#e6efea] p-4 text-sm text-red-600 shadow">{notice}</div>}
 
           {!error && conversations.length === 0 && (
-            <div className="rounded-2xl bg-white p-6 text-center text-gray-600 shadow-xl">
+            <div className="rounded-2xl bg-[#e6efea] p-6 text-center text-gray-600 shadow-xl">
               No conversations yet. Messages are available after a bid is accepted.
             </div>
           )}
@@ -120,7 +120,7 @@ export default function MessagesPage() {
                 key={conversation.projectId}
                 type="button"
                 onClick={() => router.push(`/dashboard/messages/${conversation.projectId}`)}
-                className="w-full rounded-2xl bg-white p-4 text-left shadow-xl transition hover:shadow-2xl sm:p-6"
+                className="w-full rounded-2xl bg-[#e6efea] p-4 text-left shadow-xl transition hover:shadow-2xl sm:p-6"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">

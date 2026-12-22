@@ -204,7 +204,7 @@ export default function ProjectBidsPage() {
   if (accessDenied) {
     return (
       <div className="min-h-screen bg-gray-100 p-6 flex items-center justify-center">
-        <div className="bg-white rounded-2xl shadow-xl p-8 text-center max-w-lg">
+        <div className="bg-[#e6efea] rounded-2xl shadow-xl p-8 text-center max-w-lg">
           <h1 className="text-2xl font-bold text-[#06392f]">Access denied</h1>
           <p className="text-gray-600 mt-2">Only the homeowner who posted this project can view its bids.</p>
           <button
@@ -237,10 +237,10 @@ export default function ProjectBidsPage() {
         </button>
 
         {error ? (
-          <div className="bg-white rounded-2xl shadow-xl p-6 text-red-500">{error}</div>
+          <div className="bg-[#e6efea] rounded-2xl shadow-xl p-6 text-red-500">{error}</div>
         ) : (
           <>
-            <div className="bg-white rounded-2xl shadow-xl p-6 mb-6">
+            <div className="bg-[#e6efea] rounded-2xl shadow-xl p-6 mb-6">
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                 <div>
                   <h1 className="text-3xl font-bold text-[#06392f]">{project.title}</h1>
@@ -259,11 +259,11 @@ export default function ProjectBidsPage() {
 
             <h2 className="text-2xl font-bold text-[#06392f] mb-4">Bids ({bids.length})</h2>
             {bids.length === 0 ? (
-              <div className="bg-white rounded-2xl shadow-xl p-6 text-gray-600">No bids have been received yet.</div>
+              <div className="bg-[#e6efea] rounded-2xl shadow-xl p-6 text-gray-600">No bids have been received yet.</div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {bids.map((bid) => (
-                  <div key={bid.id} className="bg-white rounded-2xl shadow-xl p-6">
+                  <div key={bid.id} className="bg-[#e6efea] rounded-2xl shadow-xl p-6">
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <h3 className="text-xl font-bold text-[#06392f]">
