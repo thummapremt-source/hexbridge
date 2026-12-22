@@ -4,6 +4,7 @@
   --background: #ffffff;
   --tiber: #06392f;
   --mint-tint: #e6efea;
+  --gold: #c9a86a;
   --foreground: #06392f;
 }
 
@@ -74,6 +75,7 @@ video {
 
   [class~="hover:bg-[#0b4f40]"]:hover {
     background-color: #0b4f40 !important;
+    box-shadow: inset 0 -3px 0 #c9a86a;
   }
 
   [class~="border-[#06392f]"] {

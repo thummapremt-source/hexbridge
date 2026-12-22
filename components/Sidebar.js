@@ -137,7 +137,7 @@ export default function Sidebar({ initialRole = null }) {
           type="button"
           onClick={handleBack}
           aria-label="Go back to the previous page"
-          className="fixed right-4 top-[max(1rem,env(safe-area-inset-top))] z-20 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#a9d3c0]/60 bg-[#06392f] px-4 text-sm font-semibold text-[#a9d3c0] shadow-lg transition hover:bg-[#0b4f40] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a9d3c0] sm:right-6"
+          className="fixed right-4 top-[max(1rem,env(safe-area-inset-top))] z-20 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#c9a86a]/70 bg-[#06392f] px-4 text-sm font-semibold text-[#c9a86a] shadow-lg transition hover:bg-[#0b4f40] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a86a] sm:right-6"
         >
           <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0 7-7m-7 7h18" />
@@ -177,8 +177,8 @@ export default function Sidebar({ initialRole = null }) {
         } lg:translate-x-0`}
       >
         <div className="flex flex-col h-full">
-          <div className="text-center py-6 border-b border-gray-700">
-            <h1 className="text-2xl font-bold text-[#a9d3c0]">HexBridge</h1>
+          <div className="text-center py-6 border-b border-[#c9a86a]/40">
+            <h1 className="text-2xl font-bold text-white">HexBridge</h1>
             <p className="text-xs text-gray-400">Connecting homes &amp; designers</p>
           </div>
 
@@ -199,7 +199,7 @@ export default function Sidebar({ initialRole = null }) {
             ))}
           </nav>
 
-          <div className="border-t border-gray-700 pt-4">
+          <div className="border-t border-[#c9a86a]/40 pt-4">
             <button
               onClick={handleLogout}
               className="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-700 transition text-red-400 hover:text-red-300"

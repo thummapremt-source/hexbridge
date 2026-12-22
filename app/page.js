@@ -30,7 +30,7 @@ export default function Home() {
     <PublicShell>
       <section className="bg-[#06392f] px-4 py-16 text-white sm:px-8 sm:py-24">
         <div className="mx-auto max-w-6xl">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#a9d3c0]">
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#c9a86a]">
             Across India
           </p>
           <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
@@ -43,7 +43,7 @@ export default function Home() {
           <CtaButtons className="mt-9" />
           <p className="mt-5 text-sm text-slate-300">
             Already have an account?{' '}
-            <Link href="/login" className="font-bold text-[#a9d3c0] underline underline-offset-4">
+            <Link href="/login" className="font-bold text-[#c9a86a] underline underline-offset-4">
               Sign in
             </Link>
           </p>
@@ -52,7 +52,7 @@ export default function Home() {
 
       <Section title="Built for both sides of the project" tone="white">
         <div className="grid gap-5 md:grid-cols-2">
-          <article className="rounded-2xl border border-slate-200 bg-[#e6efea] p-6 sm:p-8">
+          <article className="rounded-2xl border border-slate-200 border-t-4 border-t-[#c9a86a] bg-[#e6efea] p-6 sm:p-8">
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#0b5c4a]">For homeowners</p>
             <h3 className="mt-3 text-2xl font-semibold">Post free. Compare bids. Choose.</h3>
             <p className="mt-3 leading-relaxed text-slate-600">
@@ -63,7 +63,7 @@ export default function Home() {
               How it works for homeowners
             </Link>
           </article>
-          <article className="rounded-2xl border border-slate-200 bg-[#e6efea] p-6 sm:p-8">
+          <article className="rounded-2xl border border-slate-200 border-t-4 border-t-[#c9a86a] bg-[#e6efea] p-6 sm:p-8">
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#0b5c4a]">For designers</p>
             <h3 className="mt-3 text-2xl font-semibold">Pay per bid, not per month.</h3>
             <p className="mt-3 leading-relaxed text-slate-600">
@@ -80,7 +80,7 @@ export default function Home() {
       <Section title="Three steps from brief to project">
         <div className="grid gap-5 md:grid-cols-3">
           {STEPS.map((step) => (
-            <article key={step.title} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-7">
+            <article key={step.title} className="rounded-2xl border-t-4 border-t-[#c9a86a] bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-7">
               <h3 className="text-xl font-semibold">{step.title}</h3>
               <p className="mt-3 leading-relaxed text-slate-600">{step.body}</p>
             </article>
@@ -100,7 +100,7 @@ export default function Home() {
         </p>
         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {BID_PACKAGES.map((pack) => (
-            <article key={pack.name} className="rounded-2xl border border-slate-200 p-5">
+            <article key={pack.name} className="rounded-2xl border border-slate-200 border-t-4 border-t-[#c9a86a] p-5">
               <h3 className="font-bold">{pack.name}</h3>
               <p className="mt-3 text-3xl font-semibold">{formatRupees(pack.launchPrice)}</p>
               <p className="mt-1 text-sm text-slate-600">
