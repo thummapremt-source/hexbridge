@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import Logo from '../../components/Logo'
 import { AUTH_UNAVAILABLE, PROFILE_SETUP_FAILED, authErrorMessage } from '../../lib/authMessages'
 
 function LoginForm() {
@@ -161,7 +162,7 @@ function LoginForm() {
           <Link href="/" className="text-sm font-semibold uppercase tracking-[0.2em] text-[#238763]">
             Connecting homes &amp; designers
           </Link>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[#06392f] sm:text-5xl">HexBridge</h1>
+          <h1 className="mt-3 flex items-center gap-3 text-4xl font-semibold tracking-tight text-[#06392f] sm:text-5xl"><Logo className="h-12 w-12 shrink-0" />HexBridge</h1>
           <p className="mt-4 text-lg text-[#86868b]">
             {forgotPassword
               ? 'Reset your password.'

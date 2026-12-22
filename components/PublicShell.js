@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Logo from './Logo'
 
 const NAV = [
   ['How it works', '/how-it-works'],
@@ -63,10 +64,13 @@ export default function PublicShell({ children }) {
     <div className="min-h-screen bg-white text-[#06392f]">
       <header className="sticky top-0 z-40 border-b-2 border-[#c9a86a]/60 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-8">
-          <Link href="/" className="mr-auto leading-tight" aria-label="HexBridge home">
-            <span className="block text-xl font-bold tracking-tight">HexBridge</span>
-            <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0b5c4a]">
-              Connecting homes &amp; designers
+          <Link href="/" className="mr-auto flex items-center gap-2.5 leading-tight" aria-label="HexBridge home">
+            <Logo className="h-10 w-10 shrink-0" />
+            <span>
+              <span className="block text-xl font-bold tracking-tight">HexBridge</span>
+              <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0b5c4a]">
+                Connecting homes &amp; designers
+              </span>
             </span>
           </Link>
           <nav aria-label="Public" className="order-3 flex w-full flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-slate-600 lg:order-2 lg:w-auto">
@@ -90,7 +94,10 @@ export default function PublicShell({ children }) {
       <footer className="bg-[#06392f] px-4 py-12 text-slate-200 sm:px-8">
         <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
-            <p className="text-xl font-bold text-white">HexBridge</p>
+            <p className="flex items-center gap-2.5 text-xl font-bold text-white">
+              <Logo tone="light" className="h-9 w-9 shrink-0" />
+              HexBridge
+            </p>
             <p className="mt-3 max-w-md leading-relaxed">
               The pay-per-bid interior design marketplace for homeowners and designers across India.
               Homeowners post free. Designers pay only when they bid.

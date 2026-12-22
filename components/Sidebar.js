@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import Logo from './Logo'
 import { usePathname, useRouter } from 'next/navigation'
 import { supabase } from '../lib/supabaseClient'
 
@@ -178,6 +179,7 @@ export default function Sidebar({ initialRole = null }) {
       >
         <div className="flex flex-col h-full">
           <div className="text-center py-6 border-b border-[#c9a86a]/40">
+            <Logo tone="light" className="mx-auto mb-2 h-11 w-11" />
             <h1 className="text-2xl font-bold text-white">HexBridge</h1>
             <p className="text-xs text-gray-400">Connecting homes &amp; designers</p>
           </div>
