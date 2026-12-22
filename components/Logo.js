@@ -12,9 +12,9 @@ export default function Logo({ tone = 'dark', className = 'h-9 w-9' }) {
       aria-label="HexBridge logo"
       className={className}
     >
-      <path fill={pier} d="M30 35h32v57h12l22 38c-17 9-32 24-32 45v30H30Z" />
-      <path fill={pier} d="M210 35h-32v57h-12l-22 38c17 9 32 24 32 45v30h34Z" />
-      <path fill="#c9a86a" d="M92 74h56l-14 58h-28Z" />
+      <path fill={pier} d="M24 24h38v64h24l10 41c-18 7-34 26-34 49v38H24Z" />
+      <path fill={pier} d="M216 24h-38v64h-24l-10 41c18 7 34 26 34 49v38h38Z" />
+      <path fill="#c9a86a" d="M93 70h54l-14 61h-26Z" />
     </svg>
   )
 }
