@@ -72,7 +72,7 @@ export default function Dashboard() {
   if (!profile) {
     return (
       <div className="min-h-screen bg-gray-100 p-6 flex items-center justify-center">
-        <div className="bg-white rounded-2xl shadow-xl p-8 max-w-lg text-center">
+        <div className="bg-[#e6efea] rounded-2xl shadow-xl p-8 max-w-lg text-center">
           <h2 className="text-2xl font-bold text-[#06392f]">Profile setup needed</h2>
           <p className="mt-3 text-gray-600">{error || 'We could not find a profile for this account.'}</p>
           <button
@@ -97,7 +97,7 @@ export default function Dashboard() {
 
       <main className="flex-1 p-6 lg:ml-64">
         <div className="max-w-4xl mx-auto">
-          <div className="bg-white rounded-2xl shadow-xl p-8">
+          <div className="bg-[#e6efea] rounded-2xl shadow-xl p-8">
             <h1 className="text-3xl font-bold text-[#06392f]">
               Welcome, {profile.full_name}!
             </h1>

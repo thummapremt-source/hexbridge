@@ -207,7 +207,7 @@ export default function PostProjectPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#04261f] flex items-center justify-center">
+      <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-[#238763] text-xl font-semibold">Checking your account…</div>
       </div>
     )
@@ -215,12 +215,12 @@ export default function PostProjectPage() {
 
   if (!isHomeowner) {
     return (
-      <div className="min-h-screen bg-[#04261f] flex">
+      <div className="min-h-screen bg-white flex">
         <Sidebar />
         <div className="flex-1 p-6 lg:ml-64 flex items-center justify-center">
-          <div className="max-w-lg rounded-2xl border border-white/10 bg-[#06392f] p-8 text-center shadow-xl">
+          <div className="max-w-lg rounded-2xl border border-[#c9a86a]/50 bg-[#e6efea] p-8 text-center shadow-xl">
             <h2 className="text-2xl font-bold text-red-500">Access restricted</h2>
-            <p className="mt-2 text-gray-300">This page is available only to homeowners.</p>
+            <p className="mt-2 text-gray-700">This page is available only to homeowners.</p>
             <button
               onClick={() => router.push('/dashboard')}
               className="mt-4 rounded-lg bg-[#06392f] px-6 py-2 font-bold text-white transition hover:bg-[#0b4f40]"
@@ -234,22 +234,22 @@ export default function PostProjectPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#04261f] flex">
+    <div className="min-h-screen bg-white flex">
       <Sidebar />
 
       <main className="flex-1 p-6 lg:ml-64">
         <div className="max-w-3xl mx-auto">
-          <div className="rounded-2xl border border-white/10 bg-[#06392f] p-6 shadow-xl md:p-8">
+          <div className="rounded-2xl border border-[#c9a86a]/50 bg-[#e6efea] p-6 shadow-xl md:p-8">
             <div className="mb-6">
               <p className="text-sm uppercase tracking-[0.22em] text-[#238763] font-semibold">HexBridge</p>
-              <h1 className="mt-2 text-3xl font-bold text-white">Post your project</h1>
-              <p className="mt-3 text-sm leading-relaxed text-gray-300">
+              <h1 className="mt-2 text-3xl font-bold text-[#06392f]">Post your project</h1>
+              <p className="mt-3 text-sm leading-relaxed text-gray-700">
                 Posting is free. Designers pay to submit a quote for your project, so please describe your requirements in detail. A clear brief helps designers understand the scope and provide accurate quotes.
               </p>
             </div>
 
             {error && (
-              <div role="alert" className="mb-4 rounded-lg border border-red-400/30 bg-red-950/40 px-4 py-3 text-sm text-red-300">
+              <div role="alert" className="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
                 {error}
               </div>
             )}
@@ -262,7 +262,7 @@ export default function PostProjectPage() {
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
-                <label htmlFor="title" className="mb-2 block text-sm font-semibold text-gray-200">Project title</label>
+                <label htmlFor="title" className="mb-2 block text-sm font-semibold text-[#06392f]">Project title</label>
                 <input
                   id="title"
                   type="text"
@@ -271,18 +271,18 @@ export default function PostProjectPage() {
                   onChange={updateField}
                   placeholder="For example: 3 BHK complete home interiors"
                   required
-                  className="w-full rounded-xl border border-white/15 bg-[#04261f] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#06392f]"
+                  className="w-full rounded-xl border border-[#06392f]/25 bg-white px-4 py-3 text-[#06392f] outline-none placeholder:text-gray-500 focus:border-[#06392f]"
                 />
               </div>
 
               <div>
-                <label htmlFor="project_type" className="mb-2 block text-sm font-semibold text-gray-200">Home size</label>
+                <label htmlFor="project_type" className="mb-2 block text-sm font-semibold text-[#06392f]">Home size</label>
                 <select
                   id="project_type"
                   name="project_type"
                   value={form.project_type}
                   onChange={updateField}
-                  className="w-full rounded-xl border border-white/15 bg-[#04261f] px-4 py-3 text-white outline-none focus:border-[#06392f]"
+                  className="w-full rounded-xl border border-[#06392f]/25 bg-white px-4 py-3 text-[#06392f] outline-none focus:border-[#06392f]"
                 >
                   {PROJECT_TYPES.map((type) => (
                     <option key={type.value} value={type.value}>{type.label}</option>
@@ -291,14 +291,14 @@ export default function PostProjectPage() {
               </div>
 
               <div>
-                <label htmlFor="state" className="mb-2 block text-sm font-semibold text-gray-200">State</label>
+                <label htmlFor="state" className="mb-2 block text-sm font-semibold text-[#06392f]">State</label>
                 <select
                   id="state"
                   name="state"
                   value={form.state}
                   onChange={updateField}
                   required
-                  className="w-full rounded-xl border border-white/15 bg-[#04261f] px-4 py-3 text-white outline-none focus:border-[#06392f]"
+                  className="w-full rounded-xl border border-[#06392f]/25 bg-white px-4 py-3 text-[#06392f] outline-none focus:border-[#06392f]"
                 >
                   <option value="">Select a state or union territory</option>
                   {INDIAN_STATES.map((state) => (
@@ -308,7 +308,7 @@ export default function PostProjectPage() {
               </div>
 
               <div>
-                <label htmlFor="mandal" className="mb-2 block text-sm font-semibold text-gray-200">Town or city</label>
+                <label htmlFor="mandal" className="mb-2 block text-sm font-semibold text-[#06392f]">Town or city</label>
                 <input
                   id="mandal"
                   type="text"
@@ -317,12 +317,12 @@ export default function PostProjectPage() {
                   onChange={updateField}
                   placeholder="For example: Pune, Indore or Kochi"
                   required
-                  className="w-full rounded-xl border border-white/15 bg-[#04261f] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#06392f]"
+                  className="w-full rounded-xl border border-[#06392f]/25 bg-white px-4 py-3 text-[#06392f] outline-none placeholder:text-gray-500 focus:border-[#06392f]"
                 />
               </div>
 
               <div>
-                <label htmlFor="description" className="mb-2 block text-sm font-semibold text-gray-200">Project details</label>
+                <label htmlFor="description" className="mb-2 block text-sm font-semibold text-[#06392f]">Project details</label>
                 <textarea
                   id="description"
                   name="description"
@@ -331,71 +331,71 @@ export default function PostProjectPage() {
                   rows={6}
                   placeholder="For example: Complete interiors for a 3 BHK home, including a modular kitchen, wardrobes in three bedrooms, a TV unit and a false ceiling. We prefer light colours and a premium finish. The home is ready for measurement."
                   required
-                  className="w-full rounded-xl border border-white/15 bg-[#04261f] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#06392f]"
+                  className="w-full rounded-xl border border-[#06392f]/25 bg-white px-4 py-3 text-[#06392f] outline-none placeholder:text-gray-500 focus:border-[#06392f]"
                 />
-                <p className="mt-2 text-xs leading-relaxed text-gray-400">
+                <p className="mt-2 text-xs leading-relaxed text-gray-600">
                   Include the rooms or items required, approximate sizes if available, your preferred style or materials, and any must-have features.
                 </p>
               </div>
 
               <div>
-                <label htmlFor="scope_type" className="mb-2 block text-sm font-semibold text-gray-200">What work do you need?</label>
+                <label htmlFor="scope_type" className="mb-2 block text-sm font-semibold text-[#06392f]">What work do you need?</label>
                 <select
                   id="scope_type"
                   name="scope_type"
                   value={form.scope_type}
                   onChange={updateField}
-                  className="w-full rounded-xl border border-white/15 bg-[#04261f] px-4 py-3 text-white outline-none focus:border-[#06392f]"
+                  className="w-full rounded-xl border border-[#06392f]/25 bg-white px-4 py-3 text-[#06392f] outline-none focus:border-[#06392f]"
                 >
                   {SCOPE_TYPES.map((scope) => (
                     <option key={scope.id} value={scope.id}>{scope.name}</option>
                   ))}
                 </select>
-                <p className="mt-2 text-xs text-gray-400">Select the option that best matches your requirement. For example, a single wardrobe or TV unit is single-item work.</p>
+                <p className="mt-2 text-xs text-gray-600">Select the option that best matches your requirement. For example, a single wardrobe or TV unit is single-item work.</p>
               </div>
 
 
               <div>
-                <label htmlFor="finish_level" className="mb-2 block text-sm font-semibold text-gray-200">Preferred finish</label>
+                <label htmlFor="finish_level" className="mb-2 block text-sm font-semibold text-[#06392f]">Preferred finish</label>
                 <select
                   id="finish_level"
                   name="finish_level"
                   value={form.finish_level}
                   onChange={updateField}
-                  className="w-full rounded-xl border border-white/15 bg-[#04261f] px-4 py-3 text-white outline-none focus:border-[#06392f]"
+                  className="w-full rounded-xl border border-[#06392f]/25 bg-white px-4 py-3 text-[#06392f] outline-none focus:border-[#06392f]"
                 >
                   {FINISH_LEVELS.map((finish) => (
                     <option key={finish.id} value={finish.id}>{finish.name}</option>
                   ))}
                 </select>
-                <p className="mt-2 text-xs text-gray-400">Choose the finish quality you expect. This helps designers quote for the appropriate materials and workmanship.</p>
+                <p className="mt-2 text-xs text-gray-600">Choose the finish quality you expect. This helps designers quote for the appropriate materials and workmanship.</p>
               </div>
 
-              <div className="rounded-xl border border-[#06392f]/40 bg-[#04261f] px-4 py-3">
-                <p className="text-sm font-semibold text-gray-200">Please post only if you genuinely intend to hire a designer.</p>
-                <p className="mt-1 text-xs leading-relaxed text-gray-400">
+              <div className="rounded-xl border border-[#06392f]/40 bg-white px-4 py-3">
+                <p className="text-sm font-semibold text-[#06392f]">Please post only if you genuinely intend to hire a designer.</p>
+                <p className="mt-1 text-xs leading-relaxed text-gray-600">
                   Designers pay to submit a quote. A complete and accurate brief respects their time and investment and helps you receive relevant quotes.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-[#04261f] p-4">
-                <h2 className="text-sm font-semibold text-gray-200">Floor plan (required)</h2>
-                <p className="mt-1 text-xs leading-relaxed text-gray-400">
+              <div className="rounded-2xl border border-[#c9a86a]/50 bg-[#e6efea] p-4">
+                <h2 className="text-sm font-semibold text-[#06392f]">Floor plan (required)</h2>
+                <p className="mt-1 text-xs leading-relaxed text-gray-600">
                   A floor plan is required to post a project on HexBridge. Designers need it to understand the layout, calculate quantities and provide an accurate quote. If you do not have a floor plan, please obtain one before posting.
                 </p>
 
                 <div className="mt-4">
-                  <label htmlFor="floor-plan" className="mb-2 block text-sm font-semibold text-gray-200">Upload floor plan</label>
+                  <label htmlFor="floor-plan" className="mb-2 block text-sm font-semibold text-[#06392f]">Upload floor plan</label>
                   <input
                     ref={floorPlanInputRef}
                     id="floor-plan"
                     type="file"
                     accept="image/*,.pdf,application/pdf"
                     onChange={handleFloorPlanChange}
-                    className="block w-full rounded-xl border border-white/15 bg-[#06392f] px-4 py-3 text-sm text-gray-200 file:mr-4 file:rounded-lg file:border-0 file:bg-[#e6efea] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-white"
+                    className="block w-full rounded-xl border border-[#06392f]/25 bg-white px-4 py-3 text-sm text-[#06392f] file:mr-4 file:rounded-lg file:border-0 file:bg-[#e6efea] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#06392f] hover:file:bg-[#e6efea]"
                   />
-                  <p className="mt-2 text-xs text-gray-400">Upload an image or PDF. Maximum file size: 10 MB.</p>
-                  {floorPlan && <p className="mt-1 text-sm text-gray-300">Selected: {floorPlan.name}</p>}
+                  <p className="mt-2 text-xs text-gray-600">Upload an image or PDF. Maximum file size: 10 MB.</p>
+                  {floorPlan && <p className="mt-1 text-sm text-gray-700">Selected: {floorPlan.name}</p>}
                 </div>
 
                 <div className="my-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
@@ -405,7 +405,7 @@ export default function PostProjectPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="measurements" className="mb-2 block text-sm font-semibold text-gray-200">Site measurements (optional)</label>
+                  <label htmlFor="measurements" className="mb-2 block text-sm font-semibold text-[#06392f]">Site measurements (optional)</label>
                   <textarea
                     id="measurements"
                     name="measurements"
@@ -413,16 +413,16 @@ export default function PostProjectPage() {
                     value={form.measurements}
                     onChange={updateField}
                     placeholder="For example: Living room 16 ft × 11 ft; kitchen 10 ft × 8 ft; master bedroom 14 ft × 12 ft; wardrobe wall 8 ft wide × 9 ft high."
-                    className="w-full rounded-xl border border-white/15 bg-[#06392f] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#06392f]"
+                    className="w-full rounded-xl border border-[#06392f]/25 bg-white px-4 py-3 text-[#06392f] outline-none placeholder:text-gray-500 focus:border-[#06392f]"
                   />
-                  <p className="mt-2 text-xs text-gray-400">
+                  <p className="mt-2 text-xs text-gray-600">
                     You may also mention the length, width and height of each room or item. Measurements are additional information and do not replace the required floor plan.
                   </p>
                 </div>
               </div>
 
               <div>
-                  <label htmlFor="timeline_days" className="mb-2 block text-sm font-semibold text-gray-200">Expected timeline (days)</label>
+                  <label htmlFor="timeline_days" className="mb-2 block text-sm font-semibold text-[#06392f]">Expected timeline (days)</label>
                   <input
                     id="timeline_days"
                     type="number"
@@ -431,9 +431,9 @@ export default function PostProjectPage() {
                     max="365"
                     value={form.timeline_days}
                     onChange={updateField}
-                    className="w-full rounded-xl border border-white/15 bg-[#04261f] px-4 py-3 text-white outline-none focus:border-[#06392f]"
+                    className="w-full rounded-xl border border-[#06392f]/25 bg-white px-4 py-3 text-[#06392f] outline-none focus:border-[#06392f]"
                   />
-                  <p className="mt-2 text-xs text-gray-400">Enter the expected completion time in days.</p>
+                  <p className="mt-2 text-xs text-gray-600">Enter the expected completion time in days.</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -448,7 +448,7 @@ export default function PostProjectPage() {
                 <button
                   type="button"
                   onClick={() => router.push('/dashboard/my-projects')}
-                  className="rounded-xl border border-white/20 px-6 py-3 text-sm font-bold text-gray-200 transition hover:border-[#06392f]/60 hover:text-white"
+                  className="rounded-xl border border-white/20 px-6 py-3 text-sm font-bold text-[#06392f] transition hover:border-[#06392f]/60 hover:text-[#06392f]"
                 >
                   View my projects
                 </button>

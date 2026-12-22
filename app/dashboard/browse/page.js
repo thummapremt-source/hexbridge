@@ -80,32 +80,32 @@ export default function BrowseProjects() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#04261f] flex items-center justify-center">
+      <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-[#238763] text-xl font-semibold">Loading projects…</div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-[#04261f] flex">
+    <div className="min-h-screen bg-white flex">
       <Sidebar />
       <div className="flex-1 p-6 lg:ml-64">
         <div className="max-w-6xl mx-auto">
-          <h1 className="text-3xl font-bold text-white mb-2">🛠️ Available projects</h1>
-          <p className="mb-6 text-gray-400">Browse all open projects or narrow the list by location.</p>
+          <h1 className="text-3xl font-bold text-[#06392f] mb-2">🛠️ Available projects</h1>
+          <p className="mb-6 text-gray-600">Browse all open projects or narrow the list by location.</p>
 
           <form
             onSubmit={applyFilters}
-            className="mb-8 grid grid-cols-1 items-end gap-4 rounded-2xl border border-[#06392f]/30 bg-[#06392f] p-5 shadow-xl md:grid-cols-[1fr_1fr_auto]"
+            className="mb-8 grid grid-cols-1 items-end gap-4 rounded-2xl border border-[#06392f]/30 bg-[#e6efea] p-5 shadow-xl md:grid-cols-[1fr_1fr_auto]"
           >
             <div>
-              <label htmlFor="state-filter" className="mb-2 block text-sm font-semibold text-white">State</label>
+              <label htmlFor="state-filter" className="mb-2 block text-sm font-semibold text-[#06392f]">State</label>
               <select
                 id="state-filter"
                 name="state"
                 value={filters.state}
                 onChange={handleFilterChange}
-                className="w-full rounded-xl border border-white/15 bg-[#04261f] px-4 py-3 text-white outline-none focus:border-[#06392f]"
+                className="w-full rounded-xl border border-[#06392f]/25 bg-white px-4 py-3 text-[#06392f] outline-none focus:border-[#06392f]"
               >
                 <option value="">All states</option>
                 {INDIAN_STATES.map((state) => (
@@ -115,7 +115,7 @@ export default function BrowseProjects() {
             </div>
 
             <div>
-              <label htmlFor="city-filter" className="mb-2 block text-sm font-semibold text-white">Town or city</label>
+              <label htmlFor="city-filter" className="mb-2 block text-sm font-semibold text-[#06392f]">Town or city</label>
               <input
                 id="city-filter"
                 type="text"
@@ -123,7 +123,7 @@ export default function BrowseProjects() {
                 value={filters.city}
                 onChange={handleFilterChange}
                 placeholder="Enter a town or city"
-                className="w-full rounded-xl border border-white/15 bg-[#04261f] px-4 py-3 text-white outline-none placeholder:text-gray-500 focus:border-[#06392f]"
+                className="w-full rounded-xl border border-[#06392f]/25 bg-white px-4 py-3 text-[#06392f] outline-none placeholder:text-gray-500 focus:border-[#06392f]"
               />
             </div>
 
@@ -136,15 +136,15 @@ export default function BrowseProjects() {
           </form>
 
           {error && (
-            <p role="alert" className="mb-6 rounded-xl border border-red-400/30 bg-red-950/40 px-4 py-3 text-sm text-red-300">
+            <p role="alert" className="mb-6 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
               {error}
             </p>
           )}
 
           {projects.length === 0 ? (
-            <div className="rounded-2xl border border-white/10 bg-[#06392f] p-8 text-center">
-              <h2 className="text-xl font-bold text-white">No matching open projects</h2>
-              <p className="mt-2 text-gray-400">
+            <div className="rounded-2xl border border-[#c9a86a]/50 bg-[#e6efea] p-8 text-center">
+              <h2 className="text-xl font-bold text-[#06392f]">No matching open projects</h2>
+              <p className="mt-2 text-gray-600">
                 {appliedFilters.state || appliedFilters.city
                   ? 'Try changing or clearing your location filters.'
                   : 'Check back later for new projects.'}
@@ -153,36 +153,36 @@ export default function BrowseProjects() {
           ) : (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {projects.map((project) => (
-                <div key={project.id} className="rounded-2xl border border-white/10 bg-[#06392f] p-6 shadow-xl transition hover:border-[#06392f]/50 hover:shadow-2xl">
-                  <h2 className="text-xl font-bold text-white">{project.title}</h2>
-                  <p className="mt-1 text-sm text-gray-300">
+                <div key={project.id} className="rounded-2xl border border-[#c9a86a]/50 bg-[#e6efea] p-6 shadow-xl transition hover:border-[#06392f]/50 hover:shadow-2xl">
+                  <h2 className="text-xl font-bold text-[#06392f]">{project.title}</h2>
+                  <p className="mt-1 text-sm text-gray-700">
                     {project.description?.slice(0, 160)}
                     {project.description?.length > 160 && '...'}
                   </p>
                   {project.description?.length > 160 && (
-                    <details className="mt-2 text-sm text-gray-300">
+                    <details className="mt-2 text-sm text-gray-700">
                       <summary className="cursor-pointer font-semibold text-[#238763]">Read the full brief before bidding</summary>
                       <p className="mt-2 whitespace-pre-wrap">{project.description}</p>
                     </details>
                   )}
-                  <div className="mt-3 space-y-1 text-sm text-gray-400">
-                    <p><span className="font-semibold text-gray-200">Type:</span> {project.project_type?.replaceAll('_', ' ').toUpperCase() || 'Not specified'}</p>
-                    <p><span className="font-semibold text-gray-200">Location:</span> {[project.mandal, project.state].filter(Boolean).join(', ') || project.location || 'Not specified'}</p>
-                    <p><span className="font-semibold text-gray-200">Timeline:</span> {project.timeline_days ? `${project.timeline_days} days` : 'Not specified'}</p>
+                  <div className="mt-3 space-y-1 text-sm text-gray-600">
+                    <p><span className="font-semibold text-[#06392f]">Type:</span> {project.project_type?.replaceAll('_', ' ').toUpperCase() || 'Not specified'}</p>
+                    <p><span className="font-semibold text-[#06392f]">Location:</span> {[project.mandal, project.state].filter(Boolean).join(', ') || project.location || 'Not specified'}</p>
+                    <p><span className="font-semibold text-[#06392f]">Timeline:</span> {project.timeline_days ? `${project.timeline_days} days` : 'Not specified'}</p>
                     <p>
-                      <span className="font-semibold text-gray-200">Tier:</span> {tierForProject(project.project_tier).name}
+                      <span className="font-semibold text-[#06392f]">Tier:</span> {tierForProject(project.project_tier).name}
                       {' '}· {tierForProject(project.project_tier).credits} credit{tierForProject(project.project_tier).credits === 1 ? '' : 's'} to bid
                       {project.scope_type === 'single_item' && ' · Single item or small work'}
                     </p>
                     {scopeLabel(project.scope_type) && (
-                      <p><span className="font-semibold text-gray-200">Scope:</span> {scopeLabel(project.scope_type)}</p>
+                      <p><span className="font-semibold text-[#06392f]">Scope:</span> {scopeLabel(project.scope_type)}</p>
                     )}
                     {finishLabel(project.finish_level) && (
-                      <p><span className="font-semibold text-gray-200">Finish:</span> {finishLabel(project.finish_level)}</p>
+                      <p><span className="font-semibold text-[#06392f]">Finish:</span> {finishLabel(project.finish_level)}</p>
                     )}
                     {project.floor_plan_url && (
                       <p>
-                        <span className="font-semibold text-gray-200">Floor plan:</span>{' '}
+                        <span className="font-semibold text-[#06392f]">Floor plan:</span>{' '}
                         <button type="button" onClick={() => openFloorPlan(project.id).catch((err) => alert(err.message))} className="font-semibold text-[#238763] underline">
                           View floor plan
                         </button>
@@ -190,13 +190,13 @@ export default function BrowseProjects() {
                     )}
                     {project.room_dimensions && (
                       <p className="whitespace-pre-wrap">
-                        <span className="font-semibold text-gray-200">Site measurements:</span> {project.room_dimensions}
+                        <span className="font-semibold text-[#06392f]">Site measurements:</span> {project.room_dimensions}
                       </p>
                     )}
                     {project.plywood_brands?.length > 0 && (
-                      <p><span className="font-semibold text-gray-200">Plywood:</span> {project.plywood_brands.join(', ')}</p>
+                      <p><span className="font-semibold text-[#06392f]">Plywood:</span> {project.plywood_brands.join(', ')}</p>
                     )}
-                    <p><span className="font-semibold text-gray-200">Posted by:</span> {project.homeownerName || 'Anonymous'}</p>
+                    <p><span className="font-semibold text-[#06392f]">Posted by:</span> {project.homeownerName || 'Anonymous'}</p>
                   </div>
                   <button
                     onClick={() => router.push(`/dashboard/bid?projectId=${project.id}`)}

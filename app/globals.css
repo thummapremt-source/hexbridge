@@ -54,7 +54,7 @@ video {
 
 @layer utilities {
   [class~="bg-gray-100"] {
-    background-color: #e6efea !important;
+    background-color: #ffffff !important;
   }
 
   [class~="text-[#06392f]"] {

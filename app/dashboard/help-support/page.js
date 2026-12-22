@@ -169,7 +169,7 @@ export default function HelpSupportPage() {
   if (error && !profile) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gray-100 p-4">
-        <div className="max-w-lg rounded-2xl bg-white p-6 text-center shadow-xl sm:p-8">
+        <div className="max-w-lg rounded-2xl bg-[#e6efea] p-6 text-center shadow-xl sm:p-8">
           <p role="alert" className="text-red-600">{error}</p>
           <button
             type="button"
@@ -210,7 +210,7 @@ export default function HelpSupportPage() {
           )}
 
           {!isAdmin && (
-            <section className="mb-8 rounded-2xl bg-white p-5 shadow-xl sm:p-7">
+            <section className="mb-8 rounded-2xl bg-[#e6efea] p-5 shadow-xl sm:p-7">
               <h2 className="text-xl font-bold text-[#06392f]">Send a support request</h2>
               <form onSubmit={handleSubmitRequest} className="mt-5 space-y-4">
                 <div>
@@ -263,7 +263,7 @@ export default function HelpSupportPage() {
             </div>
 
             {tickets.length === 0 ? (
-              <div className="rounded-2xl bg-white p-6 text-center text-gray-600 shadow-xl">
+              <div className="rounded-2xl bg-[#e6efea] p-6 text-center text-gray-600 shadow-xl">
                 {isAdmin ? 'There are no support requests yet.' : 'You have not sent a support request yet.'}
               </div>
             ) : (
@@ -272,7 +272,7 @@ export default function HelpSupportPage() {
                   const response = responses[ticket.id] || { reply: ticket.admin_reply || '', status: ticket.status }
 
                   return (
-                    <article key={ticket.id} className="rounded-2xl bg-white p-5 shadow-xl sm:p-6">
+                    <article key={ticket.id} className="rounded-2xl bg-[#e6efea] p-5 shadow-xl sm:p-6">
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0">
                           <h3 className="break-words text-lg font-bold text-[#06392f]">{ticket.subject}</h3>

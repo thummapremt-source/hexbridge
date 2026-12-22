@@ -140,86 +140,86 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#04261f] flex items-center justify-center">
+      <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-[#238763] text-xl font-semibold">Loading your profile…</div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-[#04261f] lg:flex">
+    <div className="min-h-screen bg-white lg:flex">
       <Sidebar />
       <main className="min-w-0 flex-1 p-4 sm:p-6 lg:ml-64">
-        <div className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-[#06392f] p-5 shadow-xl sm:p-8">
+        <div className="mx-auto max-w-2xl rounded-2xl border border-[#c9a86a]/50 bg-[#e6efea] p-5 shadow-xl sm:p-8">
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h1 className="text-3xl font-bold text-white">My Profile</h1>
+            <h1 className="text-3xl font-bold text-[#06392f]">My Profile</h1>
             <button
               type="button"
               onClick={() => router.push('/dashboard')}
-              className="font-semibold text-gray-300 transition hover:text-[#238763]"
+              className="font-semibold text-gray-700 transition hover:text-[#238763]"
             >
               Back to dashboard
             </button>
           </div>
 
-          {error && <p role="alert" className="mb-4 text-red-300">{error}</p>}
+          {error && <p role="alert" className="mb-4 text-red-700">{error}</p>}
           {success && <p role="status" className="mb-4 text-green-300">{success}</p>}
 
           {role === 'designer' && (
-            <div className="mb-6 rounded-xl border border-[#06392f]/40 bg-[#04261f] p-4 text-sm text-gray-200">
+            <div className="mb-6 rounded-xl border border-[#06392f]/40 bg-white p-4 text-sm text-[#06392f]">
               <p><span className="font-bold text-[#238763]">Verification:</span> {verificationStatus === 'verified' ? 'Verified designer' : verificationStatus === 'pending' ? 'Under review' : verificationStatus === 'rejected' ? 'Changes requested' : 'Not submitted'}</p>
-              <p className="mt-1 text-gray-400">Complete your profile and add a portfolio or Instagram link. No ID documents are required. Once approved, homeowners will see your verified badge and you will receive 2 free Bid Credits (one time only).</p>
+              <p className="mt-1 text-gray-600">Complete your profile and add a portfolio or Instagram link. No ID documents are required. Once approved, homeowners will see your verified badge and you will receive 2 free Bid Credits (one time only).</p>
               {verificationNote && <p className="mt-2 text-amber-200">Review note: {verificationNote}</p>}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="full_name" className="mb-1 block font-semibold text-gray-200">Full name</label>
+              <label htmlFor="full_name" className="mb-1 block font-semibold text-[#06392f]">Full name</label>
               <input
                 id="full_name"
                 name="full_name"
                 type="text"
                 value={formData.full_name}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-white/15 bg-[#04261f] p-3 text-white outline-none focus:border-[#06392f]"
+                className="w-full rounded-lg border border-[#06392f]/25 bg-white p-3 text-[#06392f] outline-none focus:border-[#06392f]"
                 required
               />
             </div>
 
             <div>
-              <label htmlFor="phone" className="mb-1 block font-semibold text-gray-200">Mobile number</label>
+              <label htmlFor="phone" className="mb-1 block font-semibold text-[#06392f]">Mobile number</label>
               <input
                 id="phone"
                 name="phone"
                 type="text"
                 value={formData.phone}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-white/15 bg-[#04261f] p-3 text-white outline-none focus:border-[#06392f]"
+                className="w-full rounded-lg border border-[#06392f]/25 bg-white p-3 text-[#06392f] outline-none focus:border-[#06392f]"
                 required
               />
             </div>
 
             <div>
-              <label htmlFor="company_name" className="mb-1 block font-semibold text-gray-200">Company or studio name (optional)</label>
+              <label htmlFor="company_name" className="mb-1 block font-semibold text-[#06392f]">Company or studio name (optional)</label>
               <input
                 id="company_name"
                 name="company_name"
                 type="text"
                 value={formData.company_name}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-white/15 bg-[#04261f] p-3 text-white outline-none focus:border-[#06392f]"
+                className="w-full rounded-lg border border-[#06392f]/25 bg-white p-3 text-[#06392f] outline-none focus:border-[#06392f]"
               />
             </div>
 
             <div>
-              <label htmlFor="state" className="mb-1 block font-semibold text-gray-200">State</label>
+              <label htmlFor="state" className="mb-1 block font-semibold text-[#06392f]">State</label>
               <select
                 id="state"
                 name="state"
                 value={formData.state}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-white/15 bg-[#04261f] p-3 text-white outline-none focus:border-[#06392f]"
+                className="w-full rounded-lg border border-[#06392f]/25 bg-white p-3 text-[#06392f] outline-none focus:border-[#06392f]"
                 required
               >
                 <option value="">Select a state or union territory</option>
@@ -230,14 +230,14 @@ export default function ProfilePage() {
             </div>
 
             <div>
-              <label htmlFor="city" className="mb-1 block font-semibold text-gray-200">City</label>
+              <label htmlFor="city" className="mb-1 block font-semibold text-[#06392f]">City</label>
               <input
                 id="city"
                 name="city"
                 type="text"
                 value={formData.city}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-white/15 bg-[#04261f] p-3 text-white outline-none focus:border-[#06392f]"
+                className="w-full rounded-lg border border-[#06392f]/25 bg-white p-3 text-[#06392f] outline-none focus:border-[#06392f]"
                 required
               />
             </div>
@@ -245,31 +245,31 @@ export default function ProfilePage() {
             {role === 'designer' && (
               <>
                 <div>
-                  <label htmlFor="bio" className="mb-1 block font-semibold text-gray-200">About you / studio</label>
-                  <textarea id="bio" name="bio" rows="4" value={formData.bio} onChange={handleChange} placeholder="For example: Interior designer specialising in practical 2 BHK and 3 BHK homes, modular kitchens and wardrobes." className="w-full rounded-lg border border-white/15 bg-[#04261f] p-3 text-white outline-none focus:border-[#06392f]" required />
+                  <label htmlFor="bio" className="mb-1 block font-semibold text-[#06392f]">About you / studio</label>
+                  <textarea id="bio" name="bio" rows="4" value={formData.bio} onChange={handleChange} placeholder="For example: Interior designer specialising in practical 2 BHK and 3 BHK homes, modular kitchens and wardrobes." className="w-full rounded-lg border border-[#06392f]/25 bg-white p-3 text-[#06392f] outline-none focus:border-[#06392f]" required />
                 </div>
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="experience_years" className="mb-1 block font-semibold text-gray-200">Experience (years)</label>
-                    <input id="experience_years" name="experience_years" type="number" min="0" max="60" value={formData.experience_years} onChange={handleChange} className="w-full rounded-lg border border-white/15 bg-[#04261f] p-3 text-white outline-none focus:border-[#06392f]" required />
+                    <label htmlFor="experience_years" className="mb-1 block font-semibold text-[#06392f]">Experience (years)</label>
+                    <input id="experience_years" name="experience_years" type="number" min="0" max="60" value={formData.experience_years} onChange={handleChange} className="w-full rounded-lg border border-[#06392f]/25 bg-white p-3 text-[#06392f] outline-none focus:border-[#06392f]" required />
                   </div>
                   <div>
-                    <label htmlFor="service_areas" className="mb-1 block font-semibold text-gray-200">Service areas</label>
-                    <input id="service_areas" name="service_areas" type="text" value={formData.service_areas} onChange={handleChange} placeholder="For example: Pune, Nashik and nearby towns" className="w-full rounded-lg border border-white/15 bg-[#04261f] p-3 text-white outline-none focus:border-[#06392f]" required />
+                    <label htmlFor="service_areas" className="mb-1 block font-semibold text-[#06392f]">Service areas</label>
+                    <input id="service_areas" name="service_areas" type="text" value={formData.service_areas} onChange={handleChange} placeholder="For example: Pune, Nashik and nearby towns" className="w-full rounded-lg border border-[#06392f]/25 bg-white p-3 text-[#06392f] outline-none focus:border-[#06392f]" required />
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="specialisations" className="mb-1 block font-semibold text-gray-200">Specialisations</label>
-                  <input id="specialisations" name="specialisations" type="text" value={formData.specialisations} onChange={handleChange} placeholder="Modular kitchen, wardrobes, full-home interiors" className="w-full rounded-lg border border-white/15 bg-[#04261f] p-3 text-white outline-none focus:border-[#06392f]" required />
+                  <label htmlFor="specialisations" className="mb-1 block font-semibold text-[#06392f]">Specialisations</label>
+                  <input id="specialisations" name="specialisations" type="text" value={formData.specialisations} onChange={handleChange} placeholder="Modular kitchen, wardrobes, full-home interiors" className="w-full rounded-lg border border-[#06392f]/25 bg-white p-3 text-[#06392f] outline-none focus:border-[#06392f]" required />
                 </div>
                 <div>
-                  <label htmlFor="portfolio_url" className="mb-1 block font-semibold text-gray-200">Portfolio link</label>
-                  <input id="portfolio_url" name="portfolio_url" type="url" value={formData.portfolio_url} onChange={handleChange} placeholder="https://..." className="w-full rounded-lg border border-white/15 bg-[#04261f] p-3 text-white outline-none focus:border-[#06392f]" />
+                  <label htmlFor="portfolio_url" className="mb-1 block font-semibold text-[#06392f]">Portfolio link</label>
+                  <input id="portfolio_url" name="portfolio_url" type="url" value={formData.portfolio_url} onChange={handleChange} placeholder="https://..." className="w-full rounded-lg border border-[#06392f]/25 bg-white p-3 text-[#06392f] outline-none focus:border-[#06392f]" />
                 </div>
                 <div>
-                  <label htmlFor="instagram_url" className="mb-1 block font-semibold text-gray-200">Instagram link</label>
-                  <input id="instagram_url" name="instagram_url" type="url" value={formData.instagram_url} onChange={handleChange} placeholder="https://instagram.com/yourstudio" className="w-full rounded-lg border border-white/15 bg-[#04261f] p-3 text-white outline-none focus:border-[#06392f]" />
-                  <p className="mt-1 text-sm text-gray-400">Add at least one portfolio or Instagram link for review.</p>
+                  <label htmlFor="instagram_url" className="mb-1 block font-semibold text-[#06392f]">Instagram link</label>
+                  <input id="instagram_url" name="instagram_url" type="url" value={formData.instagram_url} onChange={handleChange} placeholder="https://instagram.com/yourstudio" className="w-full rounded-lg border border-[#06392f]/25 bg-white p-3 text-[#06392f] outline-none focus:border-[#06392f]" />
+                  <p className="mt-1 text-sm text-gray-600">Add at least one portfolio or Instagram link for review.</p>
                 </div>
               </>
             )}

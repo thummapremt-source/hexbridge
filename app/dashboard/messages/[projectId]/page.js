@@ -165,7 +165,7 @@ export default function ChatPage() {
   if (accessDenied) {
     return (
       <div className="min-h-screen bg-gray-100 p-6 flex items-center justify-center">
-        <div className="bg-white rounded-2xl shadow-xl p-8 text-center max-w-lg">
+        <div className="bg-[#e6efea] rounded-2xl shadow-xl p-8 text-center max-w-lg">
           <h1 className="text-2xl font-bold text-[#06392f]">Access denied</h1>
           <p className="text-gray-600 mt-2">Messages are available only to participants in accepted projects.</p>
           <button
@@ -182,7 +182,7 @@ export default function ChatPage() {
   if (!project) {
     return (
       <div className="min-h-screen bg-gray-100 p-6 flex items-center justify-center">
-        <div className="bg-white rounded-2xl shadow-xl p-8 text-center max-w-lg">
+        <div className="bg-[#e6efea] rounded-2xl shadow-xl p-8 text-center max-w-lg">
           <h1 className="text-2xl font-bold text-[#06392f]">Conversation unavailable</h1>
           <p className="text-gray-600 mt-2">{error || 'We could not load this conversation. Please try again.'}</p>
           <button
@@ -208,7 +208,7 @@ export default function ChatPage() {
             Back to Messages
           </button>
 
-          <div className="rounded-2xl bg-white p-4 shadow-xl sm:p-6">
+          <div className="rounded-2xl bg-[#e6efea] p-4 shadow-xl sm:p-6">
             <h1 className="break-words text-2xl font-bold text-[#06392f]">{project.title}</h1>
             <p className="mt-1 text-sm text-gray-500">
               {counterpartName ? `Private conversation with ${counterpartName}` : 'Private project conversation'}

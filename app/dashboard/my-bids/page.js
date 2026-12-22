@@ -114,7 +114,7 @@ export default function MyBids() {
   if (accessDenied) {
     return (
       <div className="min-h-screen bg-gray-100 p-6 flex items-center justify-center">
-        <div className="bg-white rounded-2xl shadow-xl p-8 text-center max-w-lg">
+        <div className="bg-[#e6efea] rounded-2xl shadow-xl p-8 text-center max-w-lg">
           <h1 className="text-2xl font-bold text-[#06392f]">Designer access only</h1>
           <p className="text-gray-600 mt-2">Only designers and contractors can view their bids.</p>
           <button
@@ -144,11 +144,11 @@ export default function MyBids() {
           </div>
 
           {error && (
-            <div className="mb-6 rounded-2xl bg-white p-6 text-red-500 shadow-xl">{error}</div>
+            <div className="mb-6 rounded-2xl bg-[#e6efea] p-6 text-red-500 shadow-xl">{error}</div>
           )}
 
           {!error && bids.length === 0 && (
-            <div className="rounded-2xl bg-white p-6 text-center shadow-xl">
+            <div className="rounded-2xl bg-[#e6efea] p-6 text-center shadow-xl">
               <p className="text-gray-600">You haven&apos;t placed any bids yet. Browse projects to get started!</p>
             </div>
           )}
@@ -158,7 +158,7 @@ export default function MyBids() {
               const project = bid.projects
 
               return (
-                <div key={bid.id} className="rounded-2xl bg-white p-5 shadow-xl sm:p-6">
+                <div key={bid.id} className="rounded-2xl bg-[#e6efea] p-5 shadow-xl sm:p-6">
                   <div className="flex items-start justify-between gap-3">
                     <h2 className="break-words text-xl font-bold text-[#06392f]">
                       {project?.title || 'Untitled project'}

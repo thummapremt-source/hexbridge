@@ -268,7 +268,7 @@ export default function AdminPanel() {
   if (!isAdmin) {
     return (
       <div className="min-h-screen bg-gray-100 p-6 flex items-center justify-center">
-        <div className="bg-white rounded-2xl shadow-xl p-8 text-center max-w-lg">
+        <div className="bg-[#e6efea] rounded-2xl shadow-xl p-8 text-center max-w-lg">
           <h2 className="text-2xl font-bold text-red-500">⚠️ Access denied</h2>
           <p className="text-gray-600 mt-2">You need admin privileges to access this page.</p>
           <button
@@ -287,7 +287,7 @@ export default function AdminPanel() {
       <Sidebar initialRole="admin" />
       <main className="min-w-0 flex-1 p-4 sm:p-6 lg:ml-64">
       <div className="mx-auto max-w-6xl">
-        <div className="rounded-2xl bg-white p-5 shadow-xl sm:p-8">
+        <div className="rounded-2xl bg-[#e6efea] p-5 shadow-xl sm:p-8">
           <h1 className="text-3xl font-bold text-[#06392f] mb-2">Admin Panel</h1>
           <p className="text-gray-600 mb-6">
             Pricing is managed in one place (lib/pricing.js), so the public site, the Buy Bid Credits page and payments

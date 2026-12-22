@@ -181,7 +181,7 @@ function PlaceBidContent() {
       <Sidebar />
       <div className="flex-1 p-6 lg:ml-64">
       <div className="max-w-2xl mx-auto">
-        <div className="bg-white rounded-2xl shadow-xl p-8 mb-6">
+        <div className="bg-[#e6efea] rounded-2xl shadow-xl p-8 mb-6">
           <h1 className="text-2xl font-bold text-[#06392f]">Place a Bid</h1>
           <div className="mt-4 p-4 bg-gray-50 rounded-lg">
             <h2 className="font-bold">{project.title}</h2>
@@ -214,7 +214,7 @@ function PlaceBidContent() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-xl p-8">
+        <div className="bg-[#e6efea] rounded-2xl shadow-xl p-8">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block font-semibold mb-1">Your Bid Amount (₹) *</label>
