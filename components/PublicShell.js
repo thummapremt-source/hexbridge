@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import Logo from './Logo'
+import PoweredBySarvam from './sarvam/PoweredBySarvam'
+import { readFlags } from '../lib/sarvam/config'
 
 const NAV = [
   ['How it works', '/how-it-works'],
@@ -131,6 +133,9 @@ export default function PublicShell({ children }) {
         <p className="mx-auto mt-10 max-w-6xl border-t border-[#c9a86a]/40 pt-6 text-sm text-slate-400">
           © {new Date().getFullYear()} HexBridge. Homeowners never pay to post. Designers pay only when they bid.
         </p>
+        {readFlags().showPoweredBy && (
+          <PoweredBySarvam tone="dark" className="mx-auto mt-3 max-w-6xl" />
+        )}
       </footer>
     </div>
   )

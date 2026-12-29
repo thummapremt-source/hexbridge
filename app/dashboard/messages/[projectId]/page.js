@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../../lib/supabaseClient'
 import { useParams, useRouter } from 'next/navigation'
 import Sidebar from '../../../../components/Sidebar'
+import AiTextTools from '../../../../components/sarvam/AiTextTools'
 import { messageLoadError, messageSendError } from '../../../../lib/conversations'
 
 const formatDateTime = (date) => new Date(date).toLocaleString('en-IN', {
@@ -224,6 +225,7 @@ export default function ChatPage() {
                   <div key={item.id} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
                     <div className={`max-w-[90%] break-words rounded-lg px-4 py-3 sm:max-w-[80%] ${isMine ? 'bg-[#06392f] text-white' : 'bg-white text-gray-700 shadow'}`}>
                       <p className="text-sm">{item.message}</p>
+                      <AiTextTools source={{ kind: 'message', id: item.id }} tone={isMine ? 'dark' : 'light'} />
                       <p className={`mt-2 text-xs ${isMine ? 'text-gray-300' : 'text-gray-500'}`}>
                         {isMine ? 'You' : (counterpartName || 'Participant')} · {formatDateTime(item.created_at)}
                       </p>

@@ -8,6 +8,8 @@ import Sidebar from '../../../components/Sidebar'
 import { INDIAN_STATES } from '../../../lib/indianStates'
 import { PROJECT_TYPES } from '../../../lib/projectTypes'
 import { FINISH_LEVELS, SCOPE_TYPES, suggestTier } from '../../../lib/pricing'
+import { prepareBriefText } from '../../../lib/sarvam/briefText'
+import VoiceBrief from '../../../components/sarvam/VoiceBrief'
 
 const initialForm = {
   title: '',
@@ -31,6 +33,9 @@ export default function PostProjectPage() {
   const [isHomeowner, setIsHomeowner] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  // True once a voice brief was converted. Only then are phone numbers
+  // masked before saving; typed-only briefs are saved exactly as before.
+  const [voiceUsed, setVoiceUsed] = useState(false)
 
   useEffect(() => {
     async function checkAccess() {
@@ -71,6 +76,28 @@ export default function PostProjectPage() {
     setForm((current) => ({ ...current, [name]: value }))
   }
 
+  // Voice brief: the homeowner confirms each suggestion; only then does it
+  // fill the matching form field. Nothing is posted automatically.
+  const applySuggestion = (field, value) => {
+    if (field === 'measurements') {
+      setForm((current) => ({
+        ...current,
+        measurements: current.measurements.trim() ? `${current.measurements.trim()}\n${value}` : String(value),
+      }))
+      return
+    }
+    setForm((current) => ({ ...current, [field]: String(value) }))
+  }
+
+  const useVoiceText = (text) => {
+    const value = String(text || '').trim()
+    if (!value) return
+    setForm((current) => ({
+      ...current,
+      description: current.description.trim() ? `${current.description.trim()}\n\n${value}` : value,
+    }))
+  }
+
   const handleFloorPlanChange = (event) => {
     const file = event.target.files?.[0]
     if (!file) {
@@ -105,7 +132,9 @@ export default function PostProjectPage() {
       return
     }
 
-    if (!form.title.trim() || !form.description.trim() || !form.state || !form.mandal.trim()) {
+    const text = prepareBriefText(form, { voiceUsed })
+
+    if (!text.title || !text.description || !form.state || !form.mandal.trim()) {
       setError('Please complete the project title, project details, state, and town or city.')
       return
     }
@@ -138,8 +167,8 @@ export default function PostProjectPage() {
       })
       const basePayload = {
         homeowner_id: user.id,
-        title: form.title.trim(),
-        description: form.description.trim(),
+        title: text.title,
+        description: text.description,
         location: `${form.mandal.trim()}, ${form.state}`,
         state: form.state,
         mandal: form.mandal.trim(),
@@ -149,7 +178,7 @@ export default function PostProjectPage() {
         project_tier: tier.tierId,
         timeline_days: Number(form.timeline_days) || 56,
         floor_plan_url: floorPlanUrl,
-        room_dimensions: form.measurements.trim() || null,
+        room_dimensions: text.measurements || null,
         status: 'open',
       }
 
@@ -185,6 +214,7 @@ export default function PostProjectPage() {
 
       setSuccess('Your project has been posted successfully.')
       setForm(initialForm)
+      setVoiceUsed(false)
       setFloorPlan(null)
       if (floorPlanInputRef.current) floorPlanInputRef.current.value = ''
       router.push('/dashboard/my-projects')
@@ -261,6 +291,8 @@ export default function PostProjectPage() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-5">
+              <VoiceBrief onUseText={useVoiceText} onApply={applySuggestion} onVoiceUsed={() => setVoiceUsed(true)} />
+
               <div>
                 <label htmlFor="title" className="mb-2 block text-sm font-semibold text-[#06392f]">Project title</label>
                 <input

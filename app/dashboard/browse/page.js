@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabaseClient'
 import { useRouter } from 'next/navigation'
 import Sidebar from '../../../components/Sidebar'
+import AiTextTools from '../../../components/sarvam/AiTextTools'
 import { INDIAN_STATES } from '../../../lib/indianStates'
 import { finishLabel, scopeLabel, tierForProject } from '../../../lib/pricing'
 import { openFloorPlan } from '../../../lib/floorPlanClient'
@@ -165,6 +166,7 @@ export default function BrowseProjects() {
                       <p className="mt-2 whitespace-pre-wrap">{project.description}</p>
                     </details>
                   )}
+                  <AiTextTools source={{ kind: 'project', id: project.id }} />
                   <div className="mt-3 space-y-1 text-sm text-gray-600">
                     <p><span className="font-semibold text-[#06392f]">Type:</span> {project.project_type?.replaceAll('_', ' ').toUpperCase() || 'Not specified'}</p>
                     <p><span className="font-semibold text-[#06392f]">Location:</span> {[project.mandal, project.state].filter(Boolean).join(', ') || project.location || 'Not specified'}</p>
