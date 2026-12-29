@@ -19,7 +19,7 @@ FILES="profiles.sql local-tests/05-base-tables.sql messages.sql project-tier.sql
   security-phase1-fixes.sql phase1-drop-legacy-bids-policies.sql
   phase4-repeat-bids.sql phase5-homeowner-names-designers-only.sql
   phase6-messages-rls.sql local-tests/45-vault-pgcrypto-stub.sql
-  phase7-payment-grant-signed.sql"
+  phase7-payment-grant-signed.sql sarvam-phase0-usage.sql"
 build() {
   run postgres "$T/00-supabase-stub.sql" >/dev/null 2>&1
   for f in $FILES; do
@@ -33,8 +33,9 @@ build() {
 build verbose
 # Phase 7 must be safe to apply twice.
 run hbtest "$R/phase7-payment-grant-signed.sql" >/dev/null 2>&1 && echo "re-applied phase7-payment-grant-signed.sql"
+run hbtest "$R/sarvam-phase0-usage.sql" >/dev/null 2>&1 && echo "re-applied sarvam-phase0-usage.sql"
 # Each test file starts from a fresh database (they share test IDs).
-for t in 20-phase4-tests.sql 30-phase5-tests.sql 40-phase6-tests.sql 50-phase7-tests.sql; do build; check "$T/$t"; done
+for t in 20-phase4-tests.sql 30-phase5-tests.sql 40-phase6-tests.sql 50-phase7-tests.sql 60-sarvam-tests.sql; do build; check "$T/$t"; done
 # Node and Postgres must produce the same voucher signature.
 node_sig=$(cd "$R/.." && node --input-type=module -e "
   import { signGrant } from './lib/server/razorpayCredits.js'
